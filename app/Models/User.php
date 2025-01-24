@@ -15,12 +15,17 @@ class User extends Authenticatable
     /**
      * The attributes that are mass assignable.
      *
-     * @var array<int, string>
+     * @var array<int, string, string>
      */
     protected $fillable = [
         'name',
+        'login',
         'email',
         'password',
+        'vk_access_token',
+        'bdate', 
+        'vk_user_id',
+        'allowed_count_groups',
     ];
 
     /**

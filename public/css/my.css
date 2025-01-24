@@ -1,0 +1,13 @@
+.custom-alert-info {
+    border: 1px solid #0DCAF0;
+    /* background-color: #0DCAF0;  */
+    color: #0DCAF0; 
+}
+
+/* Изменение цвета фона и текста при наведении */
+.btn-outline-info:hover {
+    color: #fff; 
+    background-color: #7787A0; 
+    border-color: #7787A0;
+}
+

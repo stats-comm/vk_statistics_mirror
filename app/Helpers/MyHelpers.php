@@ -6,19 +6,27 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 
 // плоучение токена https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall, offline, group&response_type=token&v=5.131
-// https://api.vk.com/method/wall.get?domain=cardsandcare&count=40&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137
-// https://api.vk.com/method/wall.get?domain=cardsandcare&count=40&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137
-// https://api.vk.com/method/groups.getMembers?group_id=incident22&count=0&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
 
-// $now_url_for_posts = "https://api.vk.com/method/wall.get?domain=" . $id_group . "&count=40&filter=all&v=5.131&access_token=" . $acsess_token;
-// $now_url_for_group = "https://api.vk.com/method/groups.getMembers?group_id=" . $id_group . "&count=0&filter=&v=5.131&access_token=" . $acsess_token;
+// запрос получения стены группы 
+// https://api.vk.com/method/wall.get?domain=cardsandcare&count=40&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137
+// https://api.vk.com/method/wall.get?domain=cardsandcare&count=40&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137
+
+// запрос получения подписчиков группы 
+// https://api.vk.com/method/groups.getMembers?group_id=incident22&count=0&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
+
+// запрос получения инфо о пользователе 
+// https://api.vk.com/method/user.get?user_id=danil_shadrin_02&fields=bdate,city&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
+if (! function_exists("get_user_info")) {
+    function get_user_info ($access_token) {
+        dd( $access_token );
+    }
+}
+
 
 if (! function_exists("connect_to_vk_api")) {
-    function connect_to_vk_api ($method, $name_param, $id_group, $count = 0, $filter='') {
+    function connect_to_vk_api ($method, $parametres, $access_token = "vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137") {
         
-        // получать токен тек пользователя из БД
-        $acsess_token = "vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137";
-        $now_url = "https://api.vk.com/method/" . $method . "?" . $name_param . "=" . $id_group . "&count=" . $count . "&filter=" . $filter . "&v=5.131&access_token=" . $acsess_token;
+        $now_url = "https://api.vk.com/method/$method?$parametres&access_token=" . $access_token;
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $now_url);
@@ -34,6 +42,8 @@ if (! function_exists("connect_to_vk_api")) {
 }
 
 if (! function_exists("write_to_db")) {
+    //DB::insert('insert into groups (name, link, group_id) values (?, ?, ?)', ); // вставка группы
+    //DB::insert('insert into posts (likes, reposts, views, comments, group_id) values (?, ?, ?, ?, ?)', [$likes, $reposts, $views, $comments, ]); 
     function write_to_db ($table, $search_field /*имя поля и значение для наличия записи*/, $data/*данные в запись*/) {
 
         $request = DB::table($table)
@@ -43,13 +53,13 @@ if (! function_exists("write_to_db")) {
         
             DB::table($table)->insert($data);
             $request = DB::table($table)
-                ->where($search_field[0], $search_field[1])->first();
-            return [['message' => 'Данные добавлены', "status" => true], "group_id" => $request->id];
+                ->where($search_field[0], $search_field[1])->first();    
+            return ['gradation' => 2, 'text' => 'Данные добавлены', "status" => true, 'id_record' => $request->id];
         
         } else {
         
             DB::table($table)->where('id', $request->id)->update($data);
-            return [['message' => 'Данные обновлены', "status" => true], $request->id];
+            return ['gradation' => 1, 'text' => "Данные групп обновлены", "status" => true, 'id_record' => $request->id];
         
         }   
     }
