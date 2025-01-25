@@ -1,6 +1,6 @@
 <?php
 
-use App\Http\Controllers\GroupController; 
+use App\Http\Controllers\MetricsController; 
 use App\Http\Controllers\AuthController; 
 use App\Http\Controllers\UserController; 
 
@@ -19,7 +19,7 @@ Route::middleware('auth')->group(function () {
     
     }); 
     
-    Route::get('home', [GroupController::class, 'index']) -> name('groups.index');    
+    Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
     
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
 
@@ -28,10 +28,10 @@ Route::middleware('auth')->group(function () {
 
     Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
 
-    Route::post('groups', [GroupController::class, 'store']) -> name('groups.store');
-    Route::put('groups', [GroupController::class, 'update']) -> name('groups.update');
+    Route::post('groups', [MetricsController::class, 'store']) -> name('groups.store');
+    Route::put('groups', [MetricsController::class, 'update']) -> name('groups.update');
 
-    Route::delete('groups/{id_group}/delete', [GroupController::class, 'delete']) -> name('group.delete');
+    Route::delete('groups/{id_group}/delete', [MetricsController::class, 'delete']) -> name('group.delete');
 
     Route::get('logout', [AuthController::class, 'logout']) -> name('logout');
 

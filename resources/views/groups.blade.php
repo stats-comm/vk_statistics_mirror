@@ -11,8 +11,8 @@
     <div class="col-sm-4 p-0 pr-2">
         <form method="post" action="/groups">
             @csrf
-            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="name_group" id="name_group" placeholder="Введите имя группы" > 
-            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="url_brand" id="url_brand" placeholder="Введите ссылку группы" > 
+            {{-- <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="name_group" id="name_group" placeholder="Введите имя группы" >  --}}
+            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
             <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="date" id="date" placeholder="Введите количество дней" > 
             
             <button type="submit" class="btn btn-outline-info mt-3 w-100" name="add" value="add">добавить группу</button>
@@ -77,14 +77,14 @@
                         @foreach($groups as $key=>$group)
                             <tr>
                                 <th scope="row">{{ $key + 1 }}</th>
-                                <td>{{ $group->name             }}</td>
-                                <td>{{ $group->likes            }}</td>
-                                <td>{{ $group->reposts          }}</td>
-                                <td>{{ $group->views            }}</td>
-                                <td>{{ $group->cnt_comments     }}</td>
-                                <td>{{ $group->subscribers      }}</td>
-                                <td>{{ $group->time_interval    }}</td>
-                                <td>{{ $group->timestamp        }}</td>
+                                <td>{{ $group->name                 }}</td>
+                                <td>{{ $group->likes                }}</td>
+                                <td>{{ $group->reposts              }}</td>
+                                <td>{{ $group->views                }}</td>
+                                <td>{{ $group->cnt_comments         }}</td>
+                                <td>{{ $group->subscribers          }}</td>
+                                <td>{{ $group->time_interval_days   }}</td>
+                                <td>{{ $group->timestamp            }}</td>
                                 <td>
 
                                     <form class="col-1" method="POST" action="{{ route("group.delete", $group->group_id) }}">
