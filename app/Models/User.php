@@ -46,4 +46,19 @@ class User extends Authenticatable
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];
+
+    public function getRouteKeyName()
+    {
+        return 'id';
+    }
+
+    public function getBroadcastChannel()
+    {
+        return $this->id;
+    }
+
+    public function getBroadcastChannelName()
+    {
+        return 'App.Models.User.' . $this->id;
+    }
 }

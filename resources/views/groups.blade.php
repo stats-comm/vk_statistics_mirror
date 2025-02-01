@@ -26,29 +26,14 @@
             <button type="submit" class="btn btn-outline-info w-100">Обновить все</button>
         </form>
 
+        @if ($notifications->isNotEmpty())
+        <div class="alert custom-alert-info mt-3">
+            @foreach ($notifications as $notification)
+                <p>{{ $notification->data['message'] }}</p> 
+            @endforeach
+        </div>
+        @endif 
         
-        @if ( isset($errors) && $errors->any())
-            <div class="alert alert-danger mt-3">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-
-        
-        @if ( session('message') )
-            @if ( session('status') ) 
-                <div class="col-sm-12 alert custom-alert-info mt-3">
-                    {{ session('message') }}
-                </div>
-            @else 
-                <div class="col-sm-12 alert  alert-danger mt-3">
-                    {{ session('message') }}
-                </div>
-            @endif
-        @endif
     </div>    
              
     <div class="overflow-auto col-sm-8 mt-3 p-0 pl-2" >
@@ -62,13 +47,13 @@
                         <tr>
                             <th scope="col" class="text-center align-middle">#</th>
                             <th scope="col" class="text-center align-middle">Имя группы</th>
-                            <th scope="col" class="text-center align-middle">Л-и</th>
-                            <th scope="col" class="text-center align-middle">Р-ы</th>
+                            <th scope="col" class="text-center align-middle">Лайки</th>
+                            {{-- <th scope="col" class="text-center align-middle">Р-ы</th> --}}
                             <th scope="col" class="text-center align-middle">Пр-ры</th>
                             <th scope="col" class="text-center align-middle">Ком-и</th>
                             <th scope="col" class="text-center align-middle">П-ков</th>
-                            <th scope="col" class="text-center align-middle">Кол-во дней</th>
-                            <th scope="col" class="text-center align-middle">Дата прошлого обновления</th>
+                            <th scope="col" class="text-center align-middle">Дней</th>
+                            <th scope="col" class="text-center align-middle">Обновлено</th>
                             <th scope="col" class="text-center align-middle"></th>
                         </tr>
                     </thead>
@@ -79,7 +64,7 @@
                                 <th scope="row">{{ $key + 1 }}</th>
                                 <td>{{ $group->name                 }}</td>
                                 <td>{{ $group->likes                }}</td>
-                                <td>{{ $group->reposts              }}</td>
+                                {{-- <td>{{ $group->reposts              }}</td> --}}
                                 <td>{{ $group->views                }}</td>
                                 <td>{{ $group->cnt_comments         }}</td>
                                 <td>{{ $group->subscribers          }}</td>

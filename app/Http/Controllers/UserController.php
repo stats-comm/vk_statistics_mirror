@@ -30,7 +30,7 @@ class UserController extends Controller
         $users = DB::table('users')
             ->whereNot('id', Auth::user()->id)
             ->get();
-        // dd($users);
+        
         return view('admin')
             ->with("users", $users);
         ;
@@ -72,15 +72,11 @@ class UserController extends Controller
             ]);
             $validation_response->validate();
             
-            // dd();
             if (Hash::check($request->password, $user->password)) {
                 return redirect("user")
                     ->with(['message' => 'Новый пароль должен отличаться от старого!', "status" => 0]);
             } else {
 
-                // dd("ok");
-
-                // $results_update_password = write_to_db
                 $data = [  
                     'password'          => bcrypt($request->password)
                 ];
@@ -99,10 +95,7 @@ class UserController extends Controller
                     ->withErrors($ValidErrors->errors())
                     ->withInput();
 
-        } catch (ErrorException $error) {
-
-            // dd($result_posts->error->error_msg);
-             
+        } catch (ErrorException $error) {             
             Log::error('user_id: ' . $user_id . '; Ошибка при записи пароля ' . $error->getMessage()); // Логируем ошибку
 
             return redirect('group.index')
