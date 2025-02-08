@@ -53,7 +53,7 @@ class ProcessVkMetrics implements ShouldQueue
 
         try {
 
-            $groups_data = DB::table('laravel.groups') -> where('id', $this->id_group)->first();
+            $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
 
             $user = User::find($this->user_id); 
 
@@ -117,7 +117,7 @@ class ProcessVkMetrics implements ShouldQueue
                 "user_id"       => $this->user_id
             ];
 
-            write_to_db("laravel.vk_groups_metrics", ["group_id", $this->id_group], $data);
+            write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
             $user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
 
         } catch (DecryptException $error) {
