@@ -214,7 +214,7 @@ class MetricsController extends Controller
         try {
 
             foreach ($users_groups as $group) {
-                $now_group = DB::table("{$this->databaseName}.groups'")
+                $now_group = DB::table("{$this->databaseName}.groups")
                                 ->where('id', $group->group_id)
                                 ->first();
 
