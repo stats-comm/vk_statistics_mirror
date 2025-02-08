@@ -8,7 +8,7 @@
 
 @section('content')
 
-    <div class="col-sm-4 p-0 pr-2">
+    <div class="col-sm-4 p-0 pr-2 pb-10">
         <form method="post" action="/groups">
             @csrf
             {{-- <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="name_group" id="name_group" placeholder="Введите имя группы" >  --}}
@@ -36,7 +36,7 @@
         
     </div>    
              
-    <div class="overflow-auto col-sm-8 mt-3 p-0 pl-2" >
+    <div class="overflow-auto col-sm-8 mt-3 p-0 pl-2 pb-10" >
         @if ((count($groups) == 0)) 
             Группы еще не добавлены, добавьте в форме слева
         @else 
