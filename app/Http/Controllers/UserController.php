@@ -18,14 +18,18 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use Mockery\Matcher\Not;
 
+use App\Notifications\UserNotification;
+use App\Models\User;
+
 class UserController extends Controller
-{
-    
+{   
     private $databaseName; 
-    
+    private $user; 
+
     public function __construct()
     {
         $this->databaseName = env('DB_DATABASE');
+        $this->user = Auth::user();
     }
     
     public function index(){
@@ -44,7 +48,6 @@ class UserController extends Controller
     }
 
     public function is_active (Request $request, $user_id) {
-        // dd($user_id);
         $next_val = !(DB::table('users')
                         ->where('id', $user_id)
                         ->first()->is_active);
@@ -52,6 +55,9 @@ class UserController extends Controller
         DB::table('users')
             ->where('id', $user_id)
             ->update(['is_active' => $next_val]);
+
+        
+        $this->user->notify(new UserNotification("Активность сменена"));
 
         $referer = $request->headers->get('referer');
         return redirect()->to($referer); 
@@ -89,13 +95,13 @@ class UserController extends Controller
                 ];
 
                 $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
+                
+                $user->notify(new UserNotification("Пароль обновлен."));
 
-                return redirect("user")
-                    ->with(['message' => 'Пароль обновлен!', "status" => 1]);
-        
+                return redirect('user');        
             }
 
-        } catch (ValidationException $ValidErrors) {
+        } catch (ValidationException $ValidErrors) { 
             
             return redirect("user")
                     ->with(['name_page' => 'user'])
@@ -104,9 +110,9 @@ class UserController extends Controller
 
         } catch (ErrorException $error) {             
             Log::error('user_id: ' . $user_id . '; Ошибка при записи пароля ' . $error->getMessage()); // Логируем ошибку
-
-            return redirect('group.index')
-                    ->with(['message' => "Ошибка при записи пароля", 'status' => 0]);
+            
+            $user->notify(new UserNotification("Ошибка при записи пароля."));
+            return redirect('user');   
         }
     }
 
@@ -137,23 +143,21 @@ class UserController extends Controller
                 'vk_user_id'        => $vk_user_id
             ];
             
-            // dd($data);
-
             $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
             
-            // dd($result_writing_posts);
-            
-            return redirect('group.index')
-                    ->with(['message' => 'данные пользователя обновлены!', 'status' => 1]);
+            $user->notify(new UserNotification("Данные обновлены!"));
+
+            return redirect('home')
+                ->withInput();
 
         } catch (ErrorException $error) {
-
-            // dd($result_posts->error->error_msg);
-             
+            
             Log::error('user_id: ' . $user_id . '; Ошибка при записи токена ' . $error->getMessage()); // Логируем ошибку
 
-            return redirect('group.index')
-                    ->with(['message' => "Ошибка при записи токена", 'status' => 0]);
+            $user->notify(new UserNotification("Ошибка при записи токена."));
+
+            return redirect('home')
+                ->withInput();
         }
         
 

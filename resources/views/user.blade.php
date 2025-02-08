@@ -12,7 +12,6 @@
 <section class="w-100 p-4 d-flex flex-column  align-items-center pb-4">
     <form method="post" action=" {{route("user.update_info") }} " style="width: 22rem;">
         @csrf
-        {{-- @method('PUT') --}}
         
         <h4 style="text-align: center">Обновление токена доступа</h4>        {{-- https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131    --}}    
 
@@ -89,6 +88,13 @@
                 </div>
             @endif
         @endif
+        @if ($notifications->isNotEmpty())
+        <div class="alert custom-alert-info mt-3">
+            @foreach ($notifications as $notification)
+                <p>{{ $notification->data['message'] }}</p> 
+            @endforeach
+        </div>
+        @endif 
     </div>
 </section>
 
