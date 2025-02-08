@@ -21,6 +21,13 @@ use Mockery\Matcher\Not;
 class UserController extends Controller
 {
     
+    private $databaseName; 
+    
+    public function __construct()
+    {
+        $this->databaseName = env('DB_DATABASE');
+    }
+    
     public function index(){
         return view('user');
     }
@@ -81,7 +88,7 @@ class UserController extends Controller
                     'password'          => bcrypt($request->password)
                 ];
 
-                $result_writing_posts = write_to_db("laravel.users", ["id", $user_id], $data);
+                $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
 
                 return redirect("user")
                     ->with(['message' => 'Пароль обновлен!', "status" => 1]);
@@ -132,7 +139,7 @@ class UserController extends Controller
             
             // dd($data);
 
-            $result_writing_posts = write_to_db("laravel.users", ["id", $user_id], $data);
+            $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
             
             // dd($result_writing_posts);
             
@@ -161,18 +168,18 @@ class UserController extends Controller
             return redirect()->to($referer);
         }
 
-        DB::table('laravel.groups')
+        DB::table("{$this->databaseName}.groups")
             ->where('user_id', $user_id)
             ->orderBy('id')
             ->chunk(100, function (Collection $groups){
                 
                 foreach ($groups as $group) {
         
-                    DB::table('laravel.posts')
+                    DB::table("{$this->databaseName}.posts")
                         ->where('group_id', $group->id)
                         ->delete();
                     
-                    DB::table('laravel.groups')
+                    DB::table("{$this->databaseName}.groups")
                         ->where('id', $group->id)
                         ->delete(); 
 
@@ -181,7 +188,7 @@ class UserController extends Controller
 
         Auth::logout();
 
-        DB::table('laravel.users')
+        DB::table("{$this->databaseName}.users")
             ->where('id', $user_id)
             ->delete();
 

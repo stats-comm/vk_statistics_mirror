@@ -20,20 +20,23 @@ use Illuminate\Support\Facades\Log;
 
 if (! function_exists("showNotifications")) {
     function get_users_group($user_id) {
+        
+        $databaseName = env('DB_DATABASE');
+        
         $users_groups = DB::select("
             SELECT *  
-            FROM laravel.vk_groups_metrics
+            FROM $databaseName.vk_groups_metrics
             JOIN (
                 SELECT 
                     m.group_id,
                     MAX(m.timestamp) As max_timestamp
-                FROM laravel.vk_groups_metrics m
+                FROM $databaseName.vk_groups_metrics m
                 WHERE m.user_id = ? 
                 GROUP BY m.group_id
             ) AS latest_group
-            ON laravel.vk_groups_metrics.group_id = latest_group.group_id
-            AND laravel.vk_groups_metrics.timestamp = latest_group.max_timestamp
-            WHERE laravel.vk_groups_metrics.user_id = ?;", [$user_id, $user_id]);
+            ON $databaseName.vk_groups_metrics.group_id = latest_group.group_id
+            AND $databaseName.vk_groups_metrics.timestamp = latest_group.max_timestamp
+            WHERE $databaseName.vk_groups_metrics.user_id = ?;", [$user_id, $user_id]);
 
         return $users_groups; 
     }

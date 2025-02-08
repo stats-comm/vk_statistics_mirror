@@ -32,6 +32,8 @@ class ProcessVkMetrics implements ShouldQueue
     private $id_group;
     private $user_id;
     private $interval_days;
+    private $databaseName; 
+
 
     public function __construct($vk_group_id, $vk_access_token, $id_group, $user_id, $interval_days)
     {
@@ -40,6 +42,8 @@ class ProcessVkMetrics implements ShouldQueue
         $this->id_group         = $id_group;
         $this->user_id          = $user_id;
         $this->interval_days    = $interval_days;
+
+        $this->databaseName    = env("DB_DATABASE");
     }
 
 

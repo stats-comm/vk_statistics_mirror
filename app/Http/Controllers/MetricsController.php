@@ -24,9 +24,15 @@ use function Laravel\Prompts\error;
 
 class MetricsController extends Controller
 {
-    public function index()
+    private $databaseName; 
+
+    public function __construct()
     {
-        // $user = auth()->user();
+        $this->databaseName = env('DB_DATABASE');
+    }
+
+    public function index()
+    {        
         $user = Auth::user();
 
         $user_id = $user->id;
@@ -34,8 +40,8 @@ class MetricsController extends Controller
 
         $groups = DB::select("select 
 	                            *
-                            from laravel.vk_groups_metrics 
-                            left join laravel.groups ON (laravel.vk_groups_metrics.group_id = laravel.groups.id) 
+                            from {$this->databaseName}.vk_groups_metrics 
+                            left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
                             where user_id = ?;", [$user_id]);
 
         $message = session('message');
@@ -135,7 +141,7 @@ class MetricsController extends Controller
                     'is_closed'     => $is_closed
                 ];
                 
-                $id_record_group = write_to_db('laravel.groups', ['vk_group_id', $vk_group_id], $group_data);
+                $id_record_group = write_to_db("{$this->databaseName}.groups", ['vk_group_id', $vk_group_id], $group_data);
 
             } else {
                 $error_code = $info_bygroup->error->error_code; 
@@ -197,7 +203,7 @@ class MetricsController extends Controller
         }
 
         // DecryptException ++ 
-        $vk_access_token    = DB::table('laravel.users')
+        $vk_access_token    = DB::table("{$this->databaseName}.users")
             ->where('id', $user_id)->first()->vk_access_token;
 
         $vk_access_token    = Crypt::decrypt($vk_access_token);
@@ -208,7 +214,7 @@ class MetricsController extends Controller
         try {
 
             foreach ($users_groups as $group) {
-                $now_group = DB::table('laravel.groups')
+                $now_group = DB::table("{$this->databaseName}.groups'")
                                 ->where('id', $group->group_id)
                                 ->first();
 
@@ -248,7 +254,7 @@ class MetricsController extends Controller
     // удалить группу
     public function delete($id_group)
     {
-        DB::table('laravel.vk_groups_metrics')->where('group_id', $id_group)->delete();
+        DB::table("{$this->databaseName}.vk_groups_metrics")->where('group_id', $id_group)->delete();
 
         $user = Auth::user();
         $user->notify(new UserNotification("Метрики удалены"));
