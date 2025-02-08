@@ -25,15 +25,25 @@ class UserController extends Controller
 {   
     private $databaseName; 
     private $user; 
+    private $notifications;
 
     public function __construct()
     {
         $this->databaseName = env('DB_DATABASE');
         $this->user = Auth::user();
+        $this->notifications = "";
     }
     
     public function index(){
-        return view('user');
+        $user = Auth::user();
+        $user_id = $user->id;
+
+        $notifications = $user->unreadNotifications;
+        showNotifications();
+
+        return view('user', [
+            'notifications' => $notifications,
+        ]);
     }
 
 
@@ -121,10 +131,21 @@ class UserController extends Controller
         $user_id = $user->id;
 
         try {
-    
+            $validation_response = Validator::make($request->all(), [
+                'token' => 'required|string|regex:/^[a-f0-9]{32,100}$/|unique:tokens,token',
+            
+            ], [
+                'token.required'    => 'Поле Токен обязательно для заполнения.',
+                'token.string'      => 'Токен должен быть строкой.',
+                'token.regex'       => 'Токен должен содержать не менее 32 символа, состоящих из цифр и букв a-f.',
+                'token.unique'      => 'Токен должен быть уникальным. Этот токен уже существует.',
+                'token.min'         => 'Токен должен содержать минимум 32 символа.',
+                'token.max'         => 'Токен не должен превышать 100 символа.'
+            ]);
+            $validation_response->validate();
+            
             $access_token = str_replace('https://oauth.vk.com/blank.html#access_token=', '', $request->vk_access_token);
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
-            // dd($access_token);     
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
             $response_account = json_decode($response_account[0]);
 
@@ -149,7 +170,14 @@ class UserController extends Controller
 
             return redirect('home')
                 ->withInput();
-
+                
+        } catch (ValidationException $ValidErrors) { 
+            
+            return redirect("user")
+                ->with(['name_page' => 'user'])
+                ->withErrors($ValidErrors->errors())
+                ->withInput();
+    
         } catch (ErrorException $error) {
             
             Log::error('user_id: ' . $user_id . '; Ошибка при записи токена ' . $error->getMessage()); // Логируем ошибку

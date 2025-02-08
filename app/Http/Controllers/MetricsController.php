@@ -57,9 +57,7 @@ class MetricsController extends Controller
 
         $notifications = $user->unreadNotifications;
         showNotifications();
-
-        // dd($notifications);
-
+        
         return view('groups', [
             'groups'        => $valid_groups,
             'notifications' => $notifications,
