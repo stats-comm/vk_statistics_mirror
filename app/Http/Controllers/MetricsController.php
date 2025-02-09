@@ -159,7 +159,6 @@ class MetricsController extends Controller
             $user->notify(new UserNotification("Задача поставлена"));
             
             return redirect('home');
-                // ->with(['message' => '', 'status' => true]);
 
         } catch (ValidationException $error) {
 
@@ -168,7 +167,16 @@ class MetricsController extends Controller
             }
 
             return redirect('home');
+        
+        } catch (DecryptException $error) {
+            // Ошибка декодирования:
+            
+            Log::error('user_id: ' . $user_id . '; Ошиббка декодирования: ' . $error->getMessage());
 
+            $user->notify(new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
+            
+            return redirect('home');
+        
         } catch (ErrorException $error) {
 
             // foreach ($error->errors() as $er) {
@@ -232,9 +240,9 @@ class MetricsController extends Controller
             // Ошибка декодирования:
             
             Log::error('user_id: ' . $user_id . '; Ошиббка декодирования: ' . $error->getMessage());
-            
-            return redirect('home')
-                ->with(['message' => 'Ошибка свсязанная с шифрованием токеном! Обратитесь в поддержку']);
+
+            $user->notify(new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
+            return redirect('home');
         
         } catch (ErrorException $error) {
 
