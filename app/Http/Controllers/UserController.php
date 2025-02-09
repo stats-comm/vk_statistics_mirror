@@ -127,15 +127,35 @@ class UserController extends Controller
     }
 
     public function user_info_update  (Request $request) {
-        $access_token = $request->input("access_token");
-        $vk_user_id   = $request->input("user_id");
-        Log::info($access_token . "////" . $vk_user_id); 
+        $user = auth()->user();
+        
+        $url = $_SERVER['REQUEST_URI'];
+        $hashPos = strpos($url, '#');
+        if ($hashPos !== false) {
+            $hash = substr($url, $hashPos + 1);
+            parse_str($hash, $params);
+    
+            $accessToken = isset($params['access_token']) ? $params['access_token'] : null;
+            $userId = isset($params['user_id']) ? $params['user_id'] : null;
+    
+            if ($accessToken && $userId) {
+                // Логируем полученные данные
+                Log::info("Access Token: {$accessToken}, User ID: {$userId}");
+    
+                $user->notify(new UserNotification("Данные извлечены и запсаны в лог!"));
+
+            }
+        } else {
+            
+            Log::info("url: {$url}");
+
+            $user->notify(new UserNotification("Какая-то ошибка извлечения данных."));
+
+        }
 
         return redirect('home');
 
         dd($request);
-        $user = auth()->user();
-        $user_id = $user->id;
 
         try {
             $validation_response = Validator::make($request->all(), [
