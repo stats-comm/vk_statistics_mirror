@@ -127,7 +127,7 @@ class UserController extends Controller
     }
 
     public function user_info_update  (Request $request) {
-        Log::info($request); 
+        Log::info($request->access_token . "////" . $request->user_id); 
 
         return redirect('home');
 
