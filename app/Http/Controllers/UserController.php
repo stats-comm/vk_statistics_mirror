@@ -127,6 +127,11 @@ class UserController extends Controller
     }
 
     public function user_info_update  (Request $request) {
+        Log::info($request); 
+
+        return redirect('home');
+
+        dd($request);
         $user = auth()->user();
         $user_id = $user->id;
 
@@ -168,8 +173,7 @@ class UserController extends Controller
             
             $user->notify(new UserNotification("Данные обновлены!"));
 
-            return redirect('home')
-                ->withInput();
+            return redirect('home');
                 
         } catch (ValidationException $ValidErrors) { 
             
