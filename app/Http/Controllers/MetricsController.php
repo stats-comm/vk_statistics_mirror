@@ -189,27 +189,26 @@ class MetricsController extends Controller
     public function update()
     {
         $user = Auth::user();
-        $user_id = $user->id;
-
-        $users_groups = get_users_group($user_id);
-
-        if (count($users_groups) == 0) {
-
-            $user->notify(new UserNotification("У вас нет добавленных групп."));
-
-            return redirect('home');
-        }
-
-        // DecryptException ++ 
-        $vk_access_token    = DB::table("{$this->databaseName}.users")
-            ->where('id', $user_id)->first()->vk_access_token;
-
-        $vk_access_token    = Crypt::decrypt($vk_access_token);
-        $vk_access_token    = json_decode($vk_access_token, true);
-        // DecryptException --
-
-
+        
         try {
+            $user_id = $user->id;
+        
+            $users_groups = get_users_group($user_id);
+
+            if (count($users_groups) == 0) {
+
+                $user->notify(new UserNotification("У вас нет добавленных групп."));
+
+                return redirect('home');
+            }
+
+            // DecryptException ++ 
+            $vk_access_token    = DB::table("{$this->databaseName}.users")
+                ->where('id', $user_id)->first()->vk_access_token;
+
+            $vk_access_token    = Crypt::decrypt($vk_access_token);
+            $vk_access_token    = json_decode($vk_access_token, true);
+            // DecryptException --
 
             foreach ($users_groups as $group) {
                 $now_group = DB::table("{$this->databaseName}.groups")
