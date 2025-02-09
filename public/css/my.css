@@ -10,4 +10,6 @@
     background-color: #7787A0; 
     border-color: #7787A0;
 }
-
+body {
+    padding-bottom: 4%; /* Увеличьте значение, если нужно больше пространства */
+}

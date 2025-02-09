@@ -36,13 +36,14 @@
         
     </div>    
              
-    <div class="overflow-auto col-sm-8 mt-3 p-0 pl-2 pb-10" >
+    <div class="overflow-auto col-sm-8 mt-3 p-0 pl-2" >
+
         @if ((count($groups) == 0)) 
             Группы еще не добавлены, добавьте в форме слева
         @else 
         
             <div style="height: 700px; overflow-y: auto;">
-                <table class="table table-striped">
+                <table class="table table-striped mb-4">
                     <thead class=" table-sm">
                         <tr>
                             <th scope="col" class="text-center align-middle">#</th>
@@ -85,7 +86,6 @@
             </div>
         @endif
     </div>
-
 
     
 @endsection
