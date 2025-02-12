@@ -132,7 +132,8 @@ class AuthController extends Controller
             ]);
             
             auth('web') -> login($user);
-            return redirect()->route('groups.index'); 
+
+            return redirect()->route('home'); 
 
         } catch (ValidationException $ValidErrors) {
             
