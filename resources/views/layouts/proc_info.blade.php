@@ -15,10 +15,13 @@
         
         const accessToken = params.get('access_token');
         const userId = params.get('user_id');
-
+        
+        console.log('Access Token:', accessToken);
+        console.log('User  ID:', userId);
+        
         if (accessToken && userId) {
             // Отправляем токен на сервер
-            fetch('/user/upd_info', {
+            fetch('https://vkstatistics.ru/user/upd_info', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -28,7 +31,7 @@
             })
             .then(response => {
                 if (response.ok) {
-                    window.location.href = '/home'; // Перенаправление на нужный маршрут
+                    window.location.href = 'https://vkstatistics.ru/home'; // Перенаправление на нужный маршрут
                 } else {
                     // Обработка ошибок
                     alert('Ошибка при сохранении токена.');
