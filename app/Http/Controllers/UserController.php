@@ -139,13 +139,14 @@ class UserController extends Controller
 
     public function user_info_update () {
         $user = auth()->user();
-
-        $accessToken = session('access_token');
-        $userId = session('user_id');      
-
-        dd($accessToken);
+        $user_id = $user->id;
 
         try {
+
+            $access_token = session('access_token');
+
+            Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . session('user_id')); // Логируем ошибку
+
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
             $response_account = json_decode($response_account[0]);            
