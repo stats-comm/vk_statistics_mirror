@@ -18,7 +18,7 @@
 
         const userId = params.get('user_id');
         console.log(userId);
-        
+
         if (accessToken && userId) {
             
             fetch('/user/upd_info', { 
@@ -44,7 +44,7 @@
             alert('Токен не найден.'); 
         };
 
-    </scripts
+    </script>
 
 
 
