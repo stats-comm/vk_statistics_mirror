@@ -134,7 +134,7 @@ class UserController extends Controller
     }
 
     public function processing_info () {
-        return view('proc_info');
+        return view('layouts.proc_info');
     }
 
     public function user_info_update  (Request $request) {
