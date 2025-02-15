@@ -137,36 +137,18 @@ class UserController extends Controller
         return view('layouts.proc_info');
     }
 
-    public function user_info_update  (Request $request) {
+    public function user_info_update () {
         $user = auth()->user();
 
         $accessToken = session('access_token');
-        $userId = session('user_id');
-        
+        $userId = session('user_id');      
+
         dd($accessToken);
-        // return redirect('home');
 
         try {
-            $validation_response = Validator::make($request->all(), [
-                'token' => 'required|string|regex:/^[a-f0-9]{32,100}$/|unique:tokens,token',
-            
-            ], [
-                'token.required'    => 'Поле Токен обязательно для заполнения.',
-                'token.string'      => 'Токен должен быть строкой.',
-                'token.regex'       => 'Токен должен содержать не менее 32 символа, состоящих из цифр и букв a-f.',
-                'token.unique'      => 'Токен должен быть уникальным. Этот токен уже существует.',
-                'token.min'         => 'Токен должен содержать минимум 32 символа.',
-                'token.max'         => 'Токен не должен превышать 100 символа.'
-            ]);
-            $validation_response->validate();
-            
-            $access_token = str_replace('https://oauth.vk.com/blank.html#access_token=', '', $request->vk_access_token);
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
-            $response_account = json_decode($response_account[0]);
-
-            // dd($response_account->response[0]);
-            
+            $response_account = json_decode($response_account[0]);            
 
             $vk_user_id = strval($response_account->response[0]->id);
             $bdate = $response_account->response[0]->bdate;
@@ -182,7 +164,7 @@ class UserController extends Controller
             
             $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
             
-            $user->notify(new UserNotification("Данные обновлены!"));
+            $user->notify(new UserNotification("Аккаунт подключен!"));
 
             return redirect('home');
                 
