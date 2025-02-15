@@ -22,7 +22,7 @@ Route::middleware('auth')->group(function () {
     
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
     
-    Route::get('user/processing_info', [UserController::class, 'user_info_update']) -> name('user.processing_info');    
+    Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');    
 
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
 
