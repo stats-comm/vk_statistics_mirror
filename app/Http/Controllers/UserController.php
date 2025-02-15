@@ -169,7 +169,7 @@ class UserController extends Controller
             
             $user->notify(new UserNotification("Аккаунт подключен!"));
 
-            return redirect('home');
+            // return redirect('home');
                 
         } catch (ErrorException $error) {
             

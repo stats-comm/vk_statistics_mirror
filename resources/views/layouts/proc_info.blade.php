@@ -12,7 +12,7 @@
 
         const hash = window.location.hash.substring(1); 
         const params = new URLSearchParams(hash);
-        
+
         const accessToken = params.get('access_token');
         console.log(accessToken);
 
@@ -34,10 +34,11 @@
             }).then(
                 response => { 
                     if (response.ok) { 
-                        window.location.href = 'https://vkstatistics.ru/home'; // Перенаправление на нужный маршрут 
+                        window.location.href = 'https://vkstatistics.ru/home';  
                         } 
                     else { 
                         // Обработка ошибок 
+                        window.location.href = 'https://vkstatistics.ru/user'; 
                         alert('Ошибка при сохранении токена.'); 
                     } 
                 }); 
