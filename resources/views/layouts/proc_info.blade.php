@@ -28,7 +28,7 @@
             sessionStorage.setItem('access_token', accessToken);
             sessionStorage.setItem('user_id', userId);
             
-            window.location.href = '/user/process_token';
+            window.location.href = '/user/upd_info';
         }
     </script>
 @endsection
