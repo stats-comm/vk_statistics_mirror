@@ -168,13 +168,6 @@ class UserController extends Controller
 
             return redirect('home');
                 
-        } catch (ValidationException $ValidErrors) { 
-            
-            return redirect("user")
-                ->with(['name_page' => 'user'])
-                ->withErrors($ValidErrors->errors())
-                ->withInput();
-    
         } catch (ErrorException $error) {
             
             Log::error('user_id: ' . $user_id . '; Ошибка при записи токена ' . $error->getMessage()); // Логируем ошибку
