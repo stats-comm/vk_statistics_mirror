@@ -13,7 +13,7 @@
         height: 100%;
     }
     body {
-        background: url(imgs/bg.PNG) right bottom no-repeat;
+        /* background: url(imgs/bg.PNG) right bottom no-repeat; */
         background-size: 50% auto;
     }
     ::-webkit-scrollbar {

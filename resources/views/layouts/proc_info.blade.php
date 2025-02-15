@@ -18,10 +18,8 @@
 
         const userId = params.get('user_id');
         console.log(userId);
+        
         if (accessToken && userId) {
-
-            // sessionStorage.setItem('access_token', accessToken);
-            // sessionStorage.setItem('user_id', userId);
             
             fetch('/user/upd_info', { 
                 method: 'POST', 
