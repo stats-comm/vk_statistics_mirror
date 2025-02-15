@@ -10,25 +10,53 @@
 
     
 <section class="w-100 p-4 d-flex flex-column  align-items-center pb-4">
-    <form method="post" action=" {{route("user.update_info") }} " style="width: 22rem;">
-        @csrf
-        
-        <h4 style="text-align: center">Обновление токена доступа</h4>        {{-- https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131    --}}    
-
-        <div class="form-outline" data-mdb-input-initialized="true">
-            <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="vk_access_token" id="token" placeholder="Вставьте токен доступа" >
-        </div>
 
         {{-- <span>Для получения токена подтвердите доступ по <a href="https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131" target="_blank">ссылке</a> и скопируйте результат поисковой строки в поле выше</span></span> --}}
-        <span>Для получения токена подтвердите доступ по <a href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_blank">ссылке</a> и скопируйте результат поисковой строки в поле выше</span>
+        {{-- <a class="btn btn-info" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_blank"></a> --}}
 
-
-        <div class="row">
-            <div class="col-12">
-                <button type="submit" name="register" value="register" class="btn btn-outline-info w-100 mt-3 mb-3">Обновить</button>        
-            </div>
-        </div>
-    </form>
+    <div style="width: 22rem;">
+        <script src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script>
+        <script type="text/javascript">
+            if ('VKIDSDK' in window) {
+                const VKID = window.VKIDSDK;
+          
+                VKID.Config.init({
+                  app: 52702289,
+                  redirectUrl: 'https://vkstatistics.ru/user/processing_info',
+                  responseMode: VKID.ConfigResponseMode.Callback,
+                  source: VKID.ConfigSource.LOWCODE,
+                  scope: 'wall,users,groups,offline', // Заполните нужными доступами по необходимости
+                });
+          
+                const oneTap = new VKID.OneTap();
+          
+                oneTap.render({
+                  container: document.currentScript.parentElement,
+                  showAlternativeLogin: true,
+                  styles: {
+                    height: 36
+                  }
+                })
+                .on(VKID.WidgetEvents.ERROR, vkidOnError)
+                .on(VKID.OneTapInternalEvents.LOGIN_SUCCESS, function (payload) {
+                  const code = payload.code;
+                  const deviceId = payload.device_id;
+          
+                  VKID.Auth.exchangeCode(code, deviceId)
+                    .then(vkidOnSuccess)
+                    .catch(vkidOnError);
+                });
+              
+                function vkidOnSuccess(data) {
+                  // Обработка полученного результата
+                }
+              
+                function vkidOnError(error) {
+                  // Обработка ошибки
+                }
+              }
+        </script>
+    </div>
 
     <form method="post" action=" {{ route('user.upd_password') }} " style="width: 22rem;">
         @csrf
