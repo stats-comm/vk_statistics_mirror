@@ -15,8 +15,9 @@
     <a class="btn btn-info" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_blank"></a>
 
     <div style="width: 22rem;">
-        <script src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script>
-        
+        {{-- <script src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script> --}}
+        <script src="https://unpkg.com/@vkid/sdk@3.0.0/dist-sdk/umd/index.js"></script>
+
         <script type="text/javascript"> 
             if ('VKIDSDK' in window) { 
                 const VKID = window.VKIDSDK; 
@@ -25,7 +26,7 @@
                     redirectUrl: 'https://vkstatistics.ru/user/processing_info', 
                     responseMode: VKID.ConfigResponseMode.Callback, 
                     source: VKID.ConfigSource.LOWCODE, 
-                    scope: 'wall,users,groups,offline', // Заполните нужными доступами по необходимости 
+                    scope: 'wall,users,groups,offline',  
                 }); 
                 
                 const oneTap = new VKID.OneTap(); 
