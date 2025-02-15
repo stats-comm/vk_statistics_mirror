@@ -16,11 +16,14 @@ Route::middleware('auth')->group(function () {
 
         Route::get('admin', [UserController::class, 'admin']) -> name('admin.index');
         Route::post('admin/{id_user}/is_active', [UserController::class, 'is_active']) -> name('admin.is_active');
-    
+
+        Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
     }); 
     
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
     
+    Route::get('user/processing_info', [UserController::class, 'user_info_update']) -> name('user.processing_info');    
+
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
 
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');
@@ -28,7 +31,6 @@ Route::middleware('auth')->group(function () {
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');
 
 
-    Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
 
     Route::post('groups', [MetricsController::class, 'store']) -> name('groups.store');
     Route::put('groups', [MetricsController::class, 'update']) -> name('groups.update');

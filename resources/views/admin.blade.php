@@ -8,12 +8,7 @@
 
 @section('content')
 
-    {{-- <ul class="list-group mt-3 p-0 pl-2">
-        @foreach ($users as $key => $user) 
-            <li class="list-group-item">{{ $user->name }}</li>    
-        @endforeach
-    </ul>
-     --}}
+
     <table class="table   mt-3 p-0 pl-2">
         <thead>
         <tr>
@@ -25,7 +20,6 @@
             <th scope="col">Прошлое вхождение</th>
             <th scope="col">Активен</th>
             <th scope="col"></th>
-            {{-- <th scope="col"></th> --}}
         </tr>
         </thead>
         <tbody> 
@@ -69,6 +63,14 @@
             @endforeach
         </tbody>
     </table>
+
+    @if ($notifications->isNotEmpty())
+        <div class="alert custom-alert-info mt-3">
+            @foreach ($notifications as $notification)
+                <p>{{ $notification->data['message'] }}</p> 
+            @endforeach
+        </div>
+    @endif
 
 @endsection
 

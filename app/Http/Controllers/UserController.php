@@ -48,16 +48,23 @@ class UserController extends Controller
 
 
     public function admin(){
+        $user = Auth::user();
+    
         $users = DB::table('users')
             ->whereNot('id', Auth::user()->id)
             ->get();
         
-        return view('admin')
-            ->with("users", $users);
-        ;
+        $notifications = $user->unreadNotifications;
+        showNotifications();
+    
+        return view('admin', [
+            "users" => $users,
+            'notifications' => $notifications,
+        ]);
     }
 
     public function is_active (Request $request, $user_id) {
+        $user = Auth::user();
         $next_val = !(DB::table('users')
                         ->where('id', $user_id)
                         ->first()->is_active);
@@ -67,7 +74,7 @@ class UserController extends Controller
             ->update(['is_active' => $next_val]);
 
         
-        $this->user->notify(new UserNotification("Активность сменена"));
+        $user->notify(new UserNotification("Активность сменена"));
 
         $referer = $request->headers->get('referer');
         return redirect()->to($referer); 
@@ -126,34 +133,16 @@ class UserController extends Controller
         }
     }
 
+    public function processing_info () {
+        return view('proc_info');
+    }
+
     public function user_info_update  (Request $request) {
         $user = auth()->user();
         
-        $url = $_SERVER['REQUEST_URI'];
-        $hashPos = strpos($url, '#');
-        if ($hashPos !== false) {
-            $hash = substr($url, $hashPos + 1);
-            parse_str($hash, $params);
-    
-            $accessToken = isset($params['access_token']) ? $params['access_token'] : null;
-            $userId = isset($params['user_id']) ? $params['user_id'] : null;
-    
-            if ($accessToken && $userId) {
-                // Логируем полученные данные
-                Log::info("Access Token: {$accessToken}, User ID: {$userId}");
-    
-                $user->notify(new UserNotification("Данные извлечены и запсаны в лог!"));
+        
 
-            }
-        } else {
-            
-            Log::info("url: {$url}");
-
-            $user->notify(new UserNotification("Какая-то ошибка извлечения данных."));
-
-        }
-
-        return redirect('home');
+        // return redirect('home');
 
         dd($request);
 

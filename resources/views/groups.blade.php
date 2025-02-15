@@ -42,7 +42,7 @@
             Группы еще не добавлены, добавьте в форме слева
         @else 
         
-            <div style="height: 700px; overflow-y: auto;">
+            <div style="min-height: 700px; overflow-y: auto;">
                 <table class="table table-striped mb-4">
                     <thead class=" table-sm">
                         <tr>
