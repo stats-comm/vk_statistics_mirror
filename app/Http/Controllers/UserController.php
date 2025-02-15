@@ -139,9 +139,6 @@ class UserController extends Controller
 
     public function user_info_update  (Request $request) {
         $user = auth()->user();
-        
-        
-
 
         dd($request);
         // return redirect('home');
