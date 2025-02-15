@@ -20,42 +20,36 @@
         console.log(userId);
         if (accessToken && userId) {
 
-            sessionStorage.setItem('access_token', accessToken);
-            sessionStorage.setItem('user_id', userId);
+            // sessionStorage.setItem('access_token', accessToken);
+            // sessionStorage.setItem('user_id', userId);
             
-            // fetch('/user/upd_info', { 
-            //     method: 'POST', 
-            //     headers: { 
-            //         'Content-Type': 'application/json', 
-            //         'X-CSRF-TOKEN': '{{ csrf_token() }}' 
-            //     },
-            //     body: JSON.stringify({ access_token: accessToken, user_id: userId }) 
+            fetch('/user/upd_info', { 
+                method: 'POST', 
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'X-CSRF-TOKEN': '{{ csrf_token() }}' 
+                },
+                body: JSON.stringify({ access_token: accessToken, user_id: userId }) 
             
-            // }).then(
-            //     response => { 
-            //         if (response.ok) { 
-            //             window.location.href = 'https://vkstatistics.ru/home';  
-            //             } 
-            //         else { 
-            //             // Обработка ошибок 
-            //             window.location.href = 'https://vkstatistics.ru/user'; 
-            //             alert('Ошибка при сохранении токена.'); 
-            //         } 
-            //     }); 
+            }).then(
+                response => { 
+                    if (response.ok) { 
+                        window.location.href = 'https://vkstatistics.ru/home';  
+                        } 
+                    else { 
+                        // Обработка ошибок 
+                        window.location.href = 'https://vkstatistics.ru/user'; 
+                        alert('Ошибка при сохранении токена.'); 
+                    } 
+                }); 
         } else { 
             alert('Токен не найден.'); 
-        }
+        };
+
+    </scripts
 
 
-        // if (accessToken && userId) {
-        //     console.log("параметры отобраны");
 
-        //     sessionStorage.setItem('access_token', accessToken);
-        //     sessionStorage.setItem('user_id', userId);
-            
-        //     window.location.href = '/user/upd_info';
-        // }
-    </script>
 @endsection
 
 @extends('layouts.footer')

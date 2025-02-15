@@ -58,6 +58,51 @@
         </script>
     </div>
 
+    <div style="width: 22rem;">
+        <script src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script>
+        
+        <script type="text/javascript"> 
+            if ('VKIDSDK' in window) { 
+                const VKID = window.VKIDSDK; 
+                VKID.Config.init({ 
+                    app: 52702289, 
+                    redirectUrl: 'https://vkstatistics.ru/user/processing_info', 
+                    responseMode: VKID.ConfigResponseMode.Callback, 
+                    source: VKID.ConfigSource.LOWCODE, 
+                    scope: 'wall,users,groups,offline', // Заполните нужными доступами по необходимости 
+                }); 
+                
+                const oneTap = new VKID.OneTap(); 
+                oneTap.render({ 
+                    container: document.currentScript.parentElement, 
+                    showAlternativeLogin: true, 
+                    styles: { height: 36 } 
+                }) 
+                .on(VKID.WidgetEvents.ERROR, vkidOnError) 
+                .on(VKID.OneTapInternalEvents.LOGIN_SUCCESS, 
+                function (payload) { 
+                    const code = payload.code; 
+                    const deviceId = payload.device_id; 
+                    VKID.Auth.exchangeCode(code, deviceId) 
+                    .then(vkidOnSuccess) .catch(vkidOnError); 
+                }); 
+                
+                function vkidOnSuccess(data) { 
+                    const { access_token, expires_in, user_id } = data;  
+                    
+                    console.log("Токен доступа:", access_token); 
+                    console.log("Время жизни токена:", expires_in); 
+                    console.log("ID пользователя:", user_id); 
+                } 
+                
+                function vkidOnError(error) { 
+                    console.error("Произошла ошибка:", error); 
+                } 
+            } 
+        </script>
+    </div>
+
+
     <form method="post" action=" {{ route('user.upd_password') }} " style="width: 22rem;">
         @csrf
         {{-- @method('PUT') --}}
