@@ -147,7 +147,7 @@ class UserController extends Controller
             $access_token = $request->access_token;
             $vk_user_id   = $request->user_id;
 
-            Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . $vk_user_id); // Логируем ошибку
+            Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . $vk_user_id); 
 
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
@@ -166,7 +166,9 @@ class UserController extends Controller
             ];
             
             $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
-            
+
+            Log::info('Данные в БД записаны');
+
             $user->notify(new UserNotification("Аккаунт подключен!"));
 
             return redirect('home');
