@@ -142,9 +142,9 @@ class UserController extends Controller
         
         
 
-        // return redirect('home');
 
         dd($request);
+        // return redirect('home');
 
         try {
             $validation_response = Validator::make($request->all(), [

@@ -25,15 +25,18 @@
             // Отправляем токен на сервер
             fetch('user/upd_info', {
                 method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}' // Не забудьте про CSRF-токен
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json', // Добавьте этот заголовок для указания, что ожидаете ответ в формате JSON
+                'X-CSRF-TOKEN': '{{ csrf_token() }}'
                 },
-                body: JSON.stringify({ access_token: accessToken, user_id: userId })
-            })
-            .then(response => {
+            body: JSON.stringify({
+                access_token: accessToken,
+                user_id: userId
+                })
+            }).then(response => {
                 if (response.ok) {
-                    window.location.href = 'https://vkstatistics.ru/home'; // Перенаправление на нужный маршрут
+                    window.location.href = '/home'; // Перенаправление на нужный маршрут
                 } else {
                     // Обработка ошибок
                     alert('Ошибка при сохранении токена.');
