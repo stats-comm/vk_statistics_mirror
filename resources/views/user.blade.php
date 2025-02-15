@@ -16,7 +16,7 @@
 
     <div style="width: 22rem;">
         {{-- <script src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script> --}}
-        <script src="https://unpkg.com/@vkid/sdk@3.0.0/dist-sdk/umd/index.js"></script>
+             <script src="https://unpkg.com/@vkid/sdk@3.0.0/dist-sdk/umd/index.js"></script>
 
         <script type="text/javascript"> 
             if ('VKIDSDK' in window) { 
@@ -26,7 +26,7 @@
                     redirectUrl: 'https://vkstatistics.ru/user/processing_info', 
                     responseMode: VKID.ConfigResponseMode.Callback, 
                     source: VKID.ConfigSource.LOWCODE, 
-                    scope: 'wall,users,groups,offline',  
+                    scope: 'wall users groups offline',  
                 }); 
                 
                 const oneTap = new VKID.OneTap(); 
