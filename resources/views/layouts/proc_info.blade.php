@@ -9,6 +9,8 @@
 @section('content')
     <h1>обработка токена</h1>
     <script>
+        console.log("Скрипт запущен");
+
         // Получаем якорь из URL
         const hash = window.location.hash.substring(1); // Убираем '#'
         const params = new URLSearchParams(hash);
@@ -21,7 +23,7 @@
         
         if (accessToken && userId) {
             // Отправляем токен на сервер
-            fetch('https://vkstatistics.ru/user/upd_info', {
+            fetch('user/upd_info', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
