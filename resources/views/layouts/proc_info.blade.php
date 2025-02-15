@@ -28,7 +28,7 @@
             })
             .then(response => {
                 if (response.ok) {
-                    window.location.href = '/some-route'; // Перенаправление на нужный маршрут
+                    window.location.href = '/home'; // Перенаправление на нужный маршрут
                 } else {
                     // Обработка ошибок
                     alert('Ошибка при сохранении токена.');
