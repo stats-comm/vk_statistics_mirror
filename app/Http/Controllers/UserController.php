@@ -137,15 +137,17 @@ class UserController extends Controller
         return view('layouts.proc_info');
     }
 
-    public function user_info_update () {
+    public function user_info_update (Request $request) {
         $user = auth()->user();
         $user_id = $user->id;
 
         try {
 
-            $access_token = session('access_token');
+            // $access_token = session('access_token');
+            $access_token = $request->access_token;
+            $vk_user_id   = $request->user_id;
 
-            Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . session('user_id')); // Логируем ошибку
+            Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . $vk_user_id); // Логируем ошибку
 
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);

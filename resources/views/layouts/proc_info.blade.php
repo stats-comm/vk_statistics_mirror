@@ -11,11 +11,8 @@
     <script>
 
         const hash = window.location.hash.substring(1); 
-        console.log(hash);
-
         const params = new URLSearchParams(hash);
-        console.log(params);
-
+        
         const accessToken = params.get('access_token');
         console.log(accessToken);
 
