@@ -140,7 +140,10 @@ class UserController extends Controller
     public function user_info_update  (Request $request) {
         $user = auth()->user();
 
-        dd($request);
+        $accessToken = session('access_token');
+        $userId = session('user_id');
+        
+        dd($accessToken);
         // return redirect('home');
 
         try {
