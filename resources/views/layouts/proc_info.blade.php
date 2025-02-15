@@ -23,7 +23,7 @@
         console.log(userId);
         if (accessToken && userId) {
             
-            fetch('/upd_info', { 
+            fetch('/user/upd_info', { 
                 method: 'POST', 
                 headers: { 
                     'Content-Type': 'application/json', 
