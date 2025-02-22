@@ -8,8 +8,6 @@
       
         <div class="form-outline" data-mdb-input-initialized="true">
             <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="email" id="email" placeholder="Введите почту" >
-            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="vk_access_token" id="token" placeholder="Введите токен" >
-            <span class="fw-light">Для получения токена подтвердите доступ по <a href="https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131" target="_blank">ссылке</a> и скопируйте результат поисковой строки в поле выше</span>
             <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password" id="password" placeholder="Введите пароль" >
             <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите пароль" >
         </div>

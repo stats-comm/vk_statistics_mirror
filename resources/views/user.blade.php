@@ -9,54 +9,21 @@
 @section('content')
 
     
-<section class="w-100 p-4 d-flex flex-column  align-items-center pb-4">
+<section class="w-100 d-flex flex-column align-items-center">
 
-        {{-- <span>Для получения токена подтвердите доступ по <a href="https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131" target="_blank">ссылке</a> и скопируйте результат поисковой строки в поле выше</span></span> --}}
-    <a class="btn btn-info" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_self"></a>
-
-    <div style="width: 22rem;">
-        <script src="https://unpkg.com/@vkid/sdk@<3.0.0/dist-sdk/umd/index.js"></script>
-        <script type="text/javascript"> 
-            if ('VKIDSDK' in window) { 
-                const VKID = window.VKIDSDK; 
-                VKID.Config.init({ 
-                    app: 52702289, 
-                    redirectUrl: 'https://vkstatistics.ru/user/processing_info', 
-                    responseMode: VKID.ConfigResponseMode.Callback, 
-                    source: VKID.ConfigSource.LOWCODE, 
-                    scope: 'wall users groups offline',  
-                }); 
-                
-                const oneTap = new VKID.OneTap(); 
-                oneTap.render({ 
-                    container: document.currentScript.parentElement, 
-                    showAlternativeLogin: true, 
-                    styles: { height: 36 } 
-                }) 
-                .on(VKID.WidgetEvents.ERROR, vkidOnError) 
-                .on(VKID.OneTapInternalEvents.LOGIN_SUCCESS, 
-                function (payload) { 
-                    const code = payload.code; 
-                    const deviceId = payload.device_id; 
-                    VKID.Auth.exchangeCode(code, deviceId) 
-                    .then(vkidOnSuccess) .catch(vkidOnError); 
-                }); 
-                
-                function vkidOnSuccess(data) { 
-                    const { access_token, expires_in, user_id, refresh_token } = data;
+    {{-- <span>Для получения токена подтвердите доступ по <a href="https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131" target="_blank">ссылке</a> и скопируйте результат поисковой строки в поле выше</span></span> --}}
     
-                    console.log("Access Token:", access_token);
-                    console.log("Expires In:", expires_in);
-                    console.log("User ID:", user_id);
-                    console.log("Refresh Token:", refresh_token); 
-                } 
-                
-                function vkidOnError(error) { 
-                    console.error("Произошла ошибка:", error); 
-                } 
-            } 
-        </script>
+    <div style="width: 22rem; text-align: center;">
+        <h4 class="mb-3">Подтвердите свой профиль ВКонтакте</h4>
+
+        <a class="w-100" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_self">
+            <button class="w-100 pt-2 pb-2" style="background-color: #0077FF; border: none; border-radius: 5px; cursor: pointer;">    
+                <img src="/imgs/vk_text_logo_white.png" alt="" class="my_vk_btn_auth">
+            </button>
+        </a>        
     </div>
+
+    <div style="height: 10px"></div>
 
 
     <form method="post" action=" {{ route('user.upd_password') }} " style="width: 22rem;">

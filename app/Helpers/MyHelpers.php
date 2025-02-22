@@ -61,12 +61,16 @@ if (! function_exists("connect_to_vk_api")) {
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $now_url);
-        curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 YaBrowser/24.7.0.0 Safari/537.36');
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);  
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch, CURLOPT_POST, true);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         
-        Log::info($now_url); // Логируем ошибку
+        // curl_setopt($ch, CURLOPT_URL, $now_url);
+        // curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 YaBrowser/24.7.0.0 Safari/537.36');
+        // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);  
+        // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        // curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        
+        Log::info($now_url);
 
         $response = curl_exec($ch); 
         curl_close($ch); 
@@ -87,13 +91,11 @@ if (! function_exists("write_to_db")) {
             DB::table($table)->insert($data);
             $request = DB::table($table)
                 ->where($search_field[0], $search_field[1])->first();    
-            // return ['gradation' => 2, 'text' => 'Данные добавлены', "status" => true, 'id_record' => $request->id];
             return $request->id;
         
         } else {
         
             DB::table($table)->where('id', $request->id)->update($data);
-            // return ['gradation' => 1, 'text' => "Данные групп обновлены", "status" => true, 'id_record' => $request->id];
             return $request->id;
         
 

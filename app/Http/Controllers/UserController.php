@@ -149,7 +149,7 @@ class UserController extends Controller
 
             Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . $vk_user_id); 
 
-            $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
+            $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.199";
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
             $response_account = json_decode($response_account[0]);            
 
