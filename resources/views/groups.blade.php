@@ -49,7 +49,6 @@
                             <th scope="col" class="text-center align-middle">#</th>
                             <th scope="col" class="text-center align-middle">Имя группы</th>
                             <th scope="col" class="text-center align-middle">Лайки</th>
-                            {{-- <th scope="col" class="text-center align-middle">Р-ы</th> --}}
                             <th scope="col" class="text-center align-middle">Пр-ры</th>
                             <th scope="col" class="text-center align-middle">Ком-и</th>
                             <th scope="col" class="text-center align-middle">П-ков</th>
@@ -65,7 +64,6 @@
                                 <th scope="row">{{ $key + 1 }}</th>
                                 <td>{{ $group->name                 }}</td>
                                 <td>{{ $group->likes                }}</td>
-                                {{-- <td>{{ $group->reposts              }}</td> --}}
                                 <td>{{ $group->views                }}</td>
                                 <td>{{ $group->cnt_comments         }}</td>
                                 <td>{{ $group->subscribers          }}</td>

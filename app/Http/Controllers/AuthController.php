@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\User;
 use App\Exceptions\ErrorException;
-
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
@@ -70,7 +70,6 @@ class AuthController extends Controller
         try {
             $validation_response = Validator::make($request->all(), [
                 'email'                     => 'required|email|unique:users,email',
-                'vk_access_token'           => 'required|string|regex:/^\S*$/',
                 'password'                  => 'required|string|min:6|confirmed|regex:/^\S*$/',
                 'password_confirmation'     => 'required|string|min:6|regex:/^\S*$/'
                                         
@@ -78,7 +77,6 @@ class AuthController extends Controller
                 'email.required' => 'Поле Email обязательно для заполнения.',
                 'email.email' => 'Введите корректный адрес электронной почты.',
                 'email.unique' => 'Этот адрес электронной почты уже зарегистрирован.',
-                'vk_access_token.required' => 'Поле Токен ВКонтакте обязательно для заполнения.',
                 'password.required' => 'Поле Пароль обязательно для заполнения.',
                 'password.min' => 'Пароль должен содержать минимум 6 символов.',
                 'password.confirmed' => 'Пароли не совпадают.',
@@ -89,51 +87,54 @@ class AuthController extends Controller
             ]);
             $validation_response->validate();
 
-            $access_token = str_replace('https://oauth.vk.com/blank.html#access_token=', '', $request->vk_access_token);
-            if ($access_token == $request->vk_access_token) {
-                throw new ErrorException("Invalid_vk_token");
-            }
-            $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
+            $email = $request->email;
+            $name  = $request->name;
+            $surname  = $request->surname;
+            $FI = "$surname $name";
+            // $access_token = str_replace('https://oauth.vk.com/blank.html#access_token=', '', $request->vk_access_token);
+            // if ($access_token == $request->vk_access_token) {
+            //     throw new ErrorException("Invalid_vk_token");
+            // }
+            // $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
                         
-            $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
+            // $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
                 
-            $vk_api_request = json_decode($response_account[0]); 
+            // $vk_api_request = json_decode($response_account[0]); 
             
-            if (isset($vk_api_request->error)) {
-                dd($vk_api_request->error);
-                //            throw new ErrorException("");
-            } elseif (!isset($vk_api_request->response)) {
-                dd("Something went wrong.");
-                //            throw new ErrorException("");
-            }
+            // if (isset($vk_api_request->error)) {
+            //     dd($vk_api_request->error);
+            //     //            throw new ErrorException("");
+            // } elseif (!isset($vk_api_request->response)) {
+            //     dd("Something went wrong.");
+            //     //            throw new ErrorException("");
+            // }
             
-            $vk_user_id = strval($vk_api_request->response[0]->id);
-            $FIO = $vk_api_request->response[0]->first_name . " " . $vk_api_request->response[0]->last_name;
-            $bdate = $vk_api_request->response[0]->bdate;
-            $bdate = date('Y-m-d', strtotime($bdate));
+            // $vk_user_id = strval($vk_api_request->response[0]->id);
+            // $FI = $vk_api_request->response[0]->first_name . " " . $vk_api_request->response[0]->last_name;
+            // $bdate = $vk_api_request->response[0]->bdate;
+            // $bdate = date('Y-m-d', strtotime($bdate));
 
             $exist_user = DB::table('users')
-                            ->where('vk_user_id', $vk_user_id)->get();
+                            ->where('login', $email)->get();
 
             if (count($exist_user) > 0) {
-                throw new ErrorException("VK_User_exist");
+                throw new ErrorException("User_exist");
             }
 
 
             $user = User::create([
-                'name'              => $FIO,
-                'login'             => $request['email'],
-                'email'             => $request['email'],
+                'name'              => $FI,
+                'login'             => $email,
+                'email'             => $email,
                 'password'          => bcrypt($request['password']),
-                'vk_access_token'   => Crypt::encrypt(json_encode($request['vk_access_token'])),
-                'bdate'             => $bdate,
-                'vk_user_id'        => $vk_user_id,
-                'allowed_count_groups' => 5,
+                'allowed_count_groups' => 1, // разрешенное количество групп
             ]);
             
             auth('web') -> login($user);
 
-            return redirect()->route('home'); 
+            event(new Registered($user));
+            return redirect()->route('verification.notice');
+            // return redirect()->route('home'); 
 
         } catch (ValidationException $ValidErrors) {
             
@@ -147,29 +148,21 @@ class AuthController extends Controller
             Log::error('Ошибка при регистрации: ' . $error->getMessage()); // Логируем ошибку
 
             return redirect("register")
-            ->with(['name_page' => 'Регистрация', 'message' => 'Ошибка при регистрации. Обратитесь в поддержку.'])
+            ->with(['name_page' => 'Регистрация', 'message' => 'Ошибка при регистрации.'])
             ->withInput();
 
         } catch (ErrorException $error) {
 
             if ($error->getMessage() == 'VK_User_exist') {
                 return redirect("register")
-                        ->with(['name_page' => 'Регистрация', 'message' => 'Пользователь с таким ВК ид уже существует!'])
-                        ->withInput();
-            }
-            if ($error->getMessage() == 'Invalid_vk_token') {
-
-                Log::error('Ошибка формирования вк токена доступа: ' . $error->getMessage() . " " . $access_token); // Логируем ошибку
-
-                return redirect("register")
-                        ->with(['message' => 'Не валидный токен, попробуйте сформировать еще раз!'])
+                        ->with(['name_page' => 'Регистрация', 'message' => 'Пользователь с таким логином уже существует!'])
                         ->withInput();
             }
 
-            Log::error('Неизвестная ошибка: ' . $error->getMessage()); // Логируем ошибку
+            Log::error('Неизвестная ошибка: ' . $error->getMessage()); 
 
             return redirect("register")
-                        ->with(['name_page' => 'Регистрация', 'message' => 'Неизвестная ошибка. Обратитесь в поддержку.'])
+                        ->with(['name_page' => 'Регистрация', 'message' => 'Неизвестная ошибка.'])
                         ->withInput();
         } 
     }

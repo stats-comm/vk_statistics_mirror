@@ -8,6 +8,9 @@
       
         <div class="form-outline" data-mdb-input-initialized="true">
             <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="email" id="email" placeholder="Введите почту" >
+
+            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="name" id="name" placeholder="Введите имя" >
+            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="surname" id="surname" placeholder="Введите фамилию" >
             <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password" id="password" placeholder="Введите пароль" >
             <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите пароль" >
         </div>
