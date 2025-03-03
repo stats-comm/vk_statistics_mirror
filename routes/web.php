@@ -49,7 +49,7 @@ Route::middleware(['auth'])->group(function () {
             $request->user()->notify(new UserNotification("Ссылка для подтверждения отправлена!"));
     
             return back()->with('message', 'Ссылка для подтверждения отправлена на указанную почту!');
-        })->middleware(['throttle:60,1'])->name('verification.send');
+        })->middleware(['throttle:6,1'])->name('verification.send');
     
         Route::get('/email/verify/{id}/{hash}', function (EmailVerificationRequest $request) {
             $request->fulfill();
