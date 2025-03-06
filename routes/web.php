@@ -12,6 +12,7 @@ use PHPUnit\Framework\Attributes\Group;
 use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use App\Notifications\UserNotification;
+use Illuminate\Support\Facades\Auth;
 
 
 Route::middleware(['auth'])->group(function () {
@@ -41,7 +42,13 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware(NotVerifyed::class)->group(function () {
         Route::get('/email/verify', function () {
-            return view('auth.verify-email');
+            $user = Auth::user();
+            $notifications = $user->unreadNotifications;
+            showNotifications();
+            
+            return view('auth.verify-email', [            
+                'notifications' => $notifications,
+            ]);
         })->name('verification.notice');
     
         Route::post('/email/verification-notification', function (Request $request) {
