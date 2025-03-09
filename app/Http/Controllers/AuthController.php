@@ -91,28 +91,6 @@ class AuthController extends Controller
             $name  = $request->name;
             $surname  = $request->surname;
             $FI = "$surname $name";
-            // $access_token = str_replace('https://oauth.vk.com/blank.html#access_token=', '', $request->vk_access_token);
-            // if ($access_token == $request->vk_access_token) {
-            //     throw new ErrorException("Invalid_vk_token");
-            // }
-            // $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.131";
-                        
-            // $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
-                
-            // $vk_api_request = json_decode($response_account[0]); 
-            
-            // if (isset($vk_api_request->error)) {
-            //     dd($vk_api_request->error);
-            //     //            throw new ErrorException("");
-            // } elseif (!isset($vk_api_request->response)) {
-            //     dd("Something went wrong.");
-            //     //            throw new ErrorException("");
-            // }
-            
-            // $vk_user_id = strval($vk_api_request->response[0]->id);
-            // $FI = $vk_api_request->response[0]->first_name . " " . $vk_api_request->response[0]->last_name;
-            // $bdate = $vk_api_request->response[0]->bdate;
-            // $bdate = date('Y-m-d', strtotime($bdate));
 
             $exist_user = DB::table('users')
                             ->where('login', $email)->get();
@@ -133,8 +111,8 @@ class AuthController extends Controller
             auth('web') -> login($user);
 
             event(new Registered($user));
-            return redirect()->route('verification.notice');
-            // return redirect()->route('home'); 
+            // return redirect()->route('verification.notice');
+            return redirect()->route('home'); 
 
         } catch (ValidationException $ValidErrors) {
             

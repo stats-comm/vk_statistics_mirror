@@ -8,14 +8,14 @@
 
 @section('content')
 
-    <div class="col-sm-4 p-0 pr-2 pb-10">
+<section class="row mt-4">
+    <div class="col-sm-4">
         <form method="post" action="/groups">
             @csrf
-            {{-- <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="name_group" id="name_group" placeholder="Введите имя группы" >  --}}
-            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
+            <input style="color: #0DCAF0" class="form-control" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
             <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="date" id="date" placeholder="Введите количество дней" > 
             
-            <button type="submit" class="btn btn-outline-info mt-3 w-100" name="add" value="add">добавить группу</button>
+            <button type="submit" class="btn btn-outline-info mt-3 w-100" name="add" value="add">Добавить группу</button>
         </form>
 
         <form method="post" action="{{ route('groups.update') }}">
@@ -26,25 +26,20 @@
             <button type="submit" class="btn btn-outline-info w-100">Обновить все</button>
         </form>
 
-        @if ($notifications->isNotEmpty())
-        <div class="alert custom-alert-info mt-3">
-            @foreach ($notifications as $notification)
-                <p>{{ $notification->data['message'] }}</p> 
-            @endforeach
-        </div>
-        @endif 
-        
+        @include('layouts.notifications.errors')
+        @include('layouts.notifications.messages')
+        @include('layouts.notifications.notification') 
     </div>    
              
-    <div class="overflow-auto col-sm-8 mt-3 p-0 pl-2" >
+    <div class="overflow-auto col-sm-8" >
 
         @if ((count($groups) == 0)) 
             Группы еще не добавлены, добавьте в форме слева
         @else 
         
             <div style="min-height: 700px; overflow-y: auto;">
-                <table class="table table-striped mb-4">
-                    <thead class=" table-sm">
+                <table class="table table-striped">
+                    <thead class="table-sm">
                         <tr>
                             <th scope="col" class="text-center align-middle">#</th>
                             <th scope="col" class="text-center align-middle">Имя группы</th>
@@ -84,7 +79,7 @@
             </div>
         @endif
     </div>
-
+</section>
     
 @endsection
 

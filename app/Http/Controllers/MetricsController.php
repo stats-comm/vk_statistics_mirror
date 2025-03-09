@@ -49,12 +49,12 @@ class MetricsController extends Controller
 
         foreach ($groups as $group) {
             if (!in_array(null, (array)$group, true)) {
-                $valid_groups[] = $group; // Добавляем только валидные группы
+                $valid_groups[] = $group; 
             } else {
                 $message = $message . ' Есть некорректные записи. Обновите группы!';
             };
         }  
-
+        show_defects();
         $notifications = $user->unreadNotifications;
         showNotifications();
         

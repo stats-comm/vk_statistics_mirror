@@ -9,8 +9,9 @@
 @section('content')
 
     <p>Необходимо подтверждение e-mail</p>
+    
     <form action="{{ route('verification.send') }}" method="POST">
-        @csrf <!-- Это защита от CSRF-атак -->
+        @csrf 
         <button type="submit">Отправить повторно</button>
     </form>
 

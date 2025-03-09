@@ -37,7 +37,7 @@ class UserController extends Controller
     public function index(){
         $user = Auth::user();
         $user_id = $user->id;
-
+        
         $notifications = $user->unreadNotifications;
         showNotifications();
 

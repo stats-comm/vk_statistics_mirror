@@ -8,91 +8,101 @@
 
 @section('content')
 
-    
-<section class="w-100 d-flex flex-column align-items-center">
+<section class="row bg-light mt-4 pt-4 pb-2 rounded d-flex align-items-center">
+    <div class="col-sm-6">
+        <h5 style="text-align: left">Контактные данные</h5>
+        @if (Auth::user()->email_verified_at == null) 
+            <p style="color: #dc3545"> Подтвердите вашу электронную почту, указанную при регистрации</p>
+        @else
+            <p style="color: #28a745">Почта подтверждена!</p>
+        @endif
+    </div>
 
+    <div class="col-sm-6" >
+        <form method="post" action=" {{ route('verification.send') }} " style="min-width: 22rem; display: flex; align-items: center;">
+            @csrf
+            <input class="form-control" style="color: #0DCAF0; margin-right: 3%; max-width: 21rem;" type="email" name="email" id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}" >
+            <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Подтвердить</button>        
+        </form>
+    </div>
+</section>
+
+<section class="row bg-light pb-4 rounded d-flex align-items-center">
     {{-- <span>Для получения токена подтвердите доступ по <a href="https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall,users,groups,offline&response_type=token&v=5.131" target="_blank">ссылке</a> и скопируйте результат поисковой строки в поле выше</span></span> --}}
-    
-    <div style="width: 22rem; text-align: center;">
-        <h4 class="mb-3">Подтвердите свой профиль ВКонтакте</h4>
 
-        <a class="w-100" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_self">
+    <div class="col-sm-6">
+        @if (Auth::user()->vk_access_token == null) 
+            <p style="color: #dc3545">Подключите свой профиль ВКонтакте, чтобы получить доступ к основным функциям системы. 
+               Просто нажмите кнопку и следуйте инструкциям!</p>
+        @else
+            <p style="color: #28a745">ВКонтакте привязан!</p>
+        @endif
+        <p></p>
+    </div>
+
+    <div class="col-sm-6">
+        <a style="margin-right: 3%; max-width: 22rem;" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_self">
             <button class="w-100 pt-2 pb-2" style="background-color: #0077FF; border: none; border-radius: 5px; cursor: pointer;">    
                 <img src="/imgs/vk_text_logo_white.png" alt="" class="my_vk_btn_auth">
             </button>
-        </a>        
+        </a>
+    </div>
+</section>
+
+<section class="row bg-light mt-4 pt-4 pb-2 rounded ">
+    
+    <div class="col-sm-6">
+        <h5 style="text-align: left">Смена пароля</h5>
+        <p>Пароль должен содержать не менее 6 символов, не должен содержать символы пробела и другие спецсимволы, такие как: @, #, $, %, &, и др.</p>
     </div>
 
-    <div style="height: 10px"></div>
-
-
-    <form method="post" action=" {{ route('user.upd_password') }} " style="width: 22rem;">
-        @csrf
-        {{-- @method('PUT') --}}
-
-        <h4 style="text-align: center">Смена пароля</h4>
-
-        <div class="form-outline" data-mdb-input-initialized="true">
-            <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password" id="password" placeholder="Введите новый пароль" >
-            <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
-        </div>
-
-        <div class="row">
-            <div class="col-12">
-                <button type="submit" name="register" value="register" class="btn btn-outline-info w-100 mt-3 mb-3">Обновить</button>        
+    <div class="col-sm-6">
+        <form  method="post" action=" {{ route('user.upd_password') }} " style="min-width: 22rem;">
+            @csrf
+            {{-- @method('PUT') --}}
+            <div class="form-outline" data-mdb-input-initialized="true">
+                <input class="form-control" style="color: #0DCAF0" type="password" name="password" id="password" placeholder="Введите новый пароль" >
+                <input class="form-control mt-3" style="color: #0DCAF0" class="form-control" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
+                
+                <div class="col-12 mt-3">
+                    <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Обновить</button>        
+                </div>
             </div>
-        </div>
-    </form>
 
-    <form method="post" action="{{ route('user.delete', auth()->user()->id) }}" style="width: 22rem;" onsubmit="return confirmAction();">
-        @csrf
-        @method('DELETE')
-        <div class="row">
-            <div class="col-12">
-                <button type="submit" name="delete_user" value="delete_user" class="btn btn-outline-danger w-100 mt-3 mb-3">Удалить учетную запись</button>        
-            </div>
-        </div>
-    </form>
+        </form>
+    </div>
+
+    @include('layouts.notifications.errors')
+    @include('layouts.notifications.messages')
+    @include('layouts.notifications.notification')
+
+</section>
+
+<section class="row bg-light mt-4 pt-4 pb-4 rounded d-flex align-items-center">
+
+    <div class="col-sm-6">
+        <h5 style="text-align: left">Удалить аккаунт</h5>
+        <p>Вы действительно хотите удалить свой аккаунт? 
+        <br>Это действие необратимо. Все связанные с аккаунтом данные будут потеряны.</p>
+    </div>
+
+    <div class="col-sm-6" >
+        
+        <form method="post" action="{{ route('user.delete', auth()->user()->id) }}" onsubmit="return confirmAction();">
+            @csrf
+            @method('DELETE')
+                <div class="col-12">
+                    <button class="btn btn-outline-danger w-100 " type="submit" name="delete_user" value="delete_user">Удалить учетную запись</button>        
+                </div>
+        </form>      
+   
+    </div>
+    
     <script>
         function confirmAction() {
             return confirm("Вы уверены, что хотите выполнить это действие?");
         }
     </script>
-    
-</section>
-
-<section class="w-100 p-4 pt-0 d-flex justify-content-center">
-    <div class="w-50 text-left">
-
-        @if ( isset($errors) && $errors->any() ) 
-                <div class="col-sm-12 alert alert-danger">
-                    <ul>
-                        @foreach ($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-        @endif
-
-        @if ( session('message') )
-            @if ( session('status') ) 
-                <div class="col-sm-12 alert custom-alert-info">
-                    {{ session('message') }}
-                </div>
-            @else 
-                <div class="col-sm-12 alert  alert-danger">
-                    {{ session('message') }}
-                </div>
-            @endif
-        @endif
-        @if ($notifications->isNotEmpty())
-        <div class="alert custom-alert-info mt-3">
-            @foreach ($notifications as $notification)
-                <p>{{ $notification->data['message'] }}</p> 
-            @endforeach
-        </div>
-        @endif 
-    </div>
 </section>
 
 @endsection

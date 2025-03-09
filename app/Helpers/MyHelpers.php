@@ -3,8 +3,11 @@
 
 use Illuminate\Support\Str;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use App\Notifications\UserNotification;
+
 
 // плоучение токена https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall, offline, group&response_type=token&v=5.131
 
@@ -17,6 +20,23 @@ use Illuminate\Support\Facades\Log;
 
 // запрос получения инфо о пользователе 
 // https://api.vk.com/method/user.get?user_id=danil_shadrin_02&fields=bdate,city&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
+
+if (! function_exists("show_defects")) {
+    function show_defects () {
+        $user = Auth::user();
+        $vk_verif = $user->vk_access_token == null;
+        $email_verif = $user->email_verified_at == null;
+
+        if ($vk_verif) {
+            $user->notify(new UserNotification("Найден недочет: привяжите свою учетную запись ВКонтакте в настройках!"));
+        }
+
+        if ($email_verif) {
+            $user->notify(new UserNotification("Найден недочет: подтвердите почту в настройках!"));
+        }
+    }
+}
+
 
 if (! function_exists("showNotifications")) {
     function get_users_group($user_id) {
