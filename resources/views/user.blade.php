@@ -22,7 +22,7 @@
         <form method="post" action=" {{ route('verification.send') }} " style="min-width: 22rem; display: flex; align-items: center;">
             @csrf
             <input class="form-control" style="color: #0DCAF0; margin-right: 3%; max-width: 21rem;" type="email" name="email" id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}" >
-            <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Подтвердить</button>        
+            <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Отправить</button>        
         </form>
     </div>
 </section>
