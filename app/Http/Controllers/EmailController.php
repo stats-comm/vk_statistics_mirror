@@ -36,7 +36,7 @@ class EmailController extends Controller
             $request->user()->notify(new UserNotification("Ваша почта была изменена!"));
         }
         
-        // $request->user()->sendEmailVerificationNotification();
+        $request->user()->sendEmailVerificationNotification();
         $request->user()->notify(new UserNotification("Ссылка для подтверждения отправлена! 
         Проверьте новые сообщение на указанной почте, 
         если сообщения нет, проверьте папку спама."));
