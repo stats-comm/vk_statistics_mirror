@@ -102,7 +102,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::STiyKOEDDhKIg3JL',
+            '_route' => 'generated::Iwgg3DgNRDPevcP6',
           ),
           1 => NULL,
           2 => 
@@ -122,7 +122,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::Z83a2FQuKUufFRBO',
+            '_route' => 'generated::MuhslprFY1E59gU4',
           ),
           1 => NULL,
           2 => 
@@ -148,6 +148,26 @@ app('router')->setCompiledRoutes(
           0 => 
           array (
             '_route' => 'groups.index',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
+      '/analytics' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'analytics_index',
           ),
           1 => NULL,
           2 => 
@@ -683,7 +703,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::STiyKOEDDhKIg3JL' => 
+    'generated::Iwgg3DgNRDPevcP6' => 
     array (
       'methods' => 
       array (
@@ -706,7 +726,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::STiyKOEDDhKIg3JL',
+        'as' => 'generated::Iwgg3DgNRDPevcP6',
       ),
       'fallback' => false,
       'defaults' => 
@@ -722,7 +742,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::Z83a2FQuKUufFRBO' => 
+    'generated::MuhslprFY1E59gU4' => 
     array (
       'methods' => 
       array (
@@ -749,7 +769,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::Z83a2FQuKUufFRBO',
+        'as' => 'generated::MuhslprFY1E59gU4',
       ),
       'fallback' => false,
       'defaults' => 
@@ -790,6 +810,44 @@ app('router')->setCompiledRoutes(
         array (
         ),
         'as' => 'groups.index',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'analytics_index' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'analytics',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'auth',
+        ),
+        'uses' => 'App\\Http\\Controllers\\MetricsController@analytics_index',
+        'controller' => 'App\\Http\\Controllers\\MetricsController@analytics_index',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'analytics_index',
       ),
       'fallback' => false,
       'defaults' => 

@@ -64,6 +64,32 @@ class MetricsController extends Controller
         ]);
     }
 
+    public function analytics_index () {
+        $user = Auth::user();
+        $user_id = $user->id;
+        
+        $groups = DB::select("select 
+	                            *
+                            from {$this->databaseName}.vk_groups_metrics 
+                            left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
+                            where user_id = ?;", [$user_id]);
+
+        $valid_groups = [];
+        foreach ($groups as $group) {
+            if (!in_array(null, (array)$group, true)) {
+                $valid_groups[] = $group; 
+            };
+        }  
+        show_defects();
+        $notifications = $user->unreadNotifications;
+        showNotifications();
+        
+        return view('analytics', [
+            'groups'        => $valid_groups,
+            'notifications' => $notifications,
+        ]);
+    }
+
     // добавить новую группу 
     public function store(Request $request)
     {

@@ -1,20 +1,27 @@
 .custom-alert-info {
     border: 1px solid #0DCAF0;
-    /* background-color: #0DCAF0;  */
     color: #0DCAF0; 
 }
 
-/* Изменение цвета фона и текста при наведении */
 .btn-outline-info:hover {
     color: #fff; 
     background-color: #7787A0; 
     border-color: #7787A0;
 }
 body {
-    padding-bottom: 4%; /* Увеличьте значение, если нужно больше пространства */
+    padding-bottom: 4%; 
 }
 
 .my_vk_btn_auth {
     max-width:22rem;
     max-height: 1.5rem;
+}
+
+.active {
+    background-color: #7787A0; 
+    color: white; 
+}
+
+.list-group-item {
+    transition: background-color 0.3s ease, color 0.3s ease; 
 }

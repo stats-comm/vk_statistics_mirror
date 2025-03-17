@@ -18,6 +18,8 @@ use Illuminate\Support\Facades\Auth;
 Route::middleware(['auth'])->group(function () {
     Route::redirect('/', '/home', 301);
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
+    Route::get('analytics', [MetricsController::class, 'analytics_index']) -> name('analytics_index');    
+    
     Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');    
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
 
