@@ -8,6 +8,12 @@ use Illuminate\Http\Request;
 
 class EmailController extends Controller
 {
+    private $databaseName;
+
+    public function __construct() {
+        $this->databaseName    = env("DB_DATABASE");
+    }   
+
     public function index() {
         $user = Auth::user();
 
@@ -20,11 +26,20 @@ class EmailController extends Controller
     }
 
     public function send_verif_message(Request $request) {
-
+        
+        if ($request->email != $request->user()->email) {
+            $data = [
+                "email" => $request->email,
+                "login" => $request->email,
+            ];
+            write_to_db("$this->databaseName.users", ["id", $request->user()->id], $data);
+            $request->user()->notify(new UserNotification("Ваша почта была изменена!"));
+        }
+        
         $request->user()->sendEmailVerificationNotification();
         $request->user()->notify(new UserNotification("Ссылка для подтверждения отправлена! 
         Проверьте новые сообщение на указанной почте, 
-        если сообщение не найдете, проверьте папку спама."));
+        если сообщения нет, проверьте папку спама."));
 
         return back();
     }
