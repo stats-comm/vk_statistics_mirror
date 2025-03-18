@@ -29,6 +29,9 @@
     @endif
 </div>
 
+<div class="overflow-auto col-sm-8 mt-6" id="AnalytiksContainer" >
+    <svg width="600" height="400"></svg>    
+</div>
 
 <script>
     function toggleActive(button) {
@@ -40,14 +43,21 @@
     }
 
     function toggleActive(button) {
-        // Удаление класса 'active' у всех кнопок
         const buttons = document.querySelectorAll('.list-group-item');
         buttons.forEach(btn => btn.classList.remove('active'));
 
-        // Добавление класса 'active' к текущей кнопке
         button.classList.add('active');
     }
 </script>
+
+<script>
+    window.groups = @json($groups);
+    window.notifications = @json($notifications);
+</script>
+
+<script src=" {{ asset('js/analytiks.js') }} "></script>
+
+
 
 @endsection
 
