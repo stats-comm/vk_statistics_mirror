@@ -19,7 +19,6 @@ class AdminMiddleware
     {
         
         if (!Auth::user() || Auth::user()->role === 'admin') {
-
             return $next($request);
 
         } 

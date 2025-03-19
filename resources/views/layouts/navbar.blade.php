@@ -9,6 +9,11 @@
                 'user.index' => 'Настройки',
                 'logout' => 'Выйти',
             ];
+
+            if (auth()->user()->role != "admin") {
+                unset($links[0]);
+            }
+            
         @endphp
 
         @foreach ($links as $route => $label)
