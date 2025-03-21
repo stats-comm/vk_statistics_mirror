@@ -136,6 +136,8 @@ if (! function_exists("write_to_db")) {
             }
             $request = $request->first();
             
+            Log::error("Вставленная запись: $request"); 
+
             //$request = DB::table($table)
             //    ->where($search_field[0], $search_field[1])->first();    
             
