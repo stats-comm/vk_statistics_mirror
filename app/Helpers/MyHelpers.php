@@ -107,12 +107,7 @@ if (! function_exists("connect_to_vk_api")) {
 // Принудительно можно выполнить запись - просто передать в search_field пустой массив
 // Всегда возвращает id записи 
 if (! function_exists("write_to_db")) {
-    function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/  , $forced_recording = 0 /*принудительная запись*/) {
-
-        if ($forced_recording) {
-            DB::table($table)->insert($data);   
-            return true;
-        }
+    function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/) {
 
         if (! empty($search_field)) {
             $request = DB::table($table);
