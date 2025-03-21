@@ -118,7 +118,7 @@ class ProcessVkMetrics implements ShouldQueue
                     ];
         
                     //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
-                    write_to_db("$this->databaseName.vk_groups_metrics", [], $data);
+                    write_to_db("$this->databaseName.vk_groups_metrics", [], $data, 1);
                     $user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
                     $start_date = $start_day_now_post;
                     $likes = $reposts = $views = $comments = $cnt_posts =  0;

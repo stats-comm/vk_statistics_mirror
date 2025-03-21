@@ -107,10 +107,15 @@ if (! function_exists("connect_to_vk_api")) {
 // Принудительно можно выполнить запись - просто передать в search_field пустой массив
 // Всегда возвращает id записи 
 if (! function_exists("write_to_db")) {
-    //DB::insert('insert into groups (name, link, group_id) values (?, ?, ?)', ); // вставка группы
-    //DB::insert('insert into posts (likes, reposts, views, comments, group_id) values (?, ?, ?, ?, ?)', [$likes, $reposts, $views, $comments, ]); 
-    function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/  ) {
+    function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/  , $forced_recording = 0) {
+
+        if ($forced_recording) {
+
+            DB::table($table)->insert($data);   
+            return true;
         
+        }
+
         if (! empty($search_field)) {
             $request = DB::table($table)
             ->where($search_field[0], $search_field[1])->first();
