@@ -111,7 +111,7 @@ class UserController extends Controller
                     'password'          => bcrypt($request->password)
                 ];
 
-                $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
+                $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id" => $user_id], $data);
                 
                 $user->notify(new UserNotification("Пароль обновлен."));
 
@@ -165,7 +165,7 @@ class UserController extends Controller
                 'vk_user_id'        => $vk_user_id
             ];
             
-            $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id", $user_id], $data);
+            $result_writing_posts = write_to_db("{$this->databaseName}.users", ["id" => $user_id], $data);
 
             Log::info('Данные в БД записаны');
 

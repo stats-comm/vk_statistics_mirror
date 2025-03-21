@@ -107,18 +107,21 @@ if (! function_exists("connect_to_vk_api")) {
 // Принудительно можно выполнить запись - просто передать в search_field пустой массив
 // Всегда возвращает id записи 
 if (! function_exists("write_to_db")) {
-    function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/  , $forced_recording = 0) {
+    function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/  , $forced_recording = 0 /*принудительная запись*/) {
 
         if ($forced_recording) {
-
             DB::table($table)->insert($data);   
             return true;
-        
         }
 
         if (! empty($search_field)) {
-            $request = DB::table($table)
-            ->where($search_field[0], $search_field[1])->first();
+            $request = DB::table($table);
+            foreach ($search_field as $key => $value) {
+                $request->where($key, $value);
+            }
+            $request = $request->first();
+            //$request = DB::table($table)
+            //->where($search_field[0], $search_field[1])->first();
         } else {
             $request = null;
         }
@@ -126,8 +129,16 @@ if (! function_exists("write_to_db")) {
         if ($request == null) {
         
             DB::table($table)->insert($data);
-            $request = DB::table($table)
-                ->where($search_field[0], $search_field[1])->first();    
+            
+            $request = DB::table($table);
+            foreach ($search_field as $key => $value) {
+                $request->where($key, $value);
+            }
+            $request = $request->first();
+            
+            //$request = DB::table($table)
+            //    ->where($search_field[0], $search_field[1])->first();    
+            
             return $request->id;
         
         } else {

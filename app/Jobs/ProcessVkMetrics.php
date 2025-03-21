@@ -101,6 +101,7 @@ class ProcessVkMetrics implements ShouldQueue
                 // Если дата текущего поста меньше даты начала дня прошлого, задаем новое начало дня и фиксируем в БД  
                 if ($interval->invert === 1) {
                     // новый день
+                    $start_day_now_post = $start_day_now_post->format('Y-m-d');
 
                     $data = [
                         "likes"         => $likes,
@@ -114,12 +115,12 @@ class ProcessVkMetrics implements ShouldQueue
                         "time_interval_days" => $time_interval_days,
                         "group_id"      => $this->id_group,
                         "user_id"       => $this->user_id,
-                        "date_day_metrics" => $start_date,
+                        "date_day_metrics" => $start_date,          
                         
                     ];
-        
+                    
                     //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
-                    write_to_db("$this->databaseName.vk_groups_metrics", [], $data, 1);
+                    write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $start_day_now_post], $data);
                     $user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
                     $start_date = $start_day_now_post;
                     $likes = $reposts = $views = $comments = $cnt_posts =  0;

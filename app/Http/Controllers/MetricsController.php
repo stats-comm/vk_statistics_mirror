@@ -165,7 +165,7 @@ class MetricsController extends Controller
                     'is_closed'     => $is_closed
                 ];
                 
-                $id_record_group = write_to_db("{$this->databaseName}.groups", ['vk_group_id', $vk_group_id], $group_data);
+                $id_record_group = write_to_db("{$this->databaseName}.groups", ['vk_group_id' => $vk_group_id], $group_data);
 
             } else {
                 $error_code = $info_bygroup->error->error_code; 

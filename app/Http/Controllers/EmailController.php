@@ -32,7 +32,7 @@ class EmailController extends Controller
                 "email" => $request->email,
                 "login" => $request->email,
             ];
-            write_to_db("$this->databaseName.users", ["id", $request->user()->id], $data);
+            write_to_db("$this->databaseName.users", ["id" => $request->user()->id], $data);
             $request->user()->notify(new UserNotification("Ваша почта была изменена!"));
         }
         
