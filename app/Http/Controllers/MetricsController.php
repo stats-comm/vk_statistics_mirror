@@ -181,7 +181,7 @@ class MetricsController extends Controller
                 };
             }
             //                         $vk_group_id, $vk_access_token, $id_group,        $user_id, $interval_days
-            ProcessVkMetrics::dispatch($vk_group_id, $vk_access_token, $id_record_group, $user_id, $request->date); 
+            ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
             $user->notify(new UserNotification("Задача поставлена"));
             
             return redirect('home');
@@ -253,8 +253,6 @@ class MetricsController extends Controller
                 $screen_name        = $now_group->screen_name;
                 $interval_days      = $group->time_interval_days;
                 
-                Log::info("screen_name: " . $screen_name); 
-
                 //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
                 ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days); 
 
