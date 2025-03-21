@@ -27,7 +27,7 @@ class ProcessVkMetrics implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     
-    private $vk_group_id;
+    private $screen_name;
     private $vk_access_token;
     private $id_group;
     private $user_id;
@@ -35,9 +35,9 @@ class ProcessVkMetrics implements ShouldQueue
     private $databaseName; 
 
 
-    public function __construct($vk_group_id, $vk_access_token, $id_group, $user_id, $interval_days)
+    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days)
     {
-        $this->vk_group_id      = $vk_group_id;
+        $this->screen_name      = $screen_name;
         $this->vk_access_token  = $vk_access_token;
         $this->id_group         = $id_group;
         $this->user_id          = $user_id;
@@ -57,10 +57,10 @@ class ProcessVkMetrics implements ShouldQueue
 
             $user = User::find($this->user_id); 
 
-            $parametrs          = "group_id=$this->vk_group_id&count=0&v=5.199";
+            $parametrs          = "group_id=$this->screen_name&count=0&v=5.199";
             $response_members   = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
 
-            $parametrs          = "owner_id=$this->vk_group_id&count=100&filter='all'&v=5.199";
+            $parametrs          = "domain=$this->screen_name&count=100&filter='all'&v=5.199";
             $response_posts     = connect_to_vk_api("wall.get", $parametrs, $this->vk_access_token);
             
             $result_members     = json_decode($response_members[0]);
@@ -81,6 +81,7 @@ class ProcessVkMetrics implements ShouldQueue
             }
 
             $likes = $reposts = $views = $comments = $cnt_posts =  0;
+            
             $start_date = new DateTime();
             $start_date->setTime(0, 0, 0);
             $time_interval_days = ($this->interval_days > 0) ? $this->interval_days : 1; // Количество дней, за которое загребаем статистику 
@@ -91,8 +92,7 @@ class ProcessVkMetrics implements ShouldQueue
                 $start_day_now_post = clone $date_post; 
                 $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                 $interval = $start_date->diff($date_post);
-
-                Log::error("нд установленная:" . $start_date->format('Y-m-d H:i:s') . ", нд поста:" . $start_day_now_post->format('Y-m-d H:i:s') . ", ДатаПоста:" . $date_post->format('Y-m-d H:i:s')); 
+                Log::info("ДатаПостаОтвета:" . $now_post->date); 
 
                 $days_ago = (new DateTime())->diff($date_post)->days; // вымерили ограничение на дальность определения статистики
                 if ($time_interval_days < $days_ago) {
@@ -138,6 +138,9 @@ class ProcessVkMetrics implements ShouldQueue
                 // $views          += $now_post->views->count;
                 $comments       += $now_post->comments->count;
                 $cnt_posts      += 1;
+
+                Log::error("нд установленная:" . $start_date->format('Y-m-d H:i:s') . ", нд поста:" . $start_day_now_post->format('Y-m-d H:i:s') . ", ДатаПоста:" . $date_post->format('Y-m-d H:i:s')); 
+
             }
 
             
@@ -147,7 +150,7 @@ class ProcessVkMetrics implements ShouldQueue
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
         } catch (ErrorException $error) {
             $user->notify(new UserNotification("Возникла непредвиденная ошибка при обновлении группы"));
-            Log::error("vk_group_id: $this->vk_group_id; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
         }
 
     }
