@@ -92,6 +92,8 @@ class ProcessVkMetrics implements ShouldQueue
                 $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                 $interval = $start_date->diff($date_post);
 
+                Log::error("нд установленная: $start_date, нд поста: $start_day_now_post, ДатаПоста: $date_post"); 
+
                 $days_ago = (new DateTime())->diff($date_post)->days; // вымерили ограничение на дальность определения статистики
                 if ($time_interval_days < $days_ago) {
                     continue;
