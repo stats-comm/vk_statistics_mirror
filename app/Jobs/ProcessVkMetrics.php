@@ -121,7 +121,7 @@ class ProcessVkMetrics implements ShouldQueue
                         
                     ];
 
-                    Log::error("нд установленная: $start_date, нд поста: $start_day_now_post"); 
+                    Log::error("нд установленная:" . $start_date->format('Y-m-d H:i:s') . ", нд поста:" . $start_day_now_post->format('Y-m-d H:i:s') . ", ДатаПоста:" . $date_post->format('Y-m-d H:i:s')); 
 
                     //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
                     //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $start_day_now_post], $data);
@@ -135,11 +135,8 @@ class ProcessVkMetrics implements ShouldQueue
                 }
                 $likes          += $now_post->likes->count;
                 $reposts        += $now_post->reposts->count;
-                // $views          += $now_post->views->count;
                 $comments       += $now_post->comments->count;
                 $cnt_posts      += 1;
-
-                Log::error("нд установленная:" . $start_date->format('Y-m-d H:i:s') . ", нд поста:" . $start_day_now_post->format('Y-m-d H:i:s') . ", ДатаПоста:" . $date_post->format('Y-m-d H:i:s')); 
 
             }
 
