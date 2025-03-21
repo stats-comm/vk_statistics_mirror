@@ -109,12 +109,13 @@ class ProcessVkMetrics implements ShouldQueue
                         "cnt_comments"  => $comments,
         
                         "subscribers"   => $subscribers,
-                        
                         "cnt_posts"     => $cnt_posts,
                         "timestamp"     => date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours')),
                         "time_interval_days" => $time_interval_days,
                         "group_id"      => $this->id_group,
-                        "user_id"       => $this->user_id
+                        "user_id"       => $this->user_id,
+                        "date_day_metrics" => $start_date,
+                        
                     ];
         
                     //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
