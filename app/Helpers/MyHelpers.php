@@ -108,11 +108,11 @@ if (! function_exists("connect_to_vk_api")) {
 // Всегда возвращает id записи 
 if (! function_exists("write_to_db")) {
     function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/) {
-
+        
         if (! empty($search_field)) {
             $request = DB::table($table);
             foreach ($search_field as $key => $value) {
-                $request->where($key, $value);
+                $request->where($key, trim($value));
             }
             $request = $request->first();
             //$request = DB::table($table)
@@ -127,12 +127,16 @@ if (! function_exists("write_to_db")) {
             
             $request = DB::table($table);
             foreach ($search_field as $key => $value) {
-                $request->where($key, $value);
+                $request->where($key, trim($value));
+                
+                Log::info("$key: $value: " . gettype($value));
+                
+
             }
+            Log::info("SQL-запрос: " . $request->toSql());
+
             $request = $request->first();
             
-            Log::error("Вставленная запись: $request"); 
-
             //$request = DB::table($table)
             //    ->where($search_field[0], $search_field[1])->first();    
             

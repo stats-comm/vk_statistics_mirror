@@ -85,31 +85,42 @@ class ProcessVkMetrics implements ShouldQueue
             $start_date = new DateTime();
             $start_date->setTime(0, 0, 0);
             $time_interval_days = ($this->interval_days > 0) ? $this->interval_days : 1; // Количество дней, за которое загребаем статистику 
-
+    
+            $result_metrics = [];
+            
             foreach ($result_posts as $now_post) {
 
                 $date_post = (new DateTime())->setTimestamp($now_post->date);
-                $start_day_now_post = clone $date_post; 
-                $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
-                $interval = $start_date->diff($date_post);
-                Log::info("ДатаПостаОтвета:" . $now_post->date); 
-
                 $days_ago = (new DateTime())->diff($date_post)->days; // вымерили ограничение на дальность определения статистики
                 if ($time_interval_days < $days_ago) {
-                    continue;
+                    continue; // пропускаем на случай, если закрепленный пост старше даты ограничения
                 }
 
-                // Нужно проверить, что дата поста не раньше старта дня прошлого поста. 
-                // Если дата текущего поста меньше даты начала дня прошлого, задаем новое начало дня и фиксируем в БД  
-                if ($interval->invert === 1) {
-                    // новый день
-                    $start_date = $start_date->format('Y-m-d');
+                if (isset($now_post->views->count)) {
+                    $views += $now_post->views->count;
+                }
 
-                    $data = [
-                        "likes"         => $likes,
-                        "reposts"       => $reposts,
+                $start_day_now_post = clone $date_post; 
+                $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
+                $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
+                if (array_key_exists($str_start_day_now_post, $result_metrics)) {
+                    
+                    //Log::info(json_encode($result_metrics));
+                    //Log::info("За $str_start_day_now_post ");
+
+
+                    $result_metrics[$str_start_day_now_post]["likes"] += $now_post->likes->count;
+                    $result_metrics[$str_start_day_now_post]["reposts"] += $now_post->reposts->count;
+                    $result_metrics[$str_start_day_now_post]["views"] += $views;
+                    $result_metrics[$str_start_day_now_post]["cnt_comments"] += $now_post->comments->count;
+                    $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
+
+                } else {
+                    $result_metrics[$str_start_day_now_post] = [
+                        "likes"         => $now_post->likes->count,
+                        "reposts"       => $now_post->reposts->count,
                         "views"         => $views,
-                        "cnt_comments"  => $comments,
+                        "cnt_comments"  => $now_post->comments->count,
         
                         "subscribers"   => $subscribers,
                         "cnt_posts"     => $cnt_posts,
@@ -118,30 +129,31 @@ class ProcessVkMetrics implements ShouldQueue
                         "group_id"      => $this->id_group,
                         "user_id"       => $this->user_id,
                         "date_day_metrics" => $start_date,          
-                        
                     ];
-
-                    Log::error("нд установленная:" . $start_date->format('Y-m-d H:i:s') . ", нд поста:" . $start_day_now_post->format('Y-m-d H:i:s') . ", ДатаПоста:" . $date_post->format('Y-m-d H:i:s')); 
-
-                    //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
-                    //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $start_day_now_post], $data);
-                    //$user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
-                    $start_date = $start_day_now_post;
-                    $likes = $reposts = $views = $comments = $cnt_posts =  0;
+                    
                 }
+
+                    // новый день
+                    //$start_date = $start_date->format('Y-m-d');
+                   
+                   ////write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
+                   ////write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $start_day_now_post], $data);
+                   ////$user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
+                   //$start_date = $start_day_now_post;
+                   //$likes = $reposts = $views = $comments = $cnt_posts =  0;
                 
-                if (isset($now_post->views->count)) {
-                    $views += $now_post->views->count;
-                }
-                $likes          += $now_post->likes->count;
-                $reposts        += $now_post->reposts->count;
-                $comments       += $now_post->comments->count;
-                $cnt_posts      += 1;
-
             }
+            //Log::info(json_encode($result_metrics));
+            foreach ($result_metrics as $date => $data) {
+                
 
+                
+                $now_date = new DateTime($date);
+                $formattedDate = $now_date->format('Y-m-d');
+                write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $formattedDate], $data);
+            }
             
-
+                
         } catch (DecryptException $error) {
             $user->notify(new UserNotification("Возникла ошибка декодирования токена"));
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
