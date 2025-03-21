@@ -80,23 +80,53 @@ class ProcessVkMetrics implements ShouldQueue
                 $subscribers = 0;
             }
 
-            $likes = $reposts = $views = $comments = $cnt_posts = 0;
+            $likes = $reposts = $views = $comments = $cnt_posts =  0;
+            $start_date = new DateTime();
+            $start_date->setTime(0, 0, 0);
             $time_interval_days = ($this->interval_days > 0) ? $this->interval_days : 1; // Количество дней, за которое загребаем статистику 
 
             foreach ($result_posts as $now_post) {
 
                 $date_post = (new DateTime())->setTimestamp($now_post->date);
-                $days_ago = (new DateTime())->diff($date_post)->days;
+                $start_day_now_post = clone $date_post; 
+                $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
+                $interval = $start_date->diff($date_post);
 
-                
+                $days_ago = (new DateTime())->diff($date_post)->days; // вымерили ограничение на дальность определения статистики
                 if ($time_interval_days < $days_ago) {
                     continue;
+                }
+
+                // Нужно проверить, что дата поста не раньше старта дня прошлого поста. 
+                // Если дата текущего поста меньше даты начала дня прошлого, задаем новое начало дня и фиксируем в БД  
+                if ($interval < 0) {
+                    // новый день
+
+                    $data = [
+                        "likes"         => $likes,
+                        "reposts"       => $reposts,
+                        "views"         => $views,
+                        "cnt_comments"  => $comments,
+        
+                        "subscribers"   => $subscribers,
+                        
+                        "cnt_posts"     => $cnt_posts,
+                        "timestamp"     => date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours')),
+                        "time_interval_days" => $time_interval_days,
+                        "group_id"      => $this->id_group,
+                        "user_id"       => $this->user_id
+                    ];
+        
+                    //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
+                    write_to_db("$this->databaseName.vk_groups_metrics", [], $data);
+                    $user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
+                    $start_date = $start_day_now_post;
+                    $likes = $reposts = $views = $comments = $cnt_posts =  0;
                 }
                 
                 if (isset($now_post->views->count)) {
                     $views += $now_post->views->count;
                 }
-                
                 $likes          += $now_post->likes->count;
                 $reposts        += $now_post->reposts->count;
                 // $views          += $now_post->views->count;
@@ -104,30 +134,14 @@ class ProcessVkMetrics implements ShouldQueue
                 $cnt_posts      += 1;
             }
 
-            $data = [
-                "likes"         => $likes,
-                "reposts"       => $reposts,
-                "views"         => $views,
-                "cnt_comments"  => $comments,
-                "subscribers"   => $subscribers,
-                "cnt_posts"     => $cnt_posts,
-                "timestamp"     => date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours')),
-                "time_interval_days" => $time_interval_days,
-                "group_id"      => $this->id_group,
-                "user_id"       => $this->user_id
-            ];
-
-            write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
-            $user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
+            
 
         } catch (DecryptException $error) {
-            // Ошибка декодирования:
             $user->notify(new UserNotification("Возникла ошибка декодирования токена"));
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
         } catch (ErrorException $error) {
             $user->notify(new UserNotification("Возникла непредвиденная ошибка при обновлении группы"));
             Log::error("vk_group_id: $this->vk_group_id; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
-            
         }
 
     }

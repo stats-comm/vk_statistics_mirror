@@ -38,7 +38,7 @@ if (! function_exists("show_defects")) {
 }
 
 
-if (! function_exists("showNotifications")) {
+if (! function_exists("get_users_group")) {
     function get_users_group($user_id) {
         
         $databaseName = env('DB_DATABASE');
@@ -98,13 +98,25 @@ if (! function_exists("connect_to_vk_api")) {
     }
 }
 
+// Проверяет наличие записи в БД по переданным параметрам: 
+// $table - имя таблицы
+// $search_field[] имя поля и значение для проверки наличия записи 
+// $data /*данные в запись*/
+// Если есть значение в БД по $search_field, то оновляем эту запись 
+// Если нет, создаем новую запись 
+// Принудительно можно выполнить запись - просто передать в search_field пустой массив
+// Всегда возвращает id записи 
 if (! function_exists("write_to_db")) {
     //DB::insert('insert into groups (name, link, group_id) values (?, ?, ?)', ); // вставка группы
     //DB::insert('insert into posts (likes, reposts, views, comments, group_id) values (?, ?, ?, ?, ?)', [$likes, $reposts, $views, $comments, ]); 
     function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/  ) {
-
-        $request = DB::table($table)
+        
+        if (! empty($search_field)) {
+            $request = DB::table($table)
             ->where($search_field[0], $search_field[1])->first();
+        } else {
+            $request = null;
+        }
         
         if ($request == null) {
         
@@ -118,7 +130,6 @@ if (! function_exists("write_to_db")) {
             DB::table($table)->where('id', $request->id)->update($data);
             return $request->id;
         
-
         }   
     }
 }
