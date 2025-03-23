@@ -25,3 +25,13 @@ body {
 .list-group-item {
     transition: background-color 0.3s ease, color 0.3s ease; 
 }
+
+/* область графиков */
+.line {
+    fill: none;
+    stroke: steelblue;
+    stroke-width: 2;
+}
+.dot {
+    fill: #7787A0;
+}

@@ -45,18 +45,6 @@
                                 <button type="submit" class="btn btn-outline-info">Удалить</button>
                             </form>
                         </td>
-{{-- 
-                        <td class="d-flex justify-content-center align-items-center">
-                            <form  method="POST" action="{{ route("user.delete", $user->id) }}" onsubmit="return confirmAction();">
-                                @csrf
-                                <button type="submit" class="btn btn-outline-info">Удалить</button>
-                            </form>
-                            <script>
-                                function confirmAction() {
-                                    return confirm("Вы уверены, что хотите выполнить это действие?");
-                                }
-                            </script>
-                        </td> --}}
                     </tr>
                 @endforeach
             </tbody>
