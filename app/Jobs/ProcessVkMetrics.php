@@ -132,22 +132,9 @@ class ProcessVkMetrics implements ShouldQueue
                     ];
                     
                 }
-
-                    // новый день
-                    //$start_date = $start_date->format('Y-m-d');
-                   
-                   ////write_to_db("$this->databaseName.vk_groups_metrics", ["group_id", $this->id_group], $data);
-                   ////write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $start_day_now_post], $data);
-                   ////$user->notify(new UserNotification("Группа обновлена: $groups_data->name"));
-                   //$start_date = $start_day_now_post;
-                   //$likes = $reposts = $views = $comments = $cnt_posts =  0;
-                
             }
-            //Log::info(json_encode($result_metrics));
+            
             foreach ($result_metrics as $date => $data) {
-                
-
-                
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');
                 write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $formattedDate], $data);

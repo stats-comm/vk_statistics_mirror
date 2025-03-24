@@ -110,43 +110,21 @@ if (! function_exists("write_to_db")) {
     function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/) {
         
         if (! empty($search_field)) {
-            $request = DB::table($table);
-            foreach ($search_field as $key => $value) {
-                $request->where($key, trim($value));
-            }
-            $request = $request->first();
-            //$request = DB::table($table)
-            //->where($search_field[0], $search_field[1])->first();
+            $request = DB::table($table)->where($search_field)->first();
+
         } else {
             $request = null;
         }
         
         if ($request == null) {
-        
             DB::table($table)->insert($data);
-            
-            $request = DB::table($table);
-            foreach ($search_field as $key => $value) {
-                $request->where($key, trim($value));
-                
-                Log::info("$key: $value: " . gettype($value));
-                
-
-            }
-            Log::info("SQL-запрос: " . $request->toSql());
-
-            $request = $request->first();
-            
-            //$request = DB::table($table)
-            //    ->where($search_field[0], $search_field[1])->first();    
-            
+            $request = DB::table($table)->where($search_field)->first();
             return $request->id;
         
         } else {
         
             DB::table($table)->where('id', $request->id)->update($data);
             return $request->id;
-        
         }   
     }
 }
