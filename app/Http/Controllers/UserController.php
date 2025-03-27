@@ -145,12 +145,16 @@ class UserController extends Controller
 
             // $access_token = session('access_token');
             $access_token = $request->access_token;
+
             $vk_user_id   = $request->user_id;
 
             Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . $vk_user_id); 
 
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.199";
-            $response_account = connect_to_vk_api('users.get', $parametrs, $access_token);
+            $response_account = connect_to_vk_api('users.get', $parametrs, $access_token, "CURLOPT_HTTPGET");
+
+            //выполнить обработку ошибки 
+
             $response_account = json_decode($response_account[0]);            
 
             $vk_user_id = strval($response_account->response[0]->id);

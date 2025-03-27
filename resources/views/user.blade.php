@@ -34,20 +34,33 @@
         @if (Auth::user()->vk_access_token == null) 
             <p style="color: #dc3545">Подключите свой профиль ВКонтакте, чтобы получить доступ к основным функциям системы. 
                Просто нажмите кнопку и следуйте инструкциям!</p>
+            <p style="color: #dc3545">Либо можете вставить токен самостоятельно в поле ниже.</p>
         @else
             <p style="color: #28a745">ВКонтакте привязан!</p>
         @endif
         <p></p>
     </div>
 
+    
     <div class="col-sm-6">
         <a style="margin-right: 3%; max-width: 22rem;" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_self">
-            <button class="w-100 pt-2 pb-2" style="background-color: #0077FF; border: none; border-radius: 5px; cursor: pointer;">    
+            <button class="w-100 pt-2 pb-2 mb-2" style="background-color: #0077FF; border: none; border-radius: 5px; cursor: pointer;">    
                 <img src="/imgs/vk_text_logo_white.png" alt="" class="my_vk_btn_auth">
             </button>
         </a>
+
+        @if (Auth::user()->vk_access_token == null) 
+            <form method="post" action=" {{ route('user.update_info') }} " style="min-width: 22rem; display: flex; align-items: center;">
+                @csrf
+                <input class="form-control" style="color: #0DCAF0; margin-right: 3%; max-width: 21rem;" type="text" name="access_token" id="access_token" placeholder="Вставьте токен">
+                <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Подтвердить</button>        
+            </form>
+        @endif
     </div>
+
+
 </section>
+
 
 <section class="row bg-light mt-4 pt-4 pb-2 rounded ">
     

@@ -75,24 +75,33 @@ if (! function_exists("showNotifications")) {
 
 
 if (! function_exists("connect_to_vk_api")) {
-    function connect_to_vk_api ($method, $parametres, $access_token = "vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137") {
+    function connect_to_vk_api ($method, $parametres, $access_token = "vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137", 
+                                $method_request = "CURLOPT_POST") {
         
         $now_url = "https://api.vk.com/method/$method?$parametres&access_token=" . $access_token;
 
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $now_url);
-        curl_setopt($ch, CURLOPT_POST, true);
+        if ($method_request == "CURLOPT_HTTPGET") {
+            curl_setopt($ch, CURLOPT_HTTPGET, true);
+        } else {
+            curl_setopt($ch, CURLOPT_POST, true);
+        };
+        
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         
-        // curl_setopt($ch, CURLOPT_URL, $now_url);
-        // curl_setopt($ch, CURLOPT_USERAGENT, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 YaBrowser/24.7.0.0 Safari/537.36');
-        // curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);  
-        // curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        // curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+        //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        //url_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         
         Log::info($now_url);
 
         $response = curl_exec($ch); 
+        
+        if ($response === false) {
+            $error = curl_error($ch);
+            Log::error('cURL Error: ' . $error);
+        } 
+        
         curl_close($ch); 
         return [$response, $now_url];
     }
@@ -110,7 +119,15 @@ if (! function_exists("write_to_db")) {
     function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/) {
         
         if (! empty($search_field)) {
-            $request = DB::table($table)->where($search_field)->first();
+            //$request = DB::table($table)->where($search_field)->first();
+            
+            $request = DB::table($table);
+            foreach ($search_field as $key => $value) {
+                $request->where($key, $value);
+            }
+            Log::info('Generated SQL:', ['sql' => $request->toSql(), 'bindings' => $request->getBindings()]);
+
+            $request = $request->first();
 
         } else {
             $request = null;
@@ -118,7 +135,10 @@ if (! function_exists("write_to_db")) {
         
         if ($request == null) {
             DB::table($table)->insert($data);
-            $request = DB::table($table)->where($search_field)->first();
+            $request = DB::table($table)->where($search_field)->first();    
+
+
+            dd($search_field);
             return $request->id;
         
         } else {
@@ -128,3 +148,32 @@ if (! function_exists("write_to_db")) {
         }   
     }
 }
+
+if (! function_exists("write_metrics")) {
+    function write_metrics ($databaseName, $group_id, $date_day_metrics, $data /*данные в запись*/) {
+        
+        $request = DB::select(
+            "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
+            [$group_id, $date_day_metrics]
+        );
+        Log::info('Query params:', ['group_id' => $group_id]);    
+        Log::info('Query params:', ['date_day_metrics' => $date_day_metrics]);    
+        Log::info('Query result:', ['data' => $request]);    
+
+        if ($request == null) {
+            DB::table("$databaseName.vk_groups_metrics")->insert($data);
+            
+            $request = DB::select(
+                "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
+                [$group_id, $date_day_metrics]
+            );
+            Log::info('Выборка после записи');    
+            Log::info('Query result:', ['data' => $request]);    
+
+        
+        } else {
+            Log::info('Запись найдена');    
+        }
+    }
+}
+
