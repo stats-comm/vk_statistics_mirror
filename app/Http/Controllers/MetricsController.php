@@ -38,11 +38,12 @@ class MetricsController extends Controller
         $user_id = $user->id;
         DB::connection();
 
-        $groups = DB::select("select 
-	                            *
-                            from {$this->databaseName}.vk_groups_metrics 
-                            left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
-                            where user_id = ?;", [$user_id]);
+        $groups = get_users_group($user_id);
+        // $groups = DB::select("select 
+	    //                         *
+        //                     from {$this->databaseName}.vk_groups_metrics 
+        //                     left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
+        //                     where user_id = ?;", [$user_id]);
 
         $message = session('message');
         $valid_groups = [];

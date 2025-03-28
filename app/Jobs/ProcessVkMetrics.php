@@ -128,7 +128,6 @@ class ProcessVkMetrics implements ShouldQueue
                         "time_interval_days" => $time_interval_days,
                         "group_id"      => $this->id_group,
                         "user_id"       => $this->user_id,
-                        // косяк со $start_date
                         "date_day_metrics" => $str_start_day_now_post,          
                     ];
                     
@@ -140,10 +139,7 @@ class ProcessVkMetrics implements ShouldQueue
                 $formattedDate = $now_date->format('Y-m-d');
                 
                 write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
-            
-                //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group, "date_day_metrics" => $formattedDate], $data);
-                //write_to_db("$this->databaseName.vk_groups_metrics", ["group_id" => $this->id_group], $data);
-            
+        
             }
             
                 

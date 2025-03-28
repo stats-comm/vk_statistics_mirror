@@ -44,19 +44,42 @@ if (! function_exists("get_users_group")) {
         $databaseName = env('DB_DATABASE');
         
         $users_groups = DB::select("
-            SELECT *  
-            FROM $databaseName.vk_groups_metrics
-            JOIN (
-                SELECT 
-                    m.group_id,
-                    MAX(m.timestamp) As max_timestamp
-                FROM $databaseName.vk_groups_metrics m
-                WHERE m.user_id = ? 
-                GROUP BY m.group_id
-            ) AS latest_group
-            ON $databaseName.vk_groups_metrics.group_id = latest_group.group_id
-            AND $databaseName.vk_groups_metrics.timestamp = latest_group.max_timestamp
-            WHERE $databaseName.vk_groups_metrics.user_id = ?;", [$user_id, $user_id]);
+            SELECT 
+                vk_groups_metrics.group_id as group_id,
+                groups.name as name,
+                vk_groups_metrics.user_id as user_id,                    
+                MAX(vk_groups_metrics.time_interval_days) as time_interval_days,
+                MAX(vk_groups_metrics.timestamp) as timestamp,
+                MAX(vk_groups_metrics.subscribers) as subscribers,
+                SUM(vk_groups_metrics.likes) as likes,
+                SUM(vk_groups_metrics.reposts) as reposts,
+                SUM(vk_groups_metrics.views) as views,
+                SUM(vk_groups_metrics.cnt_comments) as cnt_comments,
+                SUM(vk_groups_metrics.cnt_posts) as cnt_posts
+            FROM $databaseName.vk_groups_metrics as vk_groups_metrics
+                LEFT JOIN $databaseName.groups ON $databaseName.vk_groups_metrics.group_id = $databaseName.groups.id
+
+            WHERE $databaseName.vk_groups_metrics.user_id = ?
+
+            GROUP BY 
+                $databaseName.vk_groups_metrics.group_id,
+                $databaseName.groups.name,
+                $databaseName.vk_groups_metrics.user_id", [$user_id]);
+
+        // $users_groups = DB::select("
+        //     SELECT *  
+        //     FROM $databaseName.vk_groups_metrics
+        //     JOIN (
+        //         SELECT 
+        //             m.group_id,
+        //             MAX(m.timestamp) As max_timestamp
+        //         FROM $databaseName.vk_groups_metrics m
+        //         WHERE m.user_id = ? 
+        //         GROUP BY m.group_id
+        //     ) AS latest_group
+        //     ON $databaseName.vk_groups_metrics.group_id = latest_group.group_id
+        //     AND $databaseName.vk_groups_metrics.timestamp = latest_group.max_timestamp
+        //     WHERE $databaseName.vk_groups_metrics.user_id = ?;", [$user_id, $user_id]);
 
         return $users_groups; 
     }
@@ -151,6 +174,8 @@ if (! function_exists("write_to_db")) {
 
 if (! function_exists("write_metrics")) {
     function write_metrics ($databaseName, $group_id, $date_day_metrics, $data /*данные в запись*/) {
+        $date_today = new DateTime();
+        $date_today->setTime(0, 0, 0);
         
         $request = DB::select(
             "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
@@ -158,8 +183,8 @@ if (! function_exists("write_metrics")) {
         );
         Log::info('Query params:', ['group_id' => $group_id]);    
         Log::info('Query params:', ['date_day_metrics' => $date_day_metrics]);    
-        Log::info('Query result:', ['data' => $request]);    
 
+        // если записи нет, записываем
         if ($request == null) {
             DB::table("$databaseName.vk_groups_metrics")->insert($data);
             
@@ -167,13 +192,24 @@ if (! function_exists("write_metrics")) {
                 "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
                 [$group_id, $date_day_metrics]
             );
-            Log::info('Выборка после записи');    
-            Log::info('Query result:', ['data' => $request]);    
+            Log::info('Запись произведена');    
+            //Log::info('Query result:', ['data' => $request]);    
 
         
+        // если запись, то обновляем 
         } else {
-            Log::info('Запись найдена');    
+            DB::table("$databaseName.vk_groups_metrics")
+            ->where('vk_groups_metrics.group_id', $group_id)
+            ->where('vk_groups_metrics.date_day_metrics', $date_day_metrics)
+            ->update($data);
+
+            $request = DB::select(
+                "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
+                [$group_id, $date_day_metrics]
+            );
+            Log::info('Запись обновлена');    
         }
+
     }
 }
 
