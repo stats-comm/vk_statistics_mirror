@@ -159,9 +159,6 @@ if (! function_exists("write_to_db")) {
         if ($request == null) {
             DB::table($table)->insert($data);
             $request = DB::table($table)->where($search_field)->first();    
-
-
-            dd($search_field);
             return $request->id;
         
         } else {
