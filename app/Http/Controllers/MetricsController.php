@@ -78,15 +78,26 @@ class MetricsController extends Controller
         $valid_groups = [];
         foreach ($groups as $group) {
             if (!in_array(null, (array)$group, true)) {
-                $valid_groups[] = $group; 
+                $valid_groups[] = (array) $group; 
             };
         }  
+
+        $sorted_groups = [];        
+        foreach ($valid_groups as $metrics) {
+            if (array_key_exists($metrics['name'], $sorted_groups)) {
+                if (!array_key_exists($metrics['date_day_metrics'], $sorted_groups[$metrics['name']])) {
+                    $sorted_groups[$metrics['name']][$metrics['date_day_metrics']] = $metrics;
+                }
+            } else {
+                $sorted_groups[$metrics['name']] = [$metrics['date_day_metrics'] => $metrics];
+            }
+        }
         show_defects();
         $notifications = $user->unreadNotifications;
         showNotifications();
         
         return view('analytics', [
-            'groups'        => $valid_groups,
+            'groups'        => $sorted_groups,
             'notifications' => $notifications,
         ]);
     }

@@ -112,9 +112,8 @@ if (! function_exists("connect_to_vk_api")) {
         };
         
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        
-        //curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        //url_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
         
         Log::info($now_url);
 

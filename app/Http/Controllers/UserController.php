@@ -154,7 +154,6 @@ class UserController extends Controller
             $response_account = connect_to_vk_api('users.get', $parametrs, $access_token, "CURLOPT_HTTPGET");
 
             //выполнить обработку ошибки 
-
             $response_account = json_decode($response_account[0]);            
 
             $vk_user_id = strval($response_account->response[0]->id);

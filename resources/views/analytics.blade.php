@@ -19,8 +19,8 @@
             
             <h5 style="text-align: center">Группы</h5>
             @foreach($groups as $key=>$group)               
-                <button type="button" value="{{$group->name}}" class="list-group-item list-group-item-action" onclick="toggleActive(this)">            
-                    {{$group->name}}
+                <button type="button" value="{{$key}}" class="list-group-item list-group-item-action" onclick="toggleActive(this)">            
+                    {{$key}}
                 </button>
             @endforeach
 
