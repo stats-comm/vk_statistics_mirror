@@ -27,11 +27,16 @@ body {
 }
 
 /* область графиков */
+
+.axis--x path, .axis--y path {
+    stroke: #ccc;
+}
 .line {
     fill: none;
     stroke: steelblue;
-    stroke-width: 2;
+    stroke-width: 2px;
 }
 .dot {
-    fill: #7787A0;
+    fill: steelblue;
+    stroke: white;
 }

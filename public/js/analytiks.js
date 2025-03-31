@@ -32,14 +32,17 @@ function toggleActive(button) {
         cnt_comments += groups[customValue][metrics]['cnt_comments'];
         reposts += groups[customValue][metrics]['reposts'];
     }
-    
-    // console.log("like: " + likes);
-    // console.log("cnt_posts: " + cnt_posts);
-    // console.log("cnt_comments: " + cnt_comments);
-    // console.log("reposts: "+ reposts);
-    console.log(list_likes);
-    createAxes(list_likes);
-    
+
+    const sortedData = [...list_likes].sort((a, b) => new Date(a.date) - new Date(b.date));
+
+    console.log(sortedData);
+    createAxes(sortedData);
+    let resizeTimer;
+
+    window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer); // избегаем частых перерисовок
+    resizeTimer = setTimeout(() => createAxes(data), 200); // дебаунс 200 мс
+    });
 }
 
 
@@ -87,10 +90,23 @@ function createAxes(data) {
         .x(d => x(new Date(d.date))) 
         .y(d => y(d.value)); 
 
+    // g.append("path")
+    //     .datum(data)
+    //     .attr("class", "line")
+    //     .attr("d", line);
     g.append("path")
         .datum(data)
         .attr("class", "line")
-        .attr("d", line);
+        .attr("d", line)
+        .style("stroke-dasharray", function() {
+            return this.getTotalLength(); // Длина пути
+        })
+        .style("stroke-dashoffset", function() {
+            return this.getTotalLength();
+        })
+        .transition()
+        .duration(1000)
+        .style("stroke-dashoffset", 0);
 
     // Добавление точек
     g.selectAll(".dot")

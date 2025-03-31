@@ -29,7 +29,7 @@
     @endif
 </div>
 
-<div class="overflow-auto col-sm-8 mt-6" id="AnalytiksContainer" >
+<div class="overflow-auto col-sm-10 mt-6" id="AnalytiksContainer" >
     <svg width="600" height="400"></svg>    
 </div>
 
