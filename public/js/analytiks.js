@@ -14,35 +14,72 @@ function toggleActive(button) {
     button.classList.add('active');
 
     const customValue = button.getAttribute('value');
-    console.log(customValue);
-    console.log(groups[customValue]);
-    var list_likes = list_cnt_posts = list_cnt_comments = list_reposts = list_subscribers = [];
-    var likes = cnt_posts = cnt_comments = reposts = subscribers = 0;  
+    
+    console.log("Выбрана группа: " + customValue);
+    
+    // Инициализация массивов
+    const list_likes = [];
+    const list_cnt_posts = [];
+    const list_cnt_comments = [];
+    const list_reposts = [];
+    const list_subscribers = [];
+
+    // Инициализация счетчиков
+    let likes = 0;
+    let cnt_posts = 0;
+    let cnt_comments = 0;
+    let reposts = 0;
+    let subscribers = 0;
+
+    // Обработка данных
     for (var metrics in groups[customValue]) {
         likes += groups[customValue][metrics]['likes'];
-        
-        // list_likes.push(groups[customValue][metrics]['likes']);
-        
-        list_likes.push({
-                            date: groups[customValue][metrics]['date_day_metrics'],
-                            value: groups[customValue][metrics]['likes']
-                        });
-        
         cnt_posts += groups[customValue][metrics]['cnt_posts'];
         cnt_comments += groups[customValue][metrics]['cnt_comments'];
         reposts += groups[customValue][metrics]['reposts'];
+
+        // Добавление данных в массивы
+        list_likes.push({
+            date: groups[customValue][metrics]['date_day_metrics'],
+            value: groups[customValue][metrics]['likes']
+        });
+        list_cnt_posts.push({
+            date: groups[customValue][metrics]['date_day_metrics'],
+            value: groups[customValue][metrics]['cnt_posts']
+        });
+        list_cnt_comments.push({
+            date: groups[customValue][metrics]['date_day_metrics'],
+            value: groups[customValue][metrics]['cnt_comments']
+        });
+
+        list_reposts.push({
+            date: groups[customValue][metrics]['date_day_metrics'],
+            value: groups[customValue][metrics]['reposts']
+        });
+        list_subscribers.push({
+            date: groups[customValue][metrics]['date_day_metrics'],
+            value: groups[customValue][metrics]['subscribers']
+        });
     }
 
-    const sortedData = [...list_likes].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sorted_list_likes = [...list_likes].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sorted_list_cnt_posts = [...list_cnt_posts].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sorted_list_cnt_comments = [...list_cnt_comments].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sorted_list_reposts = [...list_reposts].sort((a, b) => new Date(a.date) - new Date(b.date));
+    const sorted_list_subscribers = [...list_subscribers].sort((a, b) => new Date(a.date) - new Date(b.date));
 
-    console.log(sortedData);
-    createAxes(sortedData);
+    createAxes(sorted_list_likes);
+    
     let resizeTimer;
-
     window.addEventListener("resize", () => {
     clearTimeout(resizeTimer); // избегаем частых перерисовок
-    resizeTimer = setTimeout(() => createAxes(data), 200); // дебаунс 200 мс
+    resizeTimer = setTimeout(() => createAxes(sorted_list_likes), 200); // дебаунс 200 мс
     });
+}
+
+function get_likes(button) {
+    console.log(sorted_list_likes);
+    
 }
 
 
