@@ -25,7 +25,7 @@
         width: 10px;
     }
     ::-webkit-scrollbar-track {
-        background: #f1f1f1; /* Дорожка полосы прокрутки */
+        background: #E6E6E4; /* Дорожка полосы прокрутки */
     }
     ::-webkit-scrollbar-thumb {
         background: #7787A0; /* цвет ручки */

@@ -31,10 +31,10 @@
 
 <div class="overflow-auto col-sm-10 mt-6" id="AnalytiksContainer" >
     <div>
-        <button type="button" class="btn btn-outline-info" onclick="get_likes(this)">лайки</button>
-        <button type="button" class="btn btn-outline-info" onclick="">комментарии</button>
-        <button type="button" class="btn btn-outline-info" onclick="">репосты</button>
-        <button type="button" class="btn btn-outline-info" onclick="" type="submit" name="register" value="register">подписчики</button>
+        <button type="button" class="btn btn-outline-info" onclick="get_metrics(this)" value="likes">лайки</button>
+        <button type="button" class="btn btn-outline-info" onclick="get_metrics(this)" value="comments">комментарии</button>
+        <button type="button" class="btn btn-outline-info" onclick="get_metrics(this)" value="reposts">репосты</button>
+        <button type="button" class="btn btn-outline-info" onclick="get_metrics(this)" value="subscribers">подписчики</button>
     </div>
     
     <svg width="600" height="400"></svg>    

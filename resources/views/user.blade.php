@@ -74,8 +74,8 @@
             @csrf
             {{-- @method('PUT') --}}
             <div class="form-outline" data-mdb-input-initialized="true">
-                <input class="form-control" style="color: #0DCAF0" type="password" name="password" id="password" placeholder="Введите новый пароль" >
-                <input class="form-control mt-3" style="color: #0DCAF0" class="form-control" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
+                <input class="form-control"         style="color: #0DCAF0" type="password" name="password" id="password" placeholder="Введите новый пароль" >
+                <input class="form-control mt-3"    style="color: #0DCAF0" class="form-control" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
                 
                 <div class="col-12 mt-3">
                     <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Обновить</button>        
