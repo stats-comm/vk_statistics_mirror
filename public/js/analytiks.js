@@ -89,14 +89,10 @@ function get_metrics(button) {
             break   
   
         case 'comments':
-            sorted_list = [...list_cnt_posts].sort((a, b) => new Date(a.date) - new Date(b.date));
+            sorted_list = [...list_cnt_comments].sort((a, b) => new Date(a.date) - new Date(b.date));
             break   
       
         case 'reposts': 
-            sorted_list = [...list_cnt_comments].sort((a, b) => new Date(a.date) - new Date(b.date));
-            break
-
-        case 'subscribers': 
             sorted_list = [...list_reposts].sort((a, b) => new Date(a.date) - new Date(b.date));
             break
 

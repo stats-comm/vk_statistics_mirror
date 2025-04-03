@@ -7,33 +7,13 @@
     
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     <!-- <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">  -->
-    <link rel="stylesheet" href="{{ asset('css/my.css') }}">
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/6.7.0/d3.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.4.4/d3.min.js"></script>
 
-<style>      
-    html {
-        height: 100%;
-    }
-    body {
-        /* background: url(imgs/bg.PNG) right bottom no-repeat; */
-        background-size: 50% auto;
-    }
-    ::-webkit-scrollbar {
-        width: 10px;
-    }
-    ::-webkit-scrollbar-track {
-        background: #E6E6E4; /* Дорожка полосы прокрутки */
-    }
-    ::-webkit-scrollbar-thumb {
-        background: #0DCAF0; /* цвет ручки */
-    }
-    ::-webkit-scrollbar-thumb:hover {
-        background: #0DCAF0; /* цвет ручки при наведении */
-    }
-    </style>
+    <link rel="stylesheet" href="{{ asset('css/my.css') }}">
+
 </head>
 
 
