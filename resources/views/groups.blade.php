@@ -12,8 +12,8 @@
     <div class="col-sm-4">
         <form method="post" action="/groups">
             @csrf
-            <input style="color: #0DCAF0" class="form-control" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
-            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="date" id="date" placeholder="Введите количество дней" > 
+            <input class="form-control" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
+            <input class="form-control mt-3" type="text" name="date" id="date" placeholder="Введите количество дней" > 
             
             <button type="submit" class="btn btn-outline-info mt-3 w-100" name="add" value="add">Добавить группу</button>
         </form>
@@ -66,7 +66,7 @@
                                 <td>{{ $group->timestamp            }}</td>
                                 <td>
 
-                                    <form class="col-1" method="POST" action="{{ route("group.delete", $group->group_id) }}">
+                                    <form class="col-1" method="POST" action="{{ route('group.delete', $group->group_id) }}">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-outline-info">удалить</button>

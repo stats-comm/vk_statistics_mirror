@@ -1,15 +1,50 @@
+body {
+    padding-bottom: 4%; 
+    background-color: #E0E0E0;
+    /* background-color: #E6E6E4; */
+}
+footer {
+    background-color: #0DCAF0;  
+}
+nav {
+    background-color: #0DCAF0;  
+}input {
+    color: #0DCAF0;
+}
+
+/*text*/
+th {
+    color: #333333;
+}
+td {
+    color: #333333;
+}
+p {
+    color: #333333;
+}
+span {
+    color: #E0E0E0;
+}
+
+#great {
+    color: #28a745
+}
+#fail {
+    color: #dc3545
+}
+#navbarToggleExternalContent {
+    background-color: #0DCAF0;  
+}
+
 .custom-alert-info {
     border: 1px solid #0DCAF0;
     color: #0DCAF0; 
 }
 
 .btn-outline-info:hover {
-    color: #fff; 
-    background-color: #7787A0; 
-    border-color: #7787A0;
-}
-body {
-    padding-bottom: 4%; 
+    color: #E0E0E0; 
+    background-color: #0DCAF0; 
+    border-color: #0DCAF0;
 }
 
 .my_vk_btn_auth {
@@ -18,25 +53,26 @@ body {
 }
 
 .active {
-    background-color: #7787A0; 
-    color: white; 
+    background-color: #0DCAF0; 
+    color: #0DCAF0; 
 }
 
 .list-group-item {
     transition: background-color 0.3s ease, color 0.3s ease; 
 }
 
-/* область графиков */
 
+
+/* область графиков */
 .axis--x path, .axis--y path {
     stroke: #ccc;
 }
 .line {
     fill: none;
-    stroke: steelblue;
+    stroke: #0DCAF0;
     stroke-width: 2px;
 }
 .dot {
     fill: steelblue;
-    stroke: white;
+    stroke: #E0E0E0;
 }

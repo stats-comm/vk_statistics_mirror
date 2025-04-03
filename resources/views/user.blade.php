@@ -12,16 +12,16 @@
     <div class="col-sm-6">
         <h5 style="text-align: left">Контактные данные</h5>
         @if (Auth::user()->email_verified_at == null) 
-            <p style="color: #dc3545"> Подтвердите вашу электронную почту, указанную при регистрации</p>
+            <p id="fail"> Подтвердите вашу электронную почту, указанную при регистрации</p>
         @else
-            <p style="color: #28a745">Почта подтверждена!</p>
+            <p id="great">Почта подтверждена!</p>
         @endif
     </div>
 
     <div class="col-sm-6" >
         <form method="post" action=" {{ route('verification.send') }} " style="min-width: 22rem; display: flex; align-items: center;">
             @csrf
-            <input class="form-control" style="color: #0DCAF0; margin-right: 3%; max-width: 21rem;" type="email" name="email" id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}" >
+            <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="email" name="email" id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}" >
             <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Отправить</button>        
         </form>
     </div>
@@ -32,11 +32,11 @@
 
     <div class="col-sm-6">
         @if (Auth::user()->vk_access_token == null) 
-            <p style="color: #dc3545">Подключите свой профиль ВКонтакте, чтобы получить доступ к основным функциям системы. 
+            <p id="fail">Подключите свой профиль ВКонтакте, чтобы получить доступ к основным функциям системы. 
                Просто нажмите кнопку и следуйте инструкциям!</p>
-            <p style="color: #dc3545">Либо можете вставить токен самостоятельно в поле ниже.</p>
+            <p id="fail">Либо можете вставить токен самостоятельно в поле ниже.</p>
         @else
-            <p style="color: #28a745">ВКонтакте привязан!</p>
+            <p id="great">ВКонтакте привязан!</p>
         @endif
         <p></p>
     </div>
@@ -52,7 +52,7 @@
         @if (Auth::user()->vk_access_token == null) 
             <form method="post" action=" {{ route('user.update_info') }} " style="min-width: 22rem; display: flex; align-items: center;">
                 @csrf
-                <input class="form-control" style="color: #0DCAF0; margin-right: 3%; max-width: 21rem;" type="text" name="access_token" id="access_token" placeholder="Вставьте токен">
+                <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="text" name="access_token" id="access_token" placeholder="Вставьте токен">
                 <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Подтвердить</button>        
             </form>
         @endif
@@ -74,8 +74,8 @@
             @csrf
             {{-- @method('PUT') --}}
             <div class="form-outline" data-mdb-input-initialized="true">
-                <input class="form-control"         style="color: #0DCAF0" type="password" name="password" id="password" placeholder="Введите новый пароль" >
-                <input class="form-control mt-3"    style="color: #0DCAF0" class="form-control" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
+                <input class="form-control" type="password" name="password" id="password" placeholder="Введите новый пароль" >
+                <input class="form-control mt-3" class="form-control" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
                 
                 <div class="col-12 mt-3">
                     <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Обновить</button>        

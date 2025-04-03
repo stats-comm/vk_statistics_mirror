@@ -28,16 +28,16 @@
         background: #E6E6E4; /* Дорожка полосы прокрутки */
     }
     ::-webkit-scrollbar-thumb {
-        background: #7787A0; /* цвет ручки */
+        background: #0DCAF0; /* цвет ручки */
     }
     ::-webkit-scrollbar-thumb:hover {
-        background: #7787A0; /* цвет ручки при наведении */
+        background: #0DCAF0; /* цвет ручки при наведении */
     }
     </style>
 </head>
 
 
-<body style="background-color: #E6E6E4">
+<body>
     
     <div class="container px-2">
         <div class="row">

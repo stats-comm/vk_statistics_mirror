@@ -1,5 +1,5 @@
 
-<div class="collapse border-bottom" style="background-color:#7787A0" id="navbarToggleExternalContent">
+<div class="collapse border-bottom" id="navbarToggleExternalContent">
     <div class="container" style="padding-left: 0">
         @php
             $links = [
@@ -43,12 +43,12 @@
     </div> --}}
 </div>
 
-<nav class="navbar navbar-dark " style="background-color: #7787A0">
+<nav class="navbar navbar-dark ">
     <div class="container" style="padding-left: 0">
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
             
-        <span style="color: #E6E6E4"> {{ Auth::user()->name }} </span>
+        <span> {{ Auth::user()->name }} </span>
 
         </button>
             

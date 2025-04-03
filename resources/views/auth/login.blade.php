@@ -8,8 +8,8 @@
         @csrf
       
         <div class="form-outline" data-mdb-input-initialized="true">
-            <input style="color: #0DCAF0" class="form-control mt-3" type="text" name="login" id="login" placeholder="Введите логин" >
-            <input style="color: #0DCAF0" class="form-control mt-3" type="password" name="password" id="password" placeholder="Введите пароль" >
+            <input class="form-control mt-3" type="text" name="login" id="login" placeholder="Введите логин" >
+            <input class="form-control mt-3" type="password" name="password" id="password" placeholder="Введите пароль" >
         </div>
 
         <div class="row">
