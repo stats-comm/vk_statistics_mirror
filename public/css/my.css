@@ -123,6 +123,11 @@ span {
 }
 
 
+/*forms*/
+.form-control:focus {
+    border-color: var(--text-color);
+}
+
 
 /* область графиков */
 .axis--x path, .axis--y path {
