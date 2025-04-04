@@ -80,6 +80,19 @@ span {
     color: var(--text-color);
     border-color: var(--text-color);
 }
+.btn-outline-info:hover {
+    color: var(--second-color); 
+    /* background-color: #0DCAF0;  */
+    /* border-color: #0DCAF0; */
+    background-color: var(--main-color);
+    border-color: var(--main-color);
+}
+.btn-outline-info.active {
+    background-color: var(--main-color);
+    color: var(--text-color);
+    border-color: var(--text-color);    
+}
+
 .list-group-item.list-group-item-action {
     color: var(--text-color);
 }
@@ -97,13 +110,6 @@ span {
     color: var(--text-color);
 }
 
-.btn-outline-info:hover {
-    color: var(--second-color); 
-    /* background-color: #0DCAF0;  */
-    /* border-color: #0DCAF0; */
-    background-color: var(--main-color);
-    border-color: var(--main-color);
-}
 
 .my_vk_btn_auth {
     max-width:22rem;
@@ -142,4 +148,19 @@ span {
     /* fill: steelblue; */
     fill: var(--text-color);
     stroke: var(--second-color);
+}
+
+#tooltip {
+    position: absolute;
+    display: none;
+    background: #fff;
+    border: 1px solid var(--second-color);
+    padding: 5px 10px;
+    border-radius: 4px;
+    box-shadow: 0 2px 5px var(--text-color)/*rgba(0, 0, 0, 0.1)*/;
+    font-size: 12px;
+    pointer-events: none;
+    z-index: 10;
+
+    color: var(--text-color);
 }

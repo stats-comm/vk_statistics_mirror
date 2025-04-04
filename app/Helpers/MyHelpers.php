@@ -194,6 +194,7 @@ if (! function_exists("write_metrics")) {
         
         // если запись, то обновляем 
         } else {
+            unset($data["subscribers"]);
             DB::table("$databaseName.vk_groups_metrics")
             ->where('vk_groups_metrics.group_id', $group_id)
             ->where('vk_groups_metrics.date_day_metrics', $date_day_metrics)

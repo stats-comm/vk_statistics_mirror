@@ -264,7 +264,7 @@ class MetricsController extends Controller
                 $id_record_group    = $now_group->id; 
                 $screen_name        = $now_group->screen_name;
                 $interval_days      = $group->time_interval_days;
-                
+
                 //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
                 ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days); 
 

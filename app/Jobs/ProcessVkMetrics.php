@@ -139,9 +139,8 @@ class ProcessVkMetrics implements ShouldQueue
                 $formattedDate = $now_date->format('Y-m-d');
                 
                 write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
-        
             }
-            
+            $user->notify(new UserNotification("Метрики обновлены!"));
                 
         } catch (DecryptException $error) {
             $user->notify(new UserNotification("Возникла ошибка декодирования токена"));
