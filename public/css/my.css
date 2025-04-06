@@ -3,8 +3,8 @@
     --second-color: #DADADA; /*#E6E6E4*/ 
     --text-color: #13988a; /*03DAC6 #282627*/
 
-    --great-color: #28a745;
-    --fail-color: #dc3545;
+    --great-color: #02b82c;
+    --fail-color:  #FF4D00 /*#dc3545*/;
 }
 
 html {
@@ -43,7 +43,12 @@ nav {
 input {
     color: var(--main-color);
 }
-
+h1 {
+    color: var(--main-color);
+}
+h5 {
+    color: var(--main-color);
+}
 /*text*/
 th {
     /* color: #333333; */
