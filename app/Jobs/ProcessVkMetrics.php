@@ -10,7 +10,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\DB;
 
-
+use Carbon\Carbon;
 use DateTime;
 
 use App\Exceptions\ErrorException;
@@ -80,7 +80,7 @@ class ProcessVkMetrics implements ShouldQueue
                 $subscribers = 0;
             }
 
-            $likes = $reposts = $views = $comments = $cnt_posts =  0;
+            $likes = $reposts = $views = $comments =  0;
             
             $start_date = new DateTime();
             $start_date->setTime(0, 0, 0);
@@ -90,40 +90,37 @@ class ProcessVkMetrics implements ShouldQueue
             
             foreach ($result_posts as $now_post) {
 
-                $date_post = (new DateTime())->setTimestamp($now_post->date);
-                $days_ago = (new DateTime())->diff($date_post)->days; // вымерили ограничение на дальность определения статистики
-                if ($time_interval_days < $days_ago) {
-                    continue; // пропускаем на случай, если закрепленный пост старше даты ограничения
-                }
+                $date_post = Carbon::parse($now_post->date)->setTimezone('Asia/Barnaul');
+                $days_ago = (new DateTime())->diff($date_post)->days; 
 
-                if (isset($now_post->views->count)) {
-                    $views += $now_post->views->count;
-                }
+                if ($time_interval_days < $days_ago) continue; 
+
+                $likes = $now_post->likes->count ?? 0;
+                $reposts = $now_post->reposts->count ?? 0;
+                $views = $now_post->views->count ?? 0;
+                $comments = $now_post->comments->count ?? 0;
 
                 $start_day_now_post = clone $date_post; 
                 $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                 $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
+
                 if (array_key_exists($str_start_day_now_post, $result_metrics)) {
-                    
-                    //Log::info(json_encode($result_metrics));
-                    //Log::info("За $str_start_day_now_post ");
 
-
-                    $result_metrics[$str_start_day_now_post]["likes"] += $now_post->likes->count;
-                    $result_metrics[$str_start_day_now_post]["reposts"] += $now_post->reposts->count;
+                    $result_metrics[$str_start_day_now_post]["likes"] += $likes;
+                    $result_metrics[$str_start_day_now_post]["reposts"] += $reposts;
                     $result_metrics[$str_start_day_now_post]["views"] += $views;
-                    $result_metrics[$str_start_day_now_post]["cnt_comments"] += $now_post->comments->count;
+                    $result_metrics[$str_start_day_now_post]["cnt_comments"] += $comments;
                     $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
 
                 } else {
                     $result_metrics[$str_start_day_now_post] = [
-                        "likes"         => $now_post->likes->count,
-                        "reposts"       => $now_post->reposts->count,
-                        "views"         => $views,
-                        "cnt_comments"  => $now_post->comments->count,
+                        "likes"         => $now_post->likes->count ?? 0,
+                        "reposts"       => $now_post->reposts->count ?? 0,
+                        "views"         => $now_post->views->count ?? 0,
+                        "cnt_comments"  => $now_post->comments->count ?? 0,
         
                         "subscribers"   => $subscribers,
-                        "cnt_posts"     => $cnt_posts,
+                        "cnt_posts"     => 1,
                         "timestamp"     => date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours')),
                         "time_interval_days" => $time_interval_days,
                         "group_id"      => $this->id_group,
@@ -143,7 +140,7 @@ class ProcessVkMetrics implements ShouldQueue
             $user->notify(new UserNotification("Метрики обновлены!"));
                 
         } catch (DecryptException $error) {
-            $user->notify(new UserNotification("Возникла ошибка декодирования токена"));
+            $user->notify(new UserNotification("Возникла ошибка расшифрования токена"));
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
         } catch (ErrorException $error) {
             $user->notify(new UserNotification("Возникла непредвиденная ошибка при обновлении группы"));

@@ -122,16 +122,10 @@ class MetricsController extends Controller
             
         try {
             $validation_response = Validator::make($request->all(), [
-                // 'name_group' => 'required|string|min:1|max:255|regex:/^[\p{L}\d\s\-]+$/u',
                 'url_group' => 'required|url|max:2083',
                 'date' => 'required|integer|min:1',
 
             ], [
-                // 'name_group.required'   => "Поле 'Имя группы' обязательно для заполнения.",
-                // 'name_group.string'     => "Поле 'Имя группы' должно содержать строку.",
-                // 'name_group.min'        => "Поле 'Имя группы' должно содержать как минимум 1 символ.",
-                // 'name_group.max'        => "Поле 'Имя группы' не должно превышать 255 символов.",
-                // 'name_group.regex'      => "Поле 'Имя группы' может содержать только буквы, цифры, пробелы, дефисы и подчеркивания.",
                 'url_group.required'    => "Поле 'URL группы' обязательно для заполнения.",
                 'url_group.url'         => "Поле 'URL группы' должно содержать корректный URL.",
                 'url_group.max'         => "Поле 'URL группы' не должно превышать 2083 символов.",
@@ -194,6 +188,8 @@ class MetricsController extends Controller
             }
             //                         $vk_group_id, $vk_access_token, $id_group,        $user_id, $interval_days
             ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
+
+            // ProcessVkMetrics::dispatchSync($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
             $user->notify(new UserNotification("Задача поставлена"));
             
             return redirect('home');
