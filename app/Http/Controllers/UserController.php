@@ -191,17 +191,15 @@ class UserController extends Controller
 
     public function delete_user (Request $request, $user_id) {
 
-
-
         if (Auth::user()->id != $user_id && Auth::user()->role != 'admin') {
             $referer = $request->headers->get('referer');
             return redirect()->to($referer);
         }
 
-        DB::table("{$this->databaseName}.groups")
+        DB::table("{$this->databaseName}.vk_groups_metrics")
             ->where('user_id', $user_id)
-            ->orderBy('id')
-            ->chunk(100, function (Collection $groups){
+            ->orderBy('id') 
+            ->chunk(1000, function (Collection $groups){
                 
                 foreach ($groups as $group) {
         
@@ -216,12 +214,10 @@ class UserController extends Controller
                     }
         });
 
-        Auth::logout();
-
         DB::table("{$this->databaseName}.users")
             ->where('id', $user_id)
             ->delete();
 
-        return view('auth.login');
+        return redirect()->route('admin.index'); 
     }
 }

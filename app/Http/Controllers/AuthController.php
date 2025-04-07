@@ -112,7 +112,7 @@ class AuthController extends Controller
 
             event(new Registered($user));
             // return redirect()->route('verification.notice');
-            return redirect()->route('\home'); 
+            return redirect("/");
 
         } catch (ValidationException $ValidErrors) {
             

@@ -152,7 +152,7 @@ function createAxes(data) {
                 .attr("height", height);
 
     
-    const margin = { top: 20, right: 30, bottom: 40, left: 40 };
+    const margin = { top: 20, right: 50, bottom: 40, left: 70 };
     const chartWidth = width - margin.left - margin.right;
     const chartHeight = height - margin.top - margin.bottom;
     
@@ -186,7 +186,11 @@ function createAxes(data) {
 
     g.append("g")
         .attr("class", "axis axis--y")
-        .call(d3.axisLeft(y));
+        .call(d3.axisLeft(y)
+            .tickFormat(d3.format('d'))
+            // .tickFormat(d => Math.round(d))
+            .ticks(5)
+    );
 
     const line = d3.line()
         .x(d => x(d.date)) 

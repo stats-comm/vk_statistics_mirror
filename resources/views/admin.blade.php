@@ -40,8 +40,10 @@
                                 @endif    
                             </form>
 
-                            <form  method="POST" action="{{ route("user.delete", $user->id) }}" onsubmit="return confirmAction();">
+                            <form  method="POST" action="{{ route("user.delete", $user->id) }}" onsubmit="return confirmAction();">                            
                                 @csrf
+                                @method('DELETE')
+
                                 <button type="submit" class="btn btn-outline-info">Удалить</button>
                             </form>
                         </td>
