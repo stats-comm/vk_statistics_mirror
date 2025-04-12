@@ -3,7 +3,8 @@
 use App\Http\Controllers\MetricsController; 
 use App\Http\Controllers\AuthController; 
 use App\Http\Controllers\UserController;
-use App\Http\Controllers\EmailController; 
+use App\Http\Controllers\EmailController;
+use App\Http\Controllers\Admin\AdminController; 
 
 use App\Http\Middleware\DefineRoleMiddleware;
 use App\Http\Middleware\NotVerifyed;
@@ -30,8 +31,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::middleware(['verified'])->group(function () {        
         Route::middleware(DefineRoleMiddleware::class)->group(function () {
-            Route::get('admin', [UserController::class, 'admin']) -> name('admin.index');
-            Route::post('admin/{id_user}/is_active', [UserController::class, 'is_active']) -> name('admin.is_active');
+            Route::get('admin', [AdminController::class, 'index']) -> name('admin.index');
+            Route::post('admin/{id_user}/is_active', [AdminController::class, 'is_active']) -> name('admin.is_active');
+
             Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
         }); 
         

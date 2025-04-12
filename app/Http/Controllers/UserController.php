@@ -47,40 +47,6 @@ class UserController extends Controller
     }
 
 
-    public function admin(){
-        $user = Auth::user();
-    
-        $users = DB::table('users')
-            ->whereNot('id', Auth::user()->id)
-            ->get();
-        
-        $notifications = $user->unreadNotifications;
-        showNotifications();
-    
-        return view('admin', [
-            "users" => $users,
-            'notifications' => $notifications,
-        ]);
-    }
-
-    public function is_active (Request $request, $user_id) {
-        $user = Auth::user();
-        $next_val = !(DB::table('users')
-                        ->where('id', $user_id)
-                        ->first()->is_active);
-
-        DB::table('users')
-            ->where('id', $user_id)
-            ->update(['is_active' => $next_val]);
-
-        
-        $user->notify(new UserNotification("Активность сменена"));
-
-        $referer = $request->headers->get('referer');
-        return redirect()->to($referer); 
-    }
-
-
     public function user_update_password  (Request $request) {
         $user = auth()->user();
         $user_id = $user->id;

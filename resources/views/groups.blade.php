@@ -69,7 +69,7 @@
                                     <form class="col-1" method="POST" action="{{ route('group.delete', $group->group_id) }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-info">удалить</button>
+                                        <button type="submit" class="btn btn-outline-info"> -  </button>
                                     </form>
                                 </td>
                             </tr>
