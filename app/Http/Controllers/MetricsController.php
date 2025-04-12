@@ -112,12 +112,8 @@ class MetricsController extends Controller
         $users_groups = get_users_group($user_id);
 
         if ($user->allowed_count_groups != 0 && $user->allowed_count_groups <= count($users_groups)) {
-
             $user->notify(new UserNotification("Допущен лимит по количеству групп"));
-
             return redirect('home');
-                // ->with(['message' => 'Допущен лимит по количеству групп', 'status' => 0]);          
-        
         }
             
         try {
@@ -127,7 +123,7 @@ class MetricsController extends Controller
 
             ], [
                 'url_group.required'    => "Поле 'URL группы' обязательно для заполнения.",
-                'url_group.url'         => "Поле 'URL группы' должно содержать корректный URL.",
+                'url_group.url'         => "Поле 'URL группы' должно содержать корректную ссылку.",
                 'url_group.max'         => "Поле 'URL группы' не должно превышать 2083 символов.",
                 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
@@ -135,12 +131,14 @@ class MetricsController extends Controller
 
 
             $validation_response->validate();
-            $url_group = '1' . $request->url_group;
+            $url_group = $request->url_group;
 
-            if (strpos($url_group, 'https') ==  false) {
-                $vk_group_id = $request->url_group;
+            if (strpos($url_group, 'https://vk.com/') !== false || strpos($url_group, 'http://vk.com/') !== false) {
+                $parsed_url = parse_url($url_group);
+                $path = $parsed_url['path'];
+                $vk_group_id = ltrim($path, '/');
             } else {
-                $vk_group_id = str_replace("1https://vk.com/", "", $url_group);
+                $vk_group_id = $url_group;
             }
             
             // DecryptException ++
