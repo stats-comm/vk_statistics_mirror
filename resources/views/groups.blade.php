@@ -32,7 +32,6 @@
     </div>    
              
     <div class="overflow-auto col-sm-8" >
-
         @if ((count($groups) == 0)) 
             Группы еще не добавлены, добавьте в форме слева
         @else 
@@ -46,9 +45,9 @@
                             <th scope="col" class="text-center align-middle">Лайки</th>
                             <th scope="col" class="text-center align-middle">Пр-ры</th>
                             <th scope="col" class="text-center align-middle">Ком-и</th>
-                            <th scope="col" class="text-center align-middle">П-ков</th>
-                            <th scope="col" class="text-center align-middle">Дней</th>
-                            <th scope="col" class="text-center align-middle">Обновлено</th>
+                            <th scope="col" class="text-center align-middle">П-ки</th>
+                            <th scope="col" class="text-center align-middle">Посты</th>
+                            <th scope="col" class="text-center align-middle">Интервал</th>
                             <th scope="col" class="text-center align-middle"></th>
                         </tr>
                     </thead>
@@ -62,8 +61,10 @@
                                 <td>{{ $group->views                }}</td>
                                 <td>{{ $group->cnt_comments         }}</td>
                                 <td>{{ $group->subscribers          }}</td>
-                                <td>{{ $group->time_interval_days   }}</td>
-                                <td>{{ $group->timestamp            }}</td>
+                                <td>{{ $group->cnt_posts            }}</td>
+                                <td>{{ $group->date_start           }}<br>
+                                    {{ $group->date_end             }}
+                                </td>
                                 <td>
 
                                     <form class="col-1" method="POST" action="{{ route('group.delete', $group->group_id) }}">

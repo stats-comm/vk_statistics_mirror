@@ -39,18 +39,27 @@ class MetricsController extends Controller
         DB::connection();
 
         $groups = get_users_group($user_id);
-        // $groups = DB::select("select 
-	    //                         *
-        //                     from {$this->databaseName}.vk_groups_metrics 
-        //                     left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
-        //                     where user_id = ?;", [$user_id]);
 
         $message = session('message');
         $valid_groups = [];
 
         foreach ($groups as $group) {
             if (!in_array(null, (array)$group, true)) {
+
+                $date_end   = new DateTime($groups[0]->timestamp);
+                $date_start = new DateTime($groups[0]->timestamp);
+                $interval   = $group->time_interval_days;
+                
+                $date_start->modify("-$interval days");
+                
+                // $group->date_start = $date_start->format('Y-m-d H:i:s');
+                $group->date_start  = $date_start->format('Y-m-d'); 
+                $group->date_end    = $date_end->format('Y-m-d'); 
+
+                //dd($group);
+
                 $valid_groups[] = $group; 
+
             } else {
                 $message = $message . ' Есть некорректные записи. Обновите группы!';
             };

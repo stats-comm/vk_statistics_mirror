@@ -26,15 +26,14 @@ Route::middleware(['auth'])->group(function () {
 
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');
-    
+    Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
+
     Route::get('logout', [AuthController::class, 'logout']) -> name('logout');
 
     Route::middleware(['verified'])->group(function () {        
         Route::middleware(DefineRoleMiddleware::class)->group(function () {
             Route::get('admin', [AdminController::class, 'index']) -> name('admin.index');
             Route::post('admin/{id_user}/is_active', [AdminController::class, 'is_active']) -> name('admin.is_active');
-
-            Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
         }); 
         
         Route::post('groups', [MetricsController::class, 'store']) -> name('groups.store');

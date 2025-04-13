@@ -1,11 +1,13 @@
 
 
 @if ( isset($errors) && $errors->any() ) 
-    <div class="col-sm-12 alert alert-danger">
-        <ul>
-            @foreach ($errors->all() as $error)
+    @foreach ($errors->all() as $error)
+
+        <div class="col-sm-12 alert alert-danger mt-2">
+            <ul>
                 <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-    </div>
+            </ul>
+        </div>
+    @endforeach
+    
 @endif

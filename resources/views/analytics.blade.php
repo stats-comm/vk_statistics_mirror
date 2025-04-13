@@ -33,11 +33,12 @@
     <div class="col-sm-10" id="AnalytiksContainer" >
         <div>    
             <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="likes">лайки</button>
-            <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="comments">комментарии</button>
-            <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="reposts">репосты</button>
             <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="views">просмотры</button>
-            <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
+            <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="comments">комментарии</button>
             <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="subscribers">подписчики</button>
+            <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="reposts">репосты</button>
+            <button type="button" class="btn btn-outline-info mx-2" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
+            
         </div>
         
         <svg width="600" height="400">

@@ -15,6 +15,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Collection;
+use App\Notifications\UserNotification;
 
 
 class AuthController extends Controller
@@ -111,6 +112,10 @@ class AuthController extends Controller
             auth('web') -> login($user);
 
             event(new Registered($user));
+
+            $user->notify(new UserNotification("Вам на почту было выслно сообщение, подтвердите вашу почту, по указанной в нем ссылке."));
+            $user->notify(new UserNotification("Повторно выслать сообщение вы можете в разделе меню -> Настройки"));
+
             // return redirect()->route('verification.notice');
             return redirect("/");
 
