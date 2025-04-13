@@ -5,6 +5,8 @@ use Illuminate\Support\Facades\Auth;
 
 use App\Notifications\UserNotification;
 use Illuminate\Http\Request;
+use Illuminate\Foundation\Auth\EmailVerificationRequest;
+
 
 class EmailController extends Controller
 {
@@ -46,8 +48,15 @@ class EmailController extends Controller
 
     public function verify_user(Request $request) {
         
-        $request->fulfill();
-        return redirect('/home');
+        if ($request->user()->hasVerifiedEmail()) {
+            return redirect('/'); // Если email уже подтверждён
+        }
+
+        $request->user()->markEmailAsVerified(); // Подтверждаем email
+        $request->user()->notify(new UserNotification("Ваш email успешно подтверждён!"));
+        // $request->fulfill();
+
+        return redirect('/');
     }
 
 }

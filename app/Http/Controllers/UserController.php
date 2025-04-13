@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-
 use App\Exceptions\ErrorException;
 
 use Illuminate\Support\Facades\Crypt;
@@ -16,8 +15,6 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 use Illuminate\Http\Request;
-use Mockery\Matcher\Not;
-
 use App\Notifications\UserNotification;
 use App\Models\User;
 
