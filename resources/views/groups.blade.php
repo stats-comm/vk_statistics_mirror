@@ -42,8 +42,9 @@
                         <tr>
                             <th scope="col" class="text-center align-middle">#</th>
                             <th scope="col" class="text-center align-middle">Имя группы</th>
-                            <th scope="col" class="text-center align-middle">Лайки</th>
-                            <th scope="col" class="text-center align-middle">Пр-ры</th>
+                            <th colspan="2" scope="col" class="text-center align-middle">Охват<br>(лайки/просмотры)</th>
+                            <!-- <th colspan="2" scope="col" class="text-center align-middle">Лайки</th> -->
+                            <!-- <th scope="col" class="text-center align-middle">Пр-ры</th> -->
                             <th scope="col" class="text-center align-middle">Ком-и</th>
                             <th scope="col" class="text-center align-middle">П-ки</th>
                             <th scope="col" class="text-center align-middle">Посты</th>
