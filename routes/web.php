@@ -4,6 +4,7 @@ use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\AuthController; 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EmailController;
+use App\Http\Controllers\JobController;
 use App\Http\Controllers\Admin\AdminController; 
 
 use App\Http\Middleware\DefineRoleMiddleware;
@@ -23,6 +24,8 @@ Route::middleware(['auth'])->group(function () {
     
     Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');    
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
+
+    Route::get('jobs', [jobController::class, 'index']) -> name('jobs.index');
 
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');

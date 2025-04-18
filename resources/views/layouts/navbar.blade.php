@@ -6,6 +6,7 @@
                 'admin.index' => 'Админ панель',
                 'analytics_index' => 'Аналитика',
                 'groups.index' => 'Группы',
+                'jobs.index' => 'Задачи',
                 'user.index' => 'Настройки',
                 'logout' => 'Выйти',
             ];
