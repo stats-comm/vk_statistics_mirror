@@ -8,6 +8,10 @@
 
 @section('content')
 
+@include('layouts.notifications.errors')
+@include('layouts.notifications.messages')
+@include('layouts.notifications.notification')
+
 <section class="row bg-light mt-4 pt-4 pb-2 rounded d-flex align-items-center">
     <div class="col-sm-6">
         <h5 style="text-align: left">Контактные данные</h5>
@@ -84,10 +88,6 @@
 
         </form>
     </div>
-
-    @include('layouts.notifications.errors')
-    @include('layouts.notifications.messages')
-    @include('layouts.notifications.notification')
 
 </section>
 

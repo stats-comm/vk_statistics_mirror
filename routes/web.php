@@ -26,6 +26,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
 
     Route::get('jobs', [jobController::class, 'index']) -> name('jobs.index');
+    Route::delete('job/{id_job}/delete', [jobController::class, 'delete']) -> name('job.delete');
 
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');

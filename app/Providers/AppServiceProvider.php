@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Notifications\Messages\MailMessage;
+use App\Providers\CustomFailedJobProvider; 
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -13,7 +14,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->singleton('queue.failer', function ($app) {
+            return new CustomFailedJobProvider(
+                $app['db'],
+                'failed_jobs',
+                env('DB_DATABASE')
+            );
+        });
     }
 
     /**

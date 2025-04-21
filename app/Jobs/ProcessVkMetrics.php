@@ -27,12 +27,12 @@ class ProcessVkMetrics implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     
-    private $screen_name;
-    private $vk_access_token;
-    private $id_group;
-    private $user_id;
-    private $interval_days;
-    private $databaseName; 
+    protected $screen_name;
+    protected $vk_access_token;
+    protected $id_group;
+    public     int $user_id;
+    protected $interval_days;
+    protected $databaseName; 
 
 
     public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days)
@@ -44,6 +44,17 @@ class ProcessVkMetrics implements ShouldQueue
         $this->interval_days    = $interval_days;
 
         $this->databaseName    = env("DB_DATABASE");
+    }
+
+
+    public function get_id_group(): string
+    {
+        return $this->id_group;
+    }
+
+    public function get_interval_days(): string
+    {
+        return $this->interval_days;
     }
 
 
@@ -148,4 +159,7 @@ class ProcessVkMetrics implements ShouldQueue
         }
 
     }
+
+
 }
+

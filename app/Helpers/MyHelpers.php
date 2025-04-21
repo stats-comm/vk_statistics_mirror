@@ -21,6 +21,122 @@ use App\Notifications\UserNotification;
 // запрос получения инфо о пользователе 
 // https://api.vk.com/method/user.get?user_id=danil_shadrin_02&fields=bdate,city&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
 
+
+
+
+
+if (! function_exists("get_users_jobs")) {
+    function get_users_jobs($user_id, $databaseName, $queue = "metrics") {
+        
+        $users_jobs = DB::table("{$databaseName}.jobs")
+        ->where('user_id', $user_id)
+        ->where('queue', $queue)
+        ->get();
+        $users_jobs_request = $users_failed_jobs_request = [];
+
+        foreach ($users_jobs as $job) { 
+            $date_job = unserialize(json_decode($job->payload)->data->command); 
+            $id_group = $date_job->get_id_group();
+
+            $interval_days = $date_job->get_interval_days();            
+            
+            
+            $name_group = DB::table("groups")->where("id", $id_group)->first()->name;
+
+            $date_time  = new DateTime();
+            $date_time->setTimestamp($job->created_at);           
+            $date_time->setTimeZone(new DateTimeZone('Asia/Novosibirsk'));           
+            
+            array_push($users_jobs_request, [
+                "id" => $job->id,
+                "name_group" => $name_group,
+                "interval_days" => $interval_days,
+                "created_at"=> $date_time->format('Y-m-d H:i')]);
+        }
+
+        
+        $users_failed_jobs = DB::table("{$databaseName}.failed_jobs")
+        ->where('user_id', $user_id)->get();
+
+        foreach ($users_failed_jobs as $job) { 
+            $date_job = unserialize(json_decode($job->payload)->data->command); 
+            $id_group = $date_job->get_id_group();
+            $interval_days = $date_job->get_interval_days();    
+            $name_group = DB::table("groups")->where("id", $id_group)->first()->name;
+
+            $date_time  = new DateTime();
+            $date_time->setTimestamp($job->created_at);           
+            $date_time->setTimeZone(new DateTimeZone('Asia/Novosibirsk'));           
+            
+            array_push($users_failed_jobs_request, [
+                "id" => $job->id,
+                "name_group" => $name_group,
+                "interval_days" => $interval_days,
+                "created_at"=> $date_time->format('Y-m-d H:i')]);
+        }
+
+        return [$users_jobs_request, $users_failed_jobs_request]; 
+    }
+}
+
+
+
+if (! function_exists("showNotifications")) {
+    function showNotifications () {
+        $notifications = auth()->user()->unreadNotifications;
+
+        foreach ($notifications as $notification) {
+            $notification->markAsRead();
+        }
+    }
+}
+
+
+// HTTPS
+
+
+if (! function_exists("connect_to_vk_api")) {
+    function connect_to_vk_api ($method, $parametres, $access_token = "vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137", 
+                                $method_request = "CURLOPT_POST") {
+        
+        $now_url = "https://api.vk.com/method/$method?$parametres&access_token=" . $access_token;
+
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $now_url);
+        if ($method_request == "CURLOPT_HTTPGET") {
+            curl_setopt($ch, CURLOPT_HTTPGET, true);
+        } else {
+            curl_setopt($ch, CURLOPT_POST, true);
+        };
+        
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
+        
+        Log::info($now_url);
+
+        $response = curl_exec($ch); 
+        
+        if ($response === false) {
+            $error = curl_error($ch);
+            Log::error('cURL Error: ' . $error);
+        } 
+        
+        curl_close($ch); 
+        return [$response, $now_url];
+    }
+}
+
+// ОБРАЩЕНИЯ К БД
+// Пользователь
+if (! function_exists("del_vk_token")) {
+    function del_vk_token ($user) {
+        return DB::table('users')
+            ->where('id', $user->id)
+            ->update(['vk_access_token' => null]);
+    }
+}
+
 if (! function_exists("show_defects")) {
     function show_defects () {
         $user = Auth::user();
@@ -65,70 +181,12 @@ if (! function_exists("get_users_group")) {
                 $databaseName.vk_groups_metrics.group_id,
                 $databaseName.groups.name,
                 $databaseName.vk_groups_metrics.user_id", [$user_id]);
-
-        // $users_groups = DB::select("
-        //     SELECT *  
-        //     FROM $databaseName.vk_groups_metrics
-        //     JOIN (
-        //         SELECT 
-        //             m.group_id,
-        //             MAX(m.timestamp) As max_timestamp
-        //         FROM $databaseName.vk_groups_metrics m
-        //         WHERE m.user_id = ? 
-        //         GROUP BY m.group_id
-        //     ) AS latest_group
-        //     ON $databaseName.vk_groups_metrics.group_id = latest_group.group_id
-        //     AND $databaseName.vk_groups_metrics.timestamp = latest_group.max_timestamp
-        //     WHERE $databaseName.vk_groups_metrics.user_id = ?;", [$user_id, $user_id]);
-
+                
         return $users_groups; 
     }
 }
 
-
-if (! function_exists("showNotifications")) {
-    function showNotifications () {
-        $notifications = auth()->user()->unreadNotifications;
-
-        foreach ($notifications as $notification) {
-            $notification->markAsRead();
-        }
-    }
-}
-
-
-if (! function_exists("connect_to_vk_api")) {
-    function connect_to_vk_api ($method, $parametres, $access_token = "vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137", 
-                                $method_request = "CURLOPT_POST") {
-        
-        $now_url = "https://api.vk.com/method/$method?$parametres&access_token=" . $access_token;
-
-        $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $now_url);
-        if ($method_request == "CURLOPT_HTTPGET") {
-            curl_setopt($ch, CURLOPT_HTTPGET, true);
-        } else {
-            curl_setopt($ch, CURLOPT_POST, true);
-        };
-        
-        curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
-        curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        
-        Log::info($now_url);
-
-        $response = curl_exec($ch); 
-        
-        if ($response === false) {
-            $error = curl_error($ch);
-            Log::error('cURL Error: ' . $error);
-        } 
-        
-        curl_close($ch); 
-        return [$response, $now_url];
-    }
-}
-
+// общая запись 
 // Проверяет наличие записи в БД по переданным параметрам: 
 // $table - имя таблицы
 // $search_field[] имя поля и значение для проверки наличия записи 
@@ -137,9 +195,9 @@ if (! function_exists("connect_to_vk_api")) {
 // Если нет, создаем новую запись 
 // Принудительно можно выполнить запись - просто передать в search_field пустой массив
 // Всегда возвращает id записи 
+
 if (! function_exists("write_to_db")) {
     function write_to_db ($table /*Имя таблицы*/, $search_field /*имя поля и значение для проверки наличия записи*/, $data /*данные в запись*/) {
-        
         if (! empty($search_field)) {
             //$request = DB::table($table)->where($search_field)->first();
             
@@ -147,7 +205,7 @@ if (! function_exists("write_to_db")) {
             foreach ($search_field as $key => $value) {
                 $request->where($key, $value);
             }
-            Log::info('Generated SQL:', ['sql' => $request->toSql(), 'bindings' => $request->getBindings()]);
+            // Log::info('Generated SQL:', ['sql' => $request->toSql(), 'bindings' => $request->getBindings()]);
 
             $request = $request->first();
 
@@ -168,6 +226,7 @@ if (! function_exists("write_to_db")) {
     }
 }
 
+//запись метрик
 if (! function_exists("write_metrics")) {
     function write_metrics ($databaseName, $group_id, $date_day_metrics, $data /*данные в запись*/) {
         $date_today = new DateTime();
@@ -210,3 +269,29 @@ if (! function_exists("write_metrics")) {
     }
 }
 
+
+
+//запись зависимости вк юзера и групп
+if (! function_exists("write_user_groups_dependence")) {
+    function write_user_groups_dependence ($databaseName, $our_id_group, $our_id_vk_user, $data_user /*данные в запись*/) {
+        
+        $request = DB::select(
+            "SELECT * FROM members_groups WHERE members_groups.group_id = ? AND members_groups.user_vk_id = ?",
+            [$our_id_group, $our_id_vk_user]
+        );
+
+                
+        // если записи нет, записываем
+        if ($request == null) {
+            dd($data_user);
+            DB::table("$databaseName.members_groups")->insert($data_user);
+            
+            $request = DB::select(
+                "SELECT * FROM members_groups WHERE members_groups.group_id = ? AND members_groups.user_vk_id = ?",
+                [$our_id_group, $our_id_vk_user]
+            );
+        }
+
+        
+    }
+}

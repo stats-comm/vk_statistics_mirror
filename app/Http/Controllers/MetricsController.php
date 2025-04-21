@@ -17,6 +17,10 @@ use Illuminate\Support\Facades\Auth;
 use Symfony\Component\Routing\Matcher\RedirectableUrlMatcherInterface;
 
 use App\Jobs\ProcessVkMetrics;
+use App\Jobs\ProcessVkDemographics;
+use Illuminate\Support\Facades\Queue;
+
+
 use App\Notifications\UserNotification;
 use App\Models\User;
 
@@ -194,10 +198,26 @@ class MetricsController extends Controller
                 };
             }
             //                         $vk_group_id, $vk_access_token, $id_group,        $user_id, $interval_days
-            ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
-
+            // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
             // ProcessVkMetrics::dispatchSync($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
-            $user->notify(new UserNotification("Задача поставлена"));
+            
+            $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
+            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
+            
+            DB::table("jobs") 
+                ->where("id", $now_job_id)
+                ->update(["user_id" => $user_id]);
+            
+            $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
+
+            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
+            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+            
+            DB::table("jobs") 
+                ->where("id", $now_job_id)
+                ->update(["user_id" => $user_id]);
+
+            $user->notify(new UserNotification("Задача сбора метрик поставлена"));
             
             return redirect('home');
 
@@ -211,7 +231,8 @@ class MetricsController extends Controller
         
         } catch (DecryptException $error) {
             // Ошибка декодирования:
-            
+            del_vk_token($user);
+
             Log::error('user_id: ' . $user_id . '; Ошиббка декодирования: ' . $error->getMessage());
 
             $user->notify(new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
@@ -269,8 +290,14 @@ class MetricsController extends Controller
                 $interval_days      = $group->time_interval_days;
 
                 //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
-                ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days); 
-
+                // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
+                //$jobId = ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
+                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
+                $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);
+                
+                DB::table("jobs") 
+                    ->where("id", $now_job_id)
+                    ->update(["user_id" => $user_id]);
             }
 
             $user->notify(new UserNotification("Задача обновления поставлена"));
@@ -279,7 +306,7 @@ class MetricsController extends Controller
 
         } catch (DecryptException $error) {
             // Ошибка декодирования:
-            
+            del_vk_token($user);
             Log::error('user_id: ' . $user_id . '; Ошиббка декодирования: ' . $error->getMessage());
 
             $user->notify(new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
