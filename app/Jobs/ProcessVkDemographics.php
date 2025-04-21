@@ -65,44 +65,66 @@ class ProcessVkDemographics implements ShouldQueue
             
                 $id_users_this_group = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
                 $result_id_users_this_group = json_decode($id_users_this_group[0]);
-                
+        
+                $date_cities = [];
+
                 if (isset($result_id_users_this_group->response) && isset($result_id_users_this_group->response->items)) {
                     $id_users_this_group = $result_id_users_this_group->response->items;
 
+                    $cities_to_check = [];
+                    $cities_to_insert = [];
+                    // Займемся городами
                     foreach ($id_users_this_group as $user) {
-                        // отбираем поля
-                        $vk_id = $user->id;
-                        $name = "$user->first_name $user->last_name";
-                        $sex = null;
-                        $bdate = null;
-                        $our_id_city = null;
-                        // могут быть скрыты
-
-                        if (isset($user->sex)) {
-                            $sex = ($user->sex == 0) ? null : $user->sex;
-                            if (!$sex == null) {
-                                $sex = ($user->sex == 1) ? "female" : "male";
-                            }
-                        }
-                        if (isset($user->bdate)) {
-                            $bdate = $user->bdate;
-                        }
-                        
                         if (isset($user->city)) {
                             $city = $user->city;
                             $id_city = $city->id;
                             $title_city = $city->title;
 
-                            $data_city = [
-                                'city_id' => $id_city , 
-                                'title'   => $title_city
+                            $cities_to_check[$id_city] = [
+                                'city_id' => $id_city,
+                                'title' => $title_city
                             ];
-
-                            $our_id_city = write_to_db("{$this->databaseName}.cities", ['city_id' => $id_city], $data_city);
-
                         }
+                    }
+
+                    $existing_cities = DB::table("{$this->databaseName}.cities")
+                        ->whereIn("city_id", array_keys($cities_to_check)) 
+                        ->get()
+                        ->keyBy("city_id");
+
+                    // Отделяем существующие города от тех, которых нет
+                    foreach ($cities_to_check as $id => $cityData) {
+                        if (!isset($existing_cities[$id])) {
+                            $cities_to_insert[] = $cityData;
+                        }
+                    }
+
+                    if (!empty($cities_to_insert)) {
+                        DB::table("{$this->databaseName}.cities")->insert($cities_to_insert);
                         
-                        // соберем данные пользователя для записи 
+                        $existing_cities = DB::table("{$this->databaseName}.cities")
+                            ->whereIn("city_id", array_keys($cities_to_check)) 
+                            ->get()
+                            ->keyBy("city_id");
+                    }
+
+
+                    $cityMap = $existing_cities->mapWithKeys(function ($item) {
+                        return [$item->city_id => $item->id];
+                    });
+
+                    // Обрабатываем пользователей
+                    $users_to_check = [];
+                    $users_to_insert = [];
+                    
+                    foreach ($id_users_this_group as $user) {
+                        // отбираем поля
+                        $vk_id = $user->id;
+                        $name = "$user->first_name $user->last_name";
+                        $sex = isset($user->sex) ? ($user->sex == 1 ? "female" : "male") : null;
+                        $bdate = isset($user->bdate) ? ($user->bdate) : null;
+                        $our_id_city = isset($user->city) ? $cityMap[$user->city->id] : null;
+
                         $data_user = [
                             "vk_id"     => $vk_id,
                             "name"      => $name,
@@ -110,25 +132,63 @@ class ProcessVkDemographics implements ShouldQueue
                             "bdate"     => $bdate,
                             "city_id"   => $our_id_city
                         ];
-                        // dd($data_user);
 
-                        // проверяем есть ли юзер в нашей системе 
-                        // нету? Записываем
-                        // есть? все гуд
-                        $our_id_vk_user = write_to_db("{$this->databaseName}.users_vk", ['vk_id' => $vk_id], $data_user);
+                        $users_to_check [$vk_id] = $data_user;
                         
-                        $condition = [
+                        $dependency = [
                             "group_id" => $our_id_group,
-                            "user_vk_id" => $our_id_vk_user
+                            "user_vk_id" => null 
                         ];
+                    }
 
-                        $res_savisimosty = write_to_db("{$this->databaseName}.members_groups", $condition, $condition);
 
-                        // $res_savisimosty = write_user_groups_dependence($this->databaseName, $our_id_group, $our_id_vk_user, $condition);
+                    $existing_users = DB::table("{$this->databaseName}.users_vk")
+                        ->whereIn("vk_id", array_keys($users_to_check)) 
+                        ->get()
+                        ->keyBy("vk_id");
+
+                    
+                    // Отделяем существующих юзеров от несущесвутющих
+                    foreach ($users_to_check as $id => $data) {
+                        if (!isset($existing_users[$id])) {
+                            $users_to_insert[] = $data;
+                        }
+                    }
+
+                    if (!empty($users_to_insert)) {
+                        DB::table("{$this->databaseName}.users_vk")->insert($users_to_insert);  
+                    }
+
+                    $existing_users = DB::table("{$this->databaseName}.users_vk")
+                            ->whereIn("vk_id", array_keys($users_to_check)) 
+                            ->get()
+                            ->keyBy("id")
+                            ->toArray();
+
+                    // Собираем зависимости
+                    $deepences_to_insert = [];
+                    $existing_deepences = DB::table("{$this->databaseName}.members_groups")
+                        ->whereIn("user_vk_id", array_keys($existing_users)) 
+                        ->where("group_id", $our_id_group) 
+                        ->get()
+                        ->keyBy("user_vk_id");
+
+
+                    foreach ($existing_users as $id => $data) {
+                        if (!isset($existing_deepences[$id])) {
+                            $deepences_to_insert [] = [
+                                "group_id" =>  $our_id_group, 
+                                "user_vk_id" => $id
+                            ];
+                        }
+
+                    }
+
+                    if (!empty($deepences_to_insert)) {
+                        DB::table("{$this->databaseName}.members_groups")->insert($deepences_to_insert);   
                     }
 
                     $start_from = $result_id_users_this_group->response->next_from; 
-
                 }
                 else {
                     

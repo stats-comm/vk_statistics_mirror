@@ -14,14 +14,20 @@
             @csrf
             <input class="form-control" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
             <input class="form-control mt-3" type="text" name="date" id="date" placeholder="Введите количество дней" > 
-            
+
+            <div class="form-check mt-3">
+                <input class="form-check-input" type="checkbox" name="take_demographics" value="No" id="flexCheckIndeterminate">
+                <label class="form-check-label" for="flexCheckIndeterminate">
+                    Подписчики
+                </label>
+            </div>
             <button type="submit" class="btn btn-outline-info mt-3 w-100" name="add" value="add">Добавить группу</button>
         </form>
 
         <form method="post" action="{{ route('groups.update') }}">
             @csrf
             @method('PUT')
-            
+
             <input type="hidden" name="action" value="update"> 
             <button type="submit" class="btn btn-outline-info w-100">Обновить все</button>
         </form>

@@ -63,7 +63,9 @@ p {
 a {
     color: var(--text-color);
 }
-
+label {
+    color: var(--text-color);
+}
 span {
     /* color: var(--second-color); */
     color: var(--text-color);

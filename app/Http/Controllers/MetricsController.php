@@ -142,6 +142,11 @@ class MetricsController extends Controller
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
             ]);
 
+            if ($request->has('take_demographics')) {
+                $takeDemographics = true;
+            } else {
+                $takeDemographics = false;
+            }
 
             $validation_response->validate();
             $url_group = $request->url_group;
@@ -199,18 +204,23 @@ class MetricsController extends Controller
             }
             //                         $vk_group_id, $vk_access_token, $id_group,        $user_id, $interval_days
             // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
-            // ProcessVkMetrics::dispatchSync($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
             
-            $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
-            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
-            
-            DB::table("jobs") 
-                ->where("id", $now_job_id)
-                ->update(["user_id" => $user_id]);
-            
-            $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
+            // ProcessVkDemographics::dispatchSync($screen_name, $vk_access_token, $id_record_group, $user_id);             
+            // dd("After ProcessVkDemographics");
+            if ($takeDemographics)
+            {
+                $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
+                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
+                
+                DB::table("jobs") 
+                    ->where("id", $now_job_id)
+                    ->update(["user_id" => $user_id]);
+                
+                $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
+            }
 
-            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
+
+            $job = new ProcessVkMetrics($scыreen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
             
             DB::table("jobs") 
