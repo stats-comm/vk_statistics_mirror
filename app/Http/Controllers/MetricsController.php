@@ -88,6 +88,8 @@ class MetricsController extends Controller
                             left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
                             where user_id = ?;", [$user_id]);
 
+        
+
         $valid_groups = [];
         foreach ($groups as $group) {
             if (!in_array(null, (array)$group, true)) {
@@ -219,8 +221,15 @@ class MetricsController extends Controller
                 $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
             }
 
+            $date_for_users_groups = [
+                "group_id" => $id_record_group,
+                "user_id" => $user_id,
+            ];
+            
+            DB::table("users_groups")
+                ->insert($date_for_users_groups);
 
-            $job = new ProcessVkMetrics($scыreen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
+            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
             
             DB::table("jobs") 
@@ -337,9 +346,13 @@ class MetricsController extends Controller
     // удалить группу
     public function delete($id_group)
     {
-        DB::table("{$this->databaseName}.vk_groups_metrics")->where('group_id', $id_group)->delete();
-
         $user = Auth::user();
+
+        DB::table("{$this->databaseName}.users_group")
+            ->where('group_id', $id_group)
+            ->where('user_id', $user->id)
+            ->delete(Auth::user()->id);
+
         $user->notify(new UserNotification("Метрики удалены"));
         return redirect('home');
     }

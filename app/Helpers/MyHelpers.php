@@ -158,12 +158,11 @@ if (! function_exists("get_users_group")) {
     function get_users_group($user_id) {
         
         $databaseName = env('DB_DATABASE');
-        
         $users_groups = DB::select("
             SELECT 
-                vk_groups_metrics.group_id as group_id,
-                groups.name as name,
-                vk_groups_metrics.user_id as user_id,                    
+                users_groups.group_id as group_id,
+                users_groups.user_id as user_id,
+                groups.name as name,                    
                 MAX(vk_groups_metrics.time_interval_days) as time_interval_days,
                 MAX(vk_groups_metrics.timestamp) as timestamp,
                 MAX(vk_groups_metrics.subscribers) as subscribers,
@@ -172,15 +171,15 @@ if (! function_exists("get_users_group")) {
                 SUM(vk_groups_metrics.views) as views,
                 SUM(vk_groups_metrics.cnt_comments) as cnt_comments,
                 SUM(vk_groups_metrics.cnt_posts) as cnt_posts
-            FROM $databaseName.vk_groups_metrics as vk_groups_metrics
-                LEFT JOIN $databaseName.groups ON $databaseName.vk_groups_metrics.group_id = $databaseName.groups.id
-
-            WHERE $databaseName.vk_groups_metrics.user_id = ?
+            FROM $databaseName.`users_groups` as users_groups
+                LEFT JOIN $databaseName.`vk_groups_metrics` ON $databaseName.`vk_groups_metrics`.id = $databaseName.`users_groups`.group_id
+                    LEFT JOIN $databaseName.`groups` ON $databaseName.`groups`.id = $databaseName.`vk_groups_metrics`.group_id    
+            WHERE $databaseName.`users_groups`.user_id = ?
 
             GROUP BY 
-                $databaseName.vk_groups_metrics.group_id,
-                $databaseName.groups.name,
-                $databaseName.vk_groups_metrics.user_id", [$user_id]);
+                $databaseName.`users_groups`.group_id,
+                $databaseName.`groups`.name,
+                $databaseName.`users_groups`.user_id", [$user_id]);
                 
         return $users_groups; 
     }

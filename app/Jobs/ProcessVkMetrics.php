@@ -135,7 +135,6 @@ class ProcessVkMetrics implements ShouldQueue
                         "timestamp"     => date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours')),
                         "time_interval_days" => $time_interval_days,
                         "group_id"      => $this->id_group,
-                        "user_id"       => $this->user_id,
                         "date_day_metrics" => $str_start_day_now_post,          
                     ];
                     
