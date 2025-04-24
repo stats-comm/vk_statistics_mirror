@@ -50,6 +50,7 @@
     <script>
         window.groups = @json($groups);
         window.notifications = @json($notifications);
+        window.groups_subscribers = @json($groups_subscribers);
     </script>
 
     <script src=" {{ asset('js/analytiks.js') }} "></script>

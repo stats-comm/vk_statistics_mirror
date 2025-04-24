@@ -81,26 +81,33 @@ class MetricsController extends Controller
     public function analytics_index () {
         $user = Auth::user();
         $user_id = $user->id;
-        $groups = DB::select("select 
-                                groups.name as name,                    
-                                vk_groups_metrics.time_interval_days as time_interval_days,
-                                vk_groups_metrics.timestamp as timestamp,
-                                vk_groups_metrics.subscribers as subscribers,
-                                vk_groups_metrics.likes as likes,
-                                vk_groups_metrics.reposts as reposts,
-                                vk_groups_metrics.views as views,
-                                vk_groups_metrics.cnt_comments as cnt_comments,
-                                vk_groups_metrics.cnt_posts as cnt_posts,
-                                vk_groups_metrics.date_day_metrics as date_day_metrics
+        $groups_metrics = DB::select("
+            select 
+                groups.name as name,                    
+                vk_groups_metrics.time_interval_days as time_interval_days,
+                vk_groups_metrics.timestamp as timestamp,
+                vk_groups_metrics.subscribers as subscribers,
+                vk_groups_metrics.likes as likes,
+                vk_groups_metrics.reposts as reposts,
+                vk_groups_metrics.views as views,
+                vk_groups_metrics.cnt_comments as cnt_comments,
+                vk_groups_metrics.cnt_posts as cnt_posts,
+                vk_groups_metrics.date_day_metrics as date_day_metrics
 
-                            FROM `users_groups` as users_groups
-                                LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
-                                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id    
-                            WHERE `users_groups`.user_id = ?", [$user_id]);
+            FROM `users_groups` as users_groups
+                LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
+                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id    
+            WHERE `users_groups`.user_id = ?", [$user_id]);
 
-        
+        $groups_subscribers = DB::select("
+            SELECT * 
+            FROM users_groups 
+                LEFT join `VK_subscribers_metrics` ON `users_groups`.`group_id` = `VK_subscribers_metrics`.`group_id`
+                LEFT JOIN `groups` ON `users_groups`.`group_id` = `groups`.`id`
+            WHERE users_groups.user_id = ?;", [$user_id]);
+
         $valid_groups = [];
-        foreach ($groups as $group) {
+        foreach ($groups_metrics as $group) {
             if (!in_array(null, (array)$group, true)) {
                 $valid_groups[] = (array) $group; 
             };
@@ -122,6 +129,7 @@ class MetricsController extends Controller
         
         return view('analytics', [
             'groups'        => $sorted_groups,
+            'groups_subscribers' => $groups_subscribers,
             'notifications' => $notifications,
         ]);
     }
@@ -228,7 +236,8 @@ class MetricsController extends Controller
             if ($takeDemographics)
             {
                 $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
-                $now_job_id = Queue::connectionSync(config('queue.connection'))->pushOn("demographics", $job);
+                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
+                // dispatch_sync($job);
                 
                 DB::table("jobs") 
                     ->where("id", $now_job_id)

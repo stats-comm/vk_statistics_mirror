@@ -22,8 +22,23 @@ use App\Notifications\UserNotification;
 // https://api.vk.com/method/user.get?user_id=danil_shadrin_02&fields=bdate,city&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
 
 
+if (! function_exists("convertToDate")) {
+    function convertToDate($dateString) {
+        // Определяем возможные форматы даты
+        $formats = [
+            'd.m.Y'       // 28.4.1992
+        ];
 
+        foreach ($formats as $format) {
+            $date = DateTime::createFromFormat($format, $dateString);
+            if ($date !== false) {
+                return $date;
+            }
+        }
 
+        return null;
+    }
+}
 
 if (! function_exists("get_users_jobs")) {
     function get_users_jobs($user_id, $databaseName, $queue = "metrics") {

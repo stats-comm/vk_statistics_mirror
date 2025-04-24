@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Queue\SerializesModels;
 
 use App\Notifications\UserNotification;
+use Illuminate\Support\Facades\Auth;
 use SebastianBergmann\Type\VoidType;
 
 class ProcessVkDemographics implements ShouldQueue
@@ -52,154 +53,116 @@ class ProcessVkDemographics implements ShouldQueue
 
     public function handle(): void
     {   
-        
+        $now = new DateTime();
+        $now->setTime(0,0,0);
+        $now_ts = $now->getTimestamp();  
+        $now_datetime = $now->format('Y-m-d H:i:s');
+      
+        $user = User::find($this->user_id);
+
+        $was_collection = DB::table("$this->databaseName.VK_subscribers_metrics")
+                            ->where("group_id", $this->id_group)
+                            ->where("created_at", ">", $now_ts)
+                            ->get();
+
+
+        if ($was_collection->count() != 0) {
+            $user->notify(new UserNotification("Данные демографии сегодня уже были собраны"));
+
+            return;
+        }             
+
         try {
             $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
             $our_id_group = $groups_data->id;
             $user = User::find($this->user_id);
             $start_from = "first_start";
+
+            $male = 0;
+            $female = 0;
+            $inspecified_floor = 0;
             
+            $data_cities = [];
+            $data_age = [
+                "14-16"     => 0,
+                "17-18"     => 0,
+                "19-21"     => 0,
+                "22-29"     => 0,
+                "30-39"     => 0,
+                "40-50"     => 0,
+                "50+"       => 0,
+                "undefined" => 0,
+            ];
+
             do {
                 $parametrs = "group_id=$this->screen_name&start_from=$start_from&v=5.199&fields=bdate,sex,city";
             
                 $id_users_this_group = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
                 $result_id_users_this_group = json_decode($id_users_this_group[0]);
-        
-                $date_cities = [];
+                
 
-                if (isset($result_id_users_this_group->response) && isset($result_id_users_this_group->response->items)) {
-                    $id_users_this_group = $result_id_users_this_group->response->items;
-
-                    $cities_to_check = [];
-                    $cities_to_insert = [];
-                    // Займемся городами
-                    foreach ($id_users_this_group as $user) {
-                        if (isset($user->city)) {
-                            $city = $user->city;
-                            $id_city = $city->id;
-                            $title_city = $city->title;
-
-                            $cities_to_check[$id_city] = [
-                                'city_id' => $id_city,
-                                'title' => $title_city
-                            ];
-                        }
-                    }
-
-                    $existing_cities = DB::table("{$this->databaseName}.cities")
-                        ->whereIn("city_id", array_keys($cities_to_check)) 
-                        ->get()
-                        ->keyBy("city_id");
-
-                    // Отделяем существующие города от тех, которых нет
-                    foreach ($cities_to_check as $id => $cityData) {
-                        if (!isset($existing_cities[$id])) {
-                            $cities_to_insert[] = $cityData;
-                        }
-                    }
-
-                    if (!empty($cities_to_insert)) {
-                        DB::table("{$this->databaseName}.cities")->insert($cities_to_insert);
+                $list_users = $result_id_users_this_group->response->items;
+                
+                // dd($list_users);
+                // "24.9" "28.4.1992" "8.9" "10.11.1977"
+                
+                foreach ($list_users as $vk_user) {
+                    
+                    isset($vk_user->sex) ? ($vk_user->sex == 1 ? $female ++ : $male ++) : $inspecified_floor ++;
+                    isset($vk_user->city) ? ( isset($data_cities[$vk_user->city->title]) ? $data_cities[$vk_user->city->title] ++ : $data_cities[$vk_user->city->title] = 1 ) : null;
+                    
+                    $bdate = isset($vk_user->bdate) ? convertToDate($vk_user->bdate) : null;
+                    if ($bdate) {
+                        $age = $bdate->diff($now)->y;
                         
-                        $existing_cities = DB::table("{$this->databaseName}.cities")
-                            ->whereIn("city_id", array_keys($cities_to_check)) 
-                            ->get()
-                            ->keyBy("city_id");
-                    }
-
-
-                    $cityMap = $existing_cities->mapWithKeys(function ($item) {
-                        return [$item->city_id => $item->id];
-                    });
-
-                    // Обрабатываем пользователей
-                    $users_to_check = [];
-                    $users_to_insert = [];
-                    
-                    foreach ($id_users_this_group as $user) {
-                        // отбираем поля
-                        $vk_id = $user->id;
-                        $name = "$user->first_name $user->last_name";
-                        $sex = isset($user->sex) ? ($user->sex == 1 ? "female" : "male") : null;
-                        $bdate = isset($user->bdate) ? ($user->bdate) : null;
-                        $our_id_city = isset($user->city) ? $cityMap[$user->city->id] : null;
-
-                        $data_user = [
-                            "vk_id"     => $vk_id,
-                            "name"      => $name,
-                            "sex"       => $sex,
-                            "bdate"     => $bdate,
-                            "city_id"   => $our_id_city
-                        ];
-
-                        $users_to_check [$vk_id] = $data_user;
-                        
-                        $dependency = [
-                            "group_id" => $our_id_group,
-                            "user_vk_id" => null 
-                        ];
-                    }
-
-
-                    $existing_users = DB::table("{$this->databaseName}.users_vk")
-                        ->whereIn("vk_id", array_keys($users_to_check)) 
-                        ->get()
-                        ->keyBy("vk_id");
-
-                    
-                    // Отделяем существующих юзеров от несущесвутющих
-                    foreach ($users_to_check as $id => $data) {
-                        if (!isset($existing_users[$id])) {
-                            $users_to_insert[] = $data;
-                        }
-                    }
-
-                    if (!empty($users_to_insert)) {
-                        DB::table("{$this->databaseName}.users_vk")->insert($users_to_insert);  
-                    }
-
-                    $existing_users = DB::table("{$this->databaseName}.users_vk")
-                            ->whereIn("vk_id", array_keys($users_to_check)) 
-                            ->get()
-                            ->keyBy("id")
-                            ->toArray();
-
-                    // Собираем зависимости
-                    $deepences_to_insert = [];
-                    $existing_deepences = DB::table("{$this->databaseName}.members_groups")
-                        ->whereIn("user_vk_id", array_keys($existing_users)) 
-                        ->where("group_id", $our_id_group) 
-                        ->get()
-                        ->keyBy("user_vk_id");
-
-
-                    foreach ($existing_users as $id => $data) {
-                        if (!isset($existing_deepences[$id])) {
-                            $deepences_to_insert [] = [
-                                "group_id" =>  $our_id_group, 
-                                "user_vk_id" => $id
-                            ];
+                        if ($age >= 14 && $age <= 16) {
+                            $data_age["14-16"]++;
+                        } elseif ($age >= 17 && $age <= 18) {
+                            $data_age["17-18"]++;
+                        } elseif ($age >= 19 && $age <= 21) {
+                            $data_age["19-21"]++;
+                        } elseif ($age >= 22 && $age <= 29) {
+                            $data_age["22-29"]++;
+                        } elseif ($age >= 30 && $age <= 39) {
+                            $data_age["30-39"]++;
+                        } elseif ($age >= 40 && $age <= 50) {
+                            $data_age["40-50"]++;
+                        } elseif ($age >= 51) {
+                            $data_age["50+"]++;
                         }
 
-                    }
-
-                    if (!empty($deepences_to_insert)) {
-                        DB::table("{$this->databaseName}.members_groups")->insert($deepences_to_insert);   
-                    }
-
-                    $start_from = $result_id_users_this_group->response->next_from; 
-                }
-                else {
-                    
+                    } else {
+                        $data_age["undefined"] ++;
+                    }  
                 }
 
+                $start_from = $result_id_users_this_group->response->next_from;                 
             } while (!$start_from == "");
+            
+            $cnt_subscribers = $inspecified_floor + $female + $male;
+            
+            $percent_womens      =  $female / $cnt_subscribers * 100;
+            $percent_mens        =  $male / $cnt_subscribers * 100;
+            $percent_inspecified =  100 - $percent_mens - $percent_womens;
+            
+            $data_to_write = [
+                "group_id" => $this->id_group,
+                "percent_womens" => $percent_womens,
+                "percent_mens" => $percent_mens,
+                "percent_inspecified" => $percent_inspecified,
+                "demography" => json_encode($data_cities),
+                "age_distribution" => json_encode($data_age),
+                "created_at" => $now_datetime
+            ];
+
+            DB::table("$this->databaseName.VK_subscribers_metrics")
+                 ->insert($data_to_write);
+
+            $user->notify(new UserNotification("Данные демографии собраны!"));
 
         } catch (\Throwable $th) {
-            
-
-
-        }
+            $user->notify(new UserNotification("Возникла ошибка при сборе данных демографии!"));
+        } 
     
     }
 
