@@ -52,7 +52,6 @@ class ProcessVkDemographics implements ShouldQueue
 
     public function handle(): void
     {   
-        sleep(0.4);
         
         try {
             $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();

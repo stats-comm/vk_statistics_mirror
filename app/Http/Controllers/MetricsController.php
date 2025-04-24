@@ -81,15 +81,24 @@ class MetricsController extends Controller
     public function analytics_index () {
         $user = Auth::user();
         $user_id = $user->id;
-        
         $groups = DB::select("select 
-	                            *
-                            from {$this->databaseName}.vk_groups_metrics 
-                            left join {$this->databaseName}.groups ON ({$this->databaseName}.vk_groups_metrics.group_id = {$this->databaseName}.groups.id) 
-                            where user_id = ?;", [$user_id]);
+                                groups.name as name,                    
+                                vk_groups_metrics.time_interval_days as time_interval_days,
+                                vk_groups_metrics.timestamp as timestamp,
+                                vk_groups_metrics.subscribers as subscribers,
+                                vk_groups_metrics.likes as likes,
+                                vk_groups_metrics.reposts as reposts,
+                                vk_groups_metrics.views as views,
+                                vk_groups_metrics.cnt_comments as cnt_comments,
+                                vk_groups_metrics.cnt_posts as cnt_posts,
+                                vk_groups_metrics.date_day_metrics as date_day_metrics
+
+                            FROM `users_groups` as users_groups
+                                LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
+                                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id    
+                            WHERE `users_groups`.user_id = ?", [$user_id]);
 
         
-
         $valid_groups = [];
         foreach ($groups as $group) {
             if (!in_array(null, (array)$group, true)) {
@@ -204,15 +213,22 @@ class MetricsController extends Controller
                     return redirect('home');
                 };
             }
-            //                         $vk_group_id, $vk_access_token, $id_group,        $user_id, $interval_days
-            // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date); 
+
+            $date_for_users_groups = [
+                "group_id" => $id_record_group,
+                "user_id" => $user_id,
+            ];
+            write_users_group(env("DB_DATABASE"), $date_for_users_groups);
+
+            // if ($date_for_users_groups) {
+            //     $user->notify(new UserNotification("Группа добавлена"));
+            // }
+            // по  идее дальше стоит проверить обновлены ои данные по этим группам
             
-            // ProcessVkDemographics::dispatchSync($screen_name, $vk_access_token, $id_record_group, $user_id);             
-            // dd("After ProcessVkDemographics");
             if ($takeDemographics)
             {
                 $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
-                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
+                $now_job_id = Queue::connectionSync(config('queue.connection'))->pushOn("demographics", $job);
                 
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
@@ -221,15 +237,7 @@ class MetricsController extends Controller
                 $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
             }
 
-            $date_for_users_groups = [
-                "group_id" => $id_record_group,
-                "user_id" => $user_id,
-            ];
-            
-            DB::table("users_groups")
-                ->insert($date_for_users_groups);
-
-            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
+            $job        = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
             
             DB::table("jobs") 
@@ -348,10 +356,10 @@ class MetricsController extends Controller
     {
         $user = Auth::user();
 
-        DB::table("{$this->databaseName}.users_group")
+        DB::table("{$this->databaseName}.users_groups")
             ->where('group_id', $id_group)
             ->where('user_id', $user->id)
-            ->delete(Auth::user()->id);
+            ->delete();
 
         $user->notify(new UserNotification("Метрики удалены"));
         return redirect('home');

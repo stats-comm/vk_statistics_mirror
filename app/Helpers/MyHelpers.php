@@ -171,9 +171,10 @@ if (! function_exists("get_users_group")) {
                 SUM(vk_groups_metrics.views) as views,
                 SUM(vk_groups_metrics.cnt_comments) as cnt_comments,
                 SUM(vk_groups_metrics.cnt_posts) as cnt_posts
+                
             FROM $databaseName.`users_groups` as users_groups
-                LEFT JOIN $databaseName.`vk_groups_metrics` ON $databaseName.`vk_groups_metrics`.id = $databaseName.`users_groups`.group_id
-                    LEFT JOIN $databaseName.`groups` ON $databaseName.`groups`.id = $databaseName.`vk_groups_metrics`.group_id    
+                LEFT JOIN $databaseName.`vk_groups_metrics` ON $databaseName.`vk_groups_metrics`.group_id = $databaseName.`users_groups`.group_id
+                LEFT JOIN $databaseName.`groups` ON $databaseName.`groups`.id = $databaseName.`users_groups`.group_id    
             WHERE $databaseName.`users_groups`.user_id = ?
 
             GROUP BY 
@@ -270,27 +271,26 @@ if (! function_exists("write_metrics")) {
 
 
 
-//запись зависимости вк юзера и групп
-if (! function_exists("write_user_groups_dependence")) {
-    function write_user_groups_dependence ($databaseName, $our_id_group, $our_id_vk_user, $data_user /*данные в запись*/) {
+//запись зависимости юзера и группsы
+if (! function_exists("write_users_group")) {
+    function write_users_group ($databaseName, $data /*данные в запись*/) {
         
         $request = DB::select(
-            "SELECT * FROM members_groups WHERE members_groups.group_id = ? AND members_groups.user_vk_id = ?",
-            [$our_id_group, $our_id_vk_user]
+            "SELECT * FROM $databaseName.users_groups WHERE users_groups.group_id = ? AND users_groups.user_id = ?",
+            [$data["group_id"], $data["user_id"]]
         );
 
-                
-        // если записи нет, записываем
-        if ($request == null) {
-            dd($data_user);
-            DB::table("$databaseName.members_groups")->insert($data_user);
+        if ($request == null) {            
+            DB::table("$databaseName.users_groups")->insert($data);
             
             $request = DB::select(
-                "SELECT * FROM members_groups WHERE members_groups.group_id = ? AND members_groups.user_vk_id = ?",
-                [$our_id_group, $our_id_vk_user]
+                "SELECT * FROM $databaseName.users_groups WHERE users_groups.group_id = ? AND users_groups.user_id = ?",
+                [$data["group_id"], $data["user_id"]]
             );
+            return False;
+        } else {
+            return True;
         }
-
         
     }
 }
