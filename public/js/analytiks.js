@@ -126,9 +126,6 @@ function create_demographics (dataSets) {
 }
 
 
-
-
-
 function createAxes(dataSets) {
     console.log(dataSets);
 

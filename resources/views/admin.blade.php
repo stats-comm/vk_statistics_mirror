@@ -108,8 +108,8 @@
                         </tbody>
                     </table>
                 </div>
-            
             </div>
+            
             <div class="tab-pane fade" id="deamons" role="tabpanel" aria-labelledby="deamons-tab">
                 <div class="overflow-auto col-sm-14">
                 
