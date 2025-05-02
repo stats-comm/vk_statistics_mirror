@@ -251,8 +251,8 @@ if (! function_exists("write_metrics")) {
             "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
             [$group_id, $date_day_metrics]
         );
-        Log::info('Query params:', ['group_id' => $group_id]);    
-        Log::info('Query params:', ['date_day_metrics' => $date_day_metrics]);    
+        // Log::info('Query params:', ['group_id' => $group_id]);    
+        // Log::info('Query params:', ['date_day_metrics' => $date_day_metrics]);    
 
         // если записи нет, записываем
         if ($request == null) {

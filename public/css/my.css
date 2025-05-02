@@ -1,7 +1,9 @@
 :root {
-    --main-color: #333333; /* 8a8a8c, #0DCAF0 */; 
-    --second-color: #DADADA; /*#E6E6E4*/ 
-    --text-color: #13988a; /*03DAC6 #282627*/
+    --main-color: #333333; 
+    /* --second-color: #333333; */
+    --second-color: #DADADA;  
+    /* --text-color: #7fe7eb; */
+    --text-color: #13988a;
 
     --great-color: #02b82c;
     --fail-color:  #FF4D00 /*#dc3545*/;
