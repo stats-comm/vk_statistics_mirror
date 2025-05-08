@@ -1,10 +1,14 @@
 :root {
-    --main-color: #333333; 
-    /* --second-color: #333333; */
-    --second-color: #DADADA;  
+    --main-bg-color: #333333; 
+    --second-bg-color: #2A4041;
+    --thrid-bg-color-rgb: rgb(255,255, 255);
+    /* --second-bg-color: #333333; */
+    /* --second-bg-color: #DADADA;   */
+    
+    --text-color: #7FE7EB;
     /* --text-color: #7fe7eb; */
-    --text-color: #13988a;
-
+    /* --text-color: #13988a; */
+    
     --great-color: #02b82c;
     --fail-color:  #FF4D00 /*#dc3545*/;
 }
@@ -15,41 +19,56 @@ html {
 body {
     /* background: url(imgs/bg.PNG) right bottom no-repeat; */
     background-size: 50% auto;
-}
-::-webkit-scrollbar {
-    width: 10px;
-}
-::-webkit-scrollbar-track {
-    background: var(--second-color); /* Дорожка полосы прокрутки */
-}
-::-webkit-scrollbar-thumb {
-    background: var(--main-color); /* цвет ручки */
-}
-::-webkit-scrollbar-thumb:hover {
-    background: #0DCAF0; /* цвет ручки при наведении */
+    padding-bottom: 4%; 
+    background: linear-gradient(
+        180deg,
+        var(--main-bg-color) 100px,
+        var(--second-bg-color) 300px,
+        var(--main-bg-color) 700px,
+        var(--main-bg-color) 1000px,
+        var(--second-bg-color) 1500px,
+        var(--main-bg-color) 2000px
+    );
+    /* background-color: var(--second-bg-color); */
+
 }
 
-body {
-    padding-bottom: 4%; 
-    background-color: var(--second-color);
-    /* background-color: #E6E6E4; */
-}
+/* ::-webkit-scrollbar {
+    width: 10px;
+} */
+/* Дорожка полосы прокрутки */
+/* ::-webkit-scrollbar-track {
+    background: var(--second-bg-color); 
+} */
+
+/* цвет ручки */
+/* ::-webkit-scrollbar-thumb {
+    background: var(--main-bg-color);
+} */
+
+/* цвет ручки при наведении */
+/* ::-webkit-scrollbar-thumb:hover {
+    background: #0DCAF0;
+} */
+
 footer {
     /* background-color: #0DCAF0;   */
-    background-color: var(--main-color);
+    background-color: var(--main-bg-color);
 }
 nav {
     /* background-color: #0DCAF0;   */
-    background-color: var(--main-color);
+    background-color: var(--main-bg-color);
 }
 input {
-    color: var(--main-color);
+    color: var(--main-bg-color);
 }
 h1 {
-    color: var(--main-color);
+    color: var(--text-color);
 }
 h5 {
-    color: var(--main-color);
+    color: var(--text-color);
+    border-bottom: 1px solid var(--text-color);
+    /* border-bottom: var(--text-color); */
 }
 /*text*/
 th {
@@ -69,52 +88,87 @@ label {
     color: var(--text-color);
 }
 span {
-    /* color: var(--second-color); */
+    /* color: var(--second-bg-color); */
     color: var(--text-color);
 }
+text {
+    color: var(--text-color);
 
-#great {
-    color: var(--great-color);
 }
+path{
+    color: var(--text-color);
+
+} 
+line{
+    color: var(--text-color);
+
+}
+
+/*#great {
+    color: var(--great-color);
+} */
 #fail {
     color: var(--fail-color);
 }
-#navbarToggleExternalContent {
-    /* background-color: #0DCAF0; */
-    background-color: var(--main-color);  
+.navbar-toggler {
+    background-color: var(--main-bg-color);
+    border: none;
 }
 
+#navbarToggleExternalContent {
+    background-color: var(--main-bg-color);
+    }
+.border-bottom {
+    border-bottom: 0.5px solid var(--text-color);
+
+}
+
+#nav_bar_container {
+    border-bottom: 1px solid var(--text-color);
+}
 /* кнопки */
+
 .btn-outline-info {
     color: var(--text-color);
-    border-color: var(--text-color);
+    /* border-color: var(--text-color); */
 }
 .btn-outline-info:hover {
-    color: var(--second-color); 
-    /* background-color: #0DCAF0;  */
-    /* border-color: #0DCAF0; */
-    background-color: var(--main-color);
-    border-color: var(--main-color);
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
+    /* border-color: var(--text-color);  */
+    
+    /* color: var(--second-bg-color); 
+    background-color: var(--main-bg-color);
+    border-color: var(--main-bg-color); */
 }
 .btn-outline-info.active {
-    background-color: var(--main-color);
+    background-color: var(--main-bg-color);
     color: var(--text-color);
     border-color: var(--text-color);    
 }
 
 .list-group-item.list-group-item-action {
     color: var(--text-color);
+    background-color: rgba(var(--thrid-bg-color-rgb), 0);
+    border:none;
 }
 
 .list-group-item.list-group-item-action.active {
-    background-color: var(--main-color);
+    background-color:  rgba(255,255,255, 0.2);
     color: var(--text-color);
+
     border-color: var(--text-color);
+    border-radius: 10px;
 }
+
+
+/* .list-group-item {
+    transition: background-color 0.3s ease, color 0.3s ease; 
+} */
 
 .custom-alert-info {
     /* border: 1px solid #0DCAF0; */
-    background-color: var(--main-color);
+    background-color: var(--main-bg-color);
     /* color: #0DCAF0;  */
     color: var(--text-color);
 }
@@ -128,14 +182,12 @@ span {
 .active {
     /* background-color: #0DCAF0; */
     /* color: #0DCAF0; */
-    background-color: var(--main-color); 
-    color: var(--main-color);
+    background-color: var(--main-bg-color); 
+    color: var(--main-bg-color);
      
 }
 
-.list-group-item {
-    transition: background-color 0.3s ease, color 0.3s ease; 
-}
+
 
 
 /*forms*/
@@ -146,24 +198,24 @@ span {
 
 /* область графиков */
 .axis--x path, .axis--y path {
-    stroke: var(--second-color);
+    stroke: var(--second-bg-color);
 }
 .line {
     fill: none;
-    stroke: var(--main-color);
+    stroke: var(--main-bg-color);
     stroke-width: 2px;
 }
 .dot {
     /* fill: steelblue; */
     fill: var(--text-color);
-    stroke: var(--second-color);
+    stroke: var(--second-bg-color);
 }
 
 #tooltip {
     position: absolute;
     display: none;
     background: #fff;
-    border: 1px solid var(--second-color);
+    border: 1px solid var(--second-bg-color);
     padding: 5px 10px;
     border-radius: 4px;
     box-shadow: 0 2px 5px var(--text-color)/*rgba(0, 0, 0, 0.1)*/;

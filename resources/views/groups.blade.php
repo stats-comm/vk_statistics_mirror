@@ -91,4 +91,3 @@
     
 @endsection
 
-@extends('layouts.footer')

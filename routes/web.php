@@ -16,6 +16,8 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
+
 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('/', '/home', 301);
@@ -53,8 +55,10 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::redirect('/', '/login', 301);
+    Route::redirect('/', '/lending', 301);
 
+    // Route::redirect('/', '/login', 301);
+    
     Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');
     Route::post('/login', [AuthController::class, 'login']) -> name('login.store');
 

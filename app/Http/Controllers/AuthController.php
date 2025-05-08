@@ -17,6 +17,10 @@ use App\Notifications\UserNotification;
 
 class AuthController extends Controller
 {
+    public function ShowLending () {
+        return view('lending');
+    }
+
     public function ShowLoginForm () {
         return view('auth.login');
     }

@@ -7,11 +7,11 @@
 @section('nav_link') Группы @endsection
 
 @section('content')
-    <div class="mt-4">
+    <div class="mt-2">
         <div class="col-sm-2" id="groupsContainer" >
             <div class="list-group">    
                     
-                <h5 class="mt-2 mb-3" style="text-align: center">Группы</h5>
+                <h5 class="mb-1 pb-1" style="text-align: center">Имена групп</h5>
                 @foreach($groups as $key=>$group)               
                     <button type="button" value="{{$key}}" class="list-group-item list-group-item-action" onclick="toggleActive(this)">            
                         {{$key}}
@@ -46,4 +46,3 @@
 
 @endsection
 
-@extends('layouts.footer')

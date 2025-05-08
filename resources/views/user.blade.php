@@ -120,4 +120,3 @@
 
 @endsection
 
-@extends('layouts.footer')

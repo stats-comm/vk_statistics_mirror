@@ -24,6 +24,9 @@
             @yield('content')
         </div>
     </div>
+    
+    
+    @extends('layouts.footer')
 
 </body>
 

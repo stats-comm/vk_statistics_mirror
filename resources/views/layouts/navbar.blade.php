@@ -30,9 +30,9 @@
 </div>
 
 <nav class="navbar navbar-dark ">
-    <div class="container" style="padding-left: 0">
+    <div class="container" style="padding-left: 0" id="nav_bar_container">
 
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
+        <button class="navbar-toggler pt-1 pb-2" type="button" data-bs-toggle="collapse" data-bs-target="#navbarToggleExternalContent" aria-controls="navbarToggleExternalContent" aria-expanded="false" aria-label="Toggle navigation">
             
         <span> {{ Auth::user()->name }} </span>
 
