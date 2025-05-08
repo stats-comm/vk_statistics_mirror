@@ -16,216 +16,254 @@ let views = 0;
 let cnt_posts = 0;
 let subscribers = 0;
 
-function reload_metrics(customValue) {
-    if (metricsData.list_likes[customValue]) {
-        metricsData.list_likes[customValue].splice(0, metricsData.list_likes[customValue].length);
-        metricsData.list_cnt_comments[customValue].splice(0, metricsData.list_cnt_comments[customValue].length);
-        metricsData.list_reposts[customValue].splice(0, metricsData.list_reposts[customValue].length);
-        metricsData.list_views[customValue].splice(0, metricsData.list_views[customValue].length);
-        metricsData.list_cnt_posts[customValue].splice(0, metricsData.list_cnt_posts[customValue].length);
-        metricsData.list_subscribers[customValue].splice(0, metricsData.list_subscribers[customValue].length);
-    }
-}
-
-function toggleActive(button) {
-    const customValue = button.getAttribute('value');
-    likes = 0;
-    cnt_comments = 0;
-    reposts = 0;
-    views = 0;
-    cnt_posts = 0;
-    subscribers = 0;
-
-    if (button.classList.contains("active")) {
-        reload_metrics(customValue);
-        button.classList.remove('active');
-    } else {
-        button.classList.add('active');
-        console.log("Выбрана группа: " + customValue);
-
-        for (const [metricsKey, metricsDateItem] of Object.entries(groups[customValue])) {
-            if (!metricsData.list_likes[customValue]) {
-                metricsData.list_likes[customValue] = [];
-                metricsData.list_cnt_comments[customValue] = [];
-                metricsData.list_reposts[customValue] = [];
-                metricsData.list_views[customValue] = [];
-                metricsData.list_cnt_posts[customValue] = [];
-                metricsData.list_subscribers[customValue] = [];
-            }
-
-            const date = new Date(Date.UTC(
-                parseInt(metricsDateItem['date_day_metrics'].split('-')[0]),
-                parseInt(metricsDateItem['date_day_metrics'].split('-')[1]) - 1,
-                parseInt(metricsDateItem['date_day_metrics'].split('-')[2])
-            ));
-
-            likes += metricsDateItem['likes'];
-            cnt_comments += metricsDateItem['cnt_comments'];
-            reposts += metricsDateItem['reposts'];
-            views += metricsDateItem['views'];
-            cnt_posts += metricsDateItem['cnt_posts'];
-            subscribers += metricsDateItem['subscribers'];
-
-            metricsData.list_likes[customValue].push({ date, value: metricsDateItem['likes'] });
-            metricsData.list_cnt_comments[customValue].push({ date, value: metricsDateItem['cnt_comments'] });
-            metricsData.list_reposts[customValue].push({ date, value: metricsDateItem['reposts'] });
-            metricsData.list_views[customValue].push({ date, value: metricsDateItem['views'] });
-            metricsData.list_cnt_posts[customValue].push({ date, value: metricsDateItem['cnt_posts'] });
-            metricsData.list_subscribers[customValue].push({ date, value: metricsDateItem['subscribers'] });
-        }
-    }
-}
-
-function get_metrics(button) {
-    const buttons = document.querySelectorAll('.btn-outline-info');
-    buttons.forEach(btn => btn.classList.remove('active'));
-    button.classList.add('active');
-
-    const metric = button.value;
-
-    let sorted_lists;
-    switch (metric) {
-        case 'likes': sorted_lists = getSortedData('list_likes'); break;
-        case 'comments': sorted_lists = getSortedData('list_cnt_comments'); break;
-        case 'reposts': sorted_lists = getSortedData('list_reposts'); break;
-        case 'views': sorted_lists = getSortedData('list_views'); break;
-        case 'cnt_posts': sorted_lists = getSortedData('list_cnt_posts'); break;
-        case 'subscribers': sorted_lists = getSortedData('list_subscribers'); break;
-        default:
-            console.error("Неизвестная метрика:", metric);
-            return;
-    }
-
-
-
-    createAxes(sorted_lists);
-
-    if (!window.resizeHandlerAdded) {
-        let resizeTimer;
-        window.addEventListener("resize", () => {
-            clearTimeout(resizeTimer);
-            resizeTimer = setTimeout(() => createAxes(sorted_lists), 200);
-        });
-        window.resizeHandlerAdded = true;
-    }
-}
-
-function getSortedData(metric) {
-    const data = metricsData[metric];
-
-    return Object.entries(data || {}).map(([group, groupData]) => ({
-        group,
-        data: [...groupData].sort((a, b) => new Date(a.date) - new Date(b.date))
-    }));
-}
-
-
-
-function create_demographics (dataSets) {
-        
-}
-
-
-function createAxes(dataSets) {
-    console.log(dataSets);
-
-    // Объединяем данные всех групп в один массив
-    const allData = dataSets.flatMap(d => 
-        d.data.map(item => ({
-            ...item,
-            date: new Date(item.date) // Преобразуем строку в объект Date
-        }))
-    );
-
-    const width = 800;
-    const height = 300;
-    const svg = d3.select("svg")
-        .attr("width", width)
-        .attr("height", height);
-
-    const margin = { top: 20, right: 50, bottom: 40, left: 70 };
-    const chartWidth = width - margin.left - margin.right;
-    const chartHeight = height - margin.top - margin.bottom;
-
-    svg.selectAll("g").remove();
-
-    const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
-
-    const x = d3.scaleUtc()
-        .domain(d3.extent(allData, d => d.date))
-        .range([0, chartWidth]);
-
-    const y = d3.scaleLinear()
-        .domain([0, d3.max(allData, d => d.value)])
-        .nice()
-        .range([chartHeight, 0]);
-
-    g.append("g")
-        .attr("class", "axis axis--x")
-        .attr("transform", `translate(0,${chartHeight})`)
-        .call(d3.axisBottom(x)
-            .tickFormat(d3.utcFormat("%m-%d"))
-            .tickValues(allData.filter((_, i) => i % 2 === 0).map(d => d.date))
-        )
-        .selectAll("text")
-        .style("text-anchor", "end")
-        .attr("dx", "-.8em")
-        .attr("dy", ".15em")
-        .attr("transform", "rotate(-45)");
-
-    g.append("g")
-        .attr("class", "axis axis--y")
-        .call(d3.axisLeft(y)
-            .tickFormat(d3.format('d'))
-            .ticks(5)
-        );
-
-    const colorScale = d3.scaleOrdinal(d3.schemeCategory10);
-
-    dataSets.forEach((data, index) => {
-        const line = d3.line()
-            .x(d => x(d.date))
-            .y(d => y(d.value));
-
-        g.append("path")
-            .datum(data.data)
-            .attr("class", "line")
-            .attr("d", line)
-            .style("stroke", colorScale(index))
-            .style("fill", "none")
-            .style("stroke-width", 2)
-            .style("stroke-dasharray", function() {
-                return this.getTotalLength();
-            })
-            .style("stroke-dashoffset", function() {
-                return this.getTotalLength();
-            })
-            .transition()
-            .duration(1000)
-            .style("stroke-dashoffset", 0);
-
-        const dots = g.selectAll(`.dot-${index}`)
-            .data(data.data)
-            .enter().append("circle")
-            .attr("class", `dot dot-${index}`)
-            .attr("cx", d => x(d.date))
-            .attr("cy", d => y(d.value))
-            .attr("r", 5)
-            .style("fill", colorScale(index));
-
-        const tooltip = d3.select("#tooltip");
-
-        dots.on("mouseover", function(event, d) {
-            tooltip
-                .style("display", "block")
-                .html(`Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}`)
-                .style("left", `${event.pageX + 10}px`)
-                .style("top", `${event.pageY - 20}px`);
-        })
-        .on("mouseout", function() {
-            tooltip.style("display", "none");
+document.addEventListener('DOMContentLoaded', function() {
+    // Обработчики для кнопок групп
+    document.querySelectorAll('.group-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            toggleActive(this);
         });
     });
 
+    // Обработчики для кнопок метрик
+    document.querySelectorAll('.metric-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            get_metrics(this);
+        });
+    });
+
+    function reload_metrics(customValue) {
+        if (metricsData.list_likes[customValue]) {
+            metricsData.list_likes[customValue].splice(0, metricsData.list_likes[customValue].length);
+            metricsData.list_cnt_comments[customValue].splice(0, metricsData.list_cnt_comments[customValue].length);
+            metricsData.list_reposts[customValue].splice(0, metricsData.list_reposts[customValue].length);
+            metricsData.list_views[customValue].splice(0, metricsData.list_views[customValue].length);
+            metricsData.list_cnt_posts[customValue].splice(0, metricsData.list_cnt_posts[customValue].length);
+            metricsData.list_subscribers[customValue].splice(0, metricsData.list_subscribers[customValue].length);
+        }
+    }
+
+    function toggleActive(button) {
+        const customValue = button.getAttribute('value');
+        likes = 0;
+        cnt_comments = 0;
+        reposts = 0;
+        views = 0;
+        cnt_posts = 0;
+        subscribers = 0;
+
+        if (button.classList.contains("active")) {
+            reload_metrics(customValue);
+            button.classList.remove('active');
+        } else {
+            button.classList.add('active');
+            console.log("Выбрана группа: " + customValue);
+
+            for (const [metricsKey, metricsDateItem] of Object.entries(groups[customValue])) {
+                if (!metricsData.list_likes[customValue]) {
+                    metricsData.list_likes[customValue] = [];
+                    metricsData.list_cnt_comments[customValue] = [];
+                    metricsData.list_reposts[customValue] = [];
+                    metricsData.list_views[customValue] = [];
+                    metricsData.list_cnt_posts[customValue] = [];
+                    metricsData.list_subscribers[customValue] = [];
+                }
+
+                const date = new Date(Date.UTC(
+                    parseInt(metricsDateItem['date_day_metrics'].split('-')[0]),
+                    parseInt(metricsDateItem['date_day_metrics'].split('-')[1]) - 1,
+                    parseInt(metricsDateItem['date_day_metrics'].split('-')[2])
+                ));
+
+                likes += metricsDateItem['likes'];
+                cnt_comments += metricsDateItem['cnt_comments'];
+                reposts += metricsDateItem['reposts'];
+                views += metricsDateItem['views'];
+                cnt_posts += metricsDateItem['cnt_posts'];
+                subscribers += metricsDateItem['subscribers'];
+
+                metricsData.list_likes[customValue].push({ date, value: metricsDateItem['likes'] });
+                metricsData.list_cnt_comments[customValue].push({ date, value: metricsDateItem['cnt_comments'] });
+                metricsData.list_reposts[customValue].push({ date, value: metricsDateItem['reposts'] });
+                metricsData.list_views[customValue].push({ date, value: metricsDateItem['views'] });
+                metricsData.list_cnt_posts[customValue].push({ date, value: metricsDateItem['cnt_posts'] });
+                metricsData.list_subscribers[customValue].push({ date, value: metricsDateItem['subscribers'] });
+            }
+        }
+    }
+
+    function get_metrics(button) {
+        const buttons = document.querySelectorAll('.btn-outline-info');
+        buttons.forEach(btn => btn.classList.remove('active'));
+        button.classList.add('active');
+
+        const metric = button.value;
+
+        let sorted_lists;
+        switch (metric) {
+            case 'likes': sorted_lists = getSortedData('list_likes'); break;
+            case 'comments': sorted_lists = getSortedData('list_cnt_comments'); break;
+            case 'reposts': sorted_lists = getSortedData('list_reposts'); break;
+            case 'views': sorted_lists = getSortedData('list_views'); break;
+            case 'cnt_posts': sorted_lists = getSortedData('list_cnt_posts'); break;
+            case 'subscribers': sorted_lists = getSortedData('list_subscribers'); break;
+            default:
+                console.error("Неизвестная метрика:", metric);
+                return;
+        }
+
+
+
+        createAxes(sorted_lists);
+
+        if (!window.resizeHandlerAdded) {
+            let resizeTimer;
+            window.addEventListener("resize", () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => createAxes(sorted_lists), 200);
+            });
+            window.resizeHandlerAdded = true;
+        }
+    }
+
+    function getSortedData(metric) {
+        const data = metricsData[metric];
+
+        return Object.entries(data || {}).map(([group, groupData]) => ({
+            group,
+            data: [...groupData].sort((a, b) => new Date(a.date) - new Date(b.date))
+        }));
+    }
+
+
+
+    function create_demographics (dataSets) {
+            
+    }
+
+
+    function createAxes(dataSets) {
+        // Очищаем предыдущий график
+        d3.select("svg").selectAll("*").remove();
     
-}
+        // Получаем размеры контейнера
+        const container = document.querySelector('.chart-container');
+        const width = container ? container.clientWidth : 800;
+        const height = container ? container.clientHeight : 400;
+    
+        // Создаем SVG с адаптивными размерами
+        const svg = d3.select("svg")
+            .attr("width", width)
+            .attr("height", height)
+            .attr("viewBox", `0 0 ${width} ${height}`)
+            .attr("preserveAspectRatio", "xMidYMid meet");
+    
+        // Объединяем данные всех групп
+        const allData = dataSets.flatMap(d =>
+            d.data.map(item => ({
+                ...item,
+                date: new Date(item.date)
+            }))
+        );
+    
+        const margin = { top: 20, right: 50, bottom: 40, left: 70 };
+        const chartWidth = width - margin.left - margin.right;
+        const chartHeight = height - margin.top - margin.bottom;
+    
+        const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
+    
+        // Создаем шкалы
+        const x = d3.scaleUtc()
+            .domain(d3.extent(allData, d => d.date))
+            .range([0, chartWidth]);
+    
+        const y = d3.scaleLinear()
+            .domain([0, d3.max(allData, d => d.value)])
+            .nice()
+            .range([chartHeight, 0]);
+    
+        // Добавляем оси X
+        g.append("g")
+            .attr("class", "axis axis--x")
+            .attr("transform", `translate(0,${chartHeight})`)
+            .call(d3.axisBottom(x)
+                .tickFormat(d3.utcFormat("%m-%d"))
+                .tickValues(getTickValues(allData, x))
+            )
+            .selectAll("text")
+            .style("text-anchor", "end")
+            .attr("dx", "-.8em")
+            .attr("dy", ".15em")
+            .attr("transform", "rotate(-45)");
+    
+        // Добавляем оси Y
+        g.append("g")
+            .attr("class", "axis axis--y")
+            .call(d3.axisLeft(y)
+                .tickFormat(d3.format('d'))
+                .ticks(5)
+            );
+    
+        // Цветовая шкала
+        const colorScale = d3.scaleOrdinal(d3.schemeCategory10);
+    
+        // Добавляем линии для каждой группы данных
+        dataSets.forEach((data, index) => {
+            const line = d3.line()
+                .x(d => x(d.date))
+                .y(d => y(d.value));
+    
+            g.append("path")
+                .datum(data.data)
+                .attr("class", "line")
+                .attr("d", line)
+                .style("stroke", colorScale(index))
+                .style("fill", "none")
+                .style("stroke-width", 2)
+                .style("stroke-dasharray", function() {
+                    return this.getTotalLength();
+                })
+                .style("stroke-dashoffset", function() {
+                    return this.getTotalLength();
+                })
+                .transition()
+                .duration(1000)
+                .style("stroke-dashoffset", 0);
+    
+            // Добавляем точки для каждой группы данных
+            const dots = g.selectAll(`.dot-${index}`)
+                .data(data.data)
+                .enter().append("circle")
+                .attr("class", `dot dot-${index}`)
+                .attr("cx", d => x(d.date))
+                .attr("cy", d => y(d.value))
+                .attr("r", 5)
+                .style("fill", colorScale(index));
+    
+            // Добавляем подсказки
+            const tooltip = d3.select("#tooltip");
+    
+            dots.on("mouseover", function(event, d) {
+                tooltip
+                    .style("display", "block")
+                    .html(`Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}`)
+                    .style("left", `${event.pageX + 10}px`)
+                    .style("top", `${event.pageY - 20}px`);
+            })
+            .on("mouseout", function() {
+                tooltip.style("display", "none");
+            });
+        });
+    
+        // Функция для получения значений тиков
+        function getTickValues(data, scale) {
+            const count = Math.floor(chartWidth / 100); // Примерно по одному тику на 100px
+            const step = Math.ceil(data.length / count);
+            return data.filter((_, i) => i % step === 0).map(d => d.date);
+        }
+    
+        // Обработчик изменения размера окна
+        window.addEventListener('resize', function() {
+            createAxes(dataSets);
+        });
+    }
+});

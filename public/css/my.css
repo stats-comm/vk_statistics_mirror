@@ -13,13 +13,14 @@
     --fail-color:  #FF4D00 /*#dc3545*/;
 }
 
-html {
-    height: 100%;
+html, body {
+    min-height: 100%;
+    position: relative;
 }
+
 body {
     /* background: url(imgs/bg.PNG) right bottom no-repeat; */
-    background-size: 50% auto;
-    padding-bottom: 4%; 
+    /* background-size: 50% auto; */
     background: linear-gradient(
         180deg,
         var(--main-bg-color) 100px,
@@ -29,47 +30,30 @@ body {
         var(--second-bg-color) 1500px,
         var(--main-bg-color) 2000px
     );
-    /* background-color: var(--second-bg-color); */
 
+    font-family: "Jost", sans-serif;
 }
 
-/* ::-webkit-scrollbar {
-    width: 10px;
-} */
-/* Дорожка полосы прокрутки */
-/* ::-webkit-scrollbar-track {
-    background: var(--second-bg-color); 
-} */
-
-/* цвет ручки */
-/* ::-webkit-scrollbar-thumb {
-    background: var(--main-bg-color);
-} */
-
-/* цвет ручки при наведении */
-/* ::-webkit-scrollbar-thumb:hover {
-    background: #0DCAF0;
-} */
 
 footer {
-    /* background-color: #0DCAF0;   */
+    margin-top: auto;
+
     background-color: var(--main-bg-color);
 }
 nav {
     /* background-color: #0DCAF0;   */
     background-color: var(--main-bg-color);
 }
-input {
-    color: var(--main-bg-color);
-}
-h1 {
+
+h1, h2, h3, h4, h5, h6 {
     color: var(--text-color);
+    font-weight:300;
 }
-h5 {
-    color: var(--text-color);
-    border-bottom: 1px solid var(--text-color);
+/* h5 {
+    color: var(--text-color); */
+    /* border-bottom: 1px solid var(--text-color); */
     /* border-bottom: var(--text-color); */
-}
+/* } */
 /*text*/
 th {
     /* color: #333333; */
@@ -81,7 +65,7 @@ td {
 p {
     color: var(--text-color);
 }
-a {
+a, li {
     color: var(--text-color);
 }
 label {
@@ -189,12 +173,136 @@ line{
 
 
 
+/* карточки прайса ++*/
+
+.subscription_card {
+    border: 1px solid var(--text-color);
+    border-radius: 10px;
+    padding: 2% 5% 2% 5%;
+
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+.subscription_card:hover {
+    border: 0px solid var(--text-color);
+}
+
+.subscription_card:hover .ribbon-container {
+    opacity: 1;
+    visibility: visible;
+}
+
+.ribbon-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+}
+
+.ribbon {
+    position: absolute;
+    top: -20px;
+    left: -40px;
+    width: 200%;
+    height: 50px;
+
+    background-color: var(--text-color);
+    color: var(--main-bg-color);
+
+    transform: rotate(-45deg);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    font-weight: bold;
+}
+
+.ribbon span {
+    color: var(--main-bg-color);
+
+    display: inline-block;
+    margin: 0 10px;
+}
+
+.subscription_card_disable:hover::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.3);
+    z-index: 5;
+}
+.subscription_card_disable:hover h3,
+.subscription_card_disable:hover li {
+    position: relative;
+    z-index: 6;
+    color: var(--text-color);
+    opacity: 0.2;
+}
+/* карточки прайса --*/
+
 
 /*forms*/
-.form-control:focus {
+.form-control, .form-control::placeholder, .form-control:focus {
+    color: var(--text-color);
+    background-color: transparent;
     border-color: var(--text-color);
 }
 
+.form-control option {
+    color: var(--text-color);
+    background-color: rgba(255,255,255, 0);
+    border-color: var(--text-color);
+
+}
+
+
+/* аналитика ++ */
+
+.chart-container {
+    width: 100%;
+    height: 400px;
+    overflow: hidden;
+}
+
+svg {
+    width: 100%;
+    height: 100%;
+}
+
+.axis path,
+.axis line {
+    fill: none;
+    stroke: #7FE7EB;
+    shape-rendering: crispEdges;
+}
+
+.axis text {
+    fill: #7FE7EB;
+    font-size: 12px;
+}
+
+.line {
+    stroke-width: 2px;
+}
+
+.dot {
+    stroke: #fff;
+    stroke-width: 1.5px;
+}
+
+
+/* аналитика -- */
 
 /* область графиков */
 .axis--x path, .axis--y path {
