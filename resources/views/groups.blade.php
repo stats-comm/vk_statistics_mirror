@@ -9,52 +9,60 @@
 @section('content')
 
 <section class="row mt-4">
+    <!-- Левая колонка с формами -->
     <div class="col-sm-4">
-        <form method="post" action="/groups">
+        <!-- Форма добавления группы -->
+        <form method="post" action="/groups" class="mb-4">
             @csrf
-            <input class="form-control" type="text" name="url_group" id="url_group" placeholder="Введите ссылку группы" > 
-            <input class="form-control mt-3" type="text" name="date" id="date" placeholder="Введите количество дней" > 
+            <div class="form-group mb-3">
+                <input class="form-control" type="text" name="url_group" id="url_group" placeholder="введите ссылку группы">
+            </div>
+            <div class="form-group mb-3">
+                <input class="form-control" type="text" name="date" id="date" placeholder="введите количество дней">
+            </div>
 
-            <div class="form-check mt-3">
+            <!-- <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" name="take_demographics" value="No" id="flexCheckIndeterminate">
                 <label class="form-check-label" for="flexCheckIndeterminate">
                     Подписчики
                 </label>
-            </div>
-            <button type="submit" class="btn btn-outline-info mt-3 w-100" name="add" value="add">Добавить группу</button>
+            </div> -->
+            <button type="submit" class="btn btn-outline-info w-100" name="add" value="add">Добавить группу</button>
         </form>
 
-        <form method="post" action="{{ route('groups.update') }}">
+        <!-- Форма обновления групп -->
+        <form method="post" action="{{ route('groups.update') }}" class="mb-4">
             @csrf
             @method('PUT')
 
             <input type="hidden" name="action" value="update"> 
             <button type="submit" class="btn btn-outline-info w-100">Обновить все</button>
         </form>
-
+        <!-- Уведомления -->
         @include('layouts.notifications.errors')
         @include('layouts.notifications.messages')
         @include('layouts.notifications.notification') 
     </div>    
-             
-    <div class="overflow-auto col-sm-8" >
+
+    <!-- Правая колонка с таблицей -->
+    <div class="col-sm-8" >
         @if ((count($groups) == 0)) 
-            Группы еще не добавлены, добавьте в форме слева
+            <div class="alert alert-info">
+                Группы еще не добавлены, добавьте в форме слева
+            </div>
         @else 
         
-            <div style="min-height: 700px; overflow-y: auto;">
-                <table class="table table-striped">
+            <div class="table-responsive" style="min-height: 700px;">
+                <table class="table table-striped table-hover transparent-table">
                     <thead class="table-sm">
                         <tr>
                             <th scope="col" class="text-center align-middle">#</th>
-                            <th scope="col" class="text-center align-middle">Имя группы</th>
-                            <th colspan="2" scope="col" class="text-center align-middle">Охват<br>(лайки/просмотры)</th>
-                            <!-- <th colspan="2" scope="col" class="text-center align-middle">Лайки</th> -->
-                            <!-- <th scope="col" class="text-center align-middle">Пр-ры</th> -->
-                            <th scope="col" class="text-center align-middle">Ком-и</th>
-                            <th scope="col" class="text-center align-middle">П-ки</th>
-                            <th scope="col" class="text-center align-middle">Посты</th>
-                            <th scope="col" class="text-center align-middle">Интервал</th>
+                            <th scope="col" class="text-center align-middle group-name">группа</th>
+                            <th colspan="2" scope="col" class="text-center align-middle">охват<br>(лайки/пр-ры)</th>
+                            <th scope="col" class="text-center align-middle">ком-ии</th>
+                            <th scope="col" class="text-center align-middle">п-ки</th>
+                            <th scope="col" class="text-center align-middle">посты</th>
+                            <th scope="col" class="text-center align-middle">интервал</th>
                             <th scope="col" class="text-center align-middle"></th>
                         </tr>
                     </thead>
@@ -63,7 +71,7 @@
                         @foreach($groups as $key=>$group)
                             <tr>
                                 <th scope="row">{{ $key + 1 }}</th>
-                                <td>{{ $group->name                 }}</td>
+                                <td class="group-name-cell">{{ $group->name                 }}</td>
                                 <td>{{ $group->likes                }}</td>
                                 <td>{{ $group->views                }}</td>
                                 <td>{{ $group->cnt_comments         }}</td>
@@ -73,11 +81,10 @@
                                     {{ $group->date_end             }}
                                 </td>
                                 <td>
-
-                                    <form class="col-1" method="POST" action="{{ route('group.delete', $group->group_id) }}">
+                                    <form method="POST" action="{{ route('group.delete', $group->group_id) }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-outline-info"> -  </button>
+                                        <button type="submit" class="btn btn-outline-info btn-sm"> -  </button>
                                     </form>
                                 </td>
                             </tr>

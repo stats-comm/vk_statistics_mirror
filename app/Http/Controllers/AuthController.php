@@ -90,10 +90,10 @@ class AuthController extends Controller
             $validation_response->validate();
 
             $email = $request->email;
-            $name  = $request->name;
-            $surname  = $request->surname;
-            $FI = "$surname $name";
-
+            // $name  = $request->name;
+            // $surname  = $request->surname;
+            // $FI = "$surname $name";
+            $role = $request->rate;
             $exist_user = DB::table('users')
                             ->where('login', $email)->get();
 
@@ -103,9 +103,10 @@ class AuthController extends Controller
 
 
             $user = User::create([
-                'name'              => $FI,
+                'name'              => $email,
                 'login'             => $email,
                 'email'             => $email,
+                'role'              => $role,
                 'password'          => bcrypt($request['password']),
                 'allowed_count_groups' => 1, // разрешенное количество групп
             ]);

@@ -153,32 +153,14 @@ class UserController extends Controller
     }
 
     public function delete_user (Request $request, $user_id) {
-        if (Auth::user()->id != $user_id && Auth::user()->role != 'admin') {
+        $user = Auth::user();
+        if ($user->id != $user_id && Auth::user()->role != 'admin') {
             $referer = $request->headers->get('referer');
             return redirect()->to($referer);
         }
 
-        DB::table("{$this->databaseName}.vk_groups_metrics")
-            ->where('user_id', $user_id)
-            ->orderBy('id') 
-            ->chunk(1000, function (Collection $groups){
-                
-                foreach ($groups as $group) {
-        
-                    DB::table("{$this->databaseName}.posts")
-                        ->where('group_id', $group->id)
-                        ->delete();
-                    
-                    DB::table("{$this->databaseName}.groups")
-                        ->where('id', $group->id)
-                        ->delete(); 
-
-                    }
-        });
-
-        DB::table("{$this->databaseName}.users")
-            ->where('id', $user_id)
-            ->delete();
+        delete_user( $this->databaseName, $user_id );
+        $user->notify(new UserNotification("юзер удален"));
 
         return redirect()->route('admin.index'); 
     }

@@ -8,20 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Notifications\UserNotification;
 
-
-// плоучение токена https://oauth.vk.com/authorize?client_id=51444563&display=page&redirect_uri=https://oauth.vk.com/blank.html&scope=wall, offline, group&response_type=token&v=5.131
-
-// запрос получения стены группы 
-// https://api.vk.com/method/wall.get?domain=cardsandcare&count=40&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137
-// https://api.vk.com/method/wall.get?domain=cardsandcare&count=40&filter=all&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137
-
-// запрос получения подписчиков группы 
-// https://api.vk.com/method/groups.getMembers?group_id=incident22&count=0&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
-
-// запрос получения инфо о пользователе 
-// https://api.vk.com/method/user.get?user_id=danil_shadrin_02&fields=bdate,city&v=5.131&access_token=vk1.a._1DZu_8vK1ThFL0gLv6amauOSVMM_d1Vljol_8lb65ysjqesl50Apb3pU16mQvk0RGcd0c8jPni16j6EPym-28ykp5orOj9h0vsRdEYboORLvbitOnejoqr3ZIRbt1nBsQCAH1-P6vJBRd9H9xP4L6FD48NUbuxcOcEuCwI9Wx6x59sLGcZpOCGh6E5qmDy8B_qP7gUW8DcB1Ndjr-IsaA&expires_in=0&user_id=257498137  
-
-
 if (! function_exists("convertToDate")) {
     function convertToDate($dateString) {
         // Определяем возможные форматы даты
@@ -142,7 +128,10 @@ if (! function_exists("connect_to_vk_api")) {
     }
 }
 
-// ОБРАЩЕНИЯ К БД
+
+// DATABASE
+
+
 // Пользователь
 if (! function_exists("del_vk_token")) {
     function del_vk_token ($user) {
@@ -285,7 +274,6 @@ if (! function_exists("write_metrics")) {
 }
 
 
-
 //запись зависимости юзера и группsы
 if (! function_exists("write_users_group")) {
     function write_users_group ($databaseName, $data /*данные в запись*/) {
@@ -308,4 +296,21 @@ if (! function_exists("write_users_group")) {
         }
         
     }
+}
+
+
+// Удаление пользователя админом 
+if (! function_exists("delete_user")) {
+
+    function delete_user ( $databaseName, $user_id ) {
+        //удаляем зависимости переданного юзера и групп
+        DB::table("$databaseName.users_groups")
+            ->where("user_id", $user_id)
+            ->delete();
+
+        DB::table("{$databaseName}.users")
+            ->where('id', $user_id)
+            ->delete();
+    }
+
 }

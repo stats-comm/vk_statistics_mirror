@@ -1,12 +1,13 @@
 
 <div class="collapse border-bottom" id="navbarToggleExternalContent">
     <div class="container" style="padding-left: 0">
-        @php
+        <!-- 'jobs.index' => 'Задачи', -->
+
+        `@php
             $links = [
                 'admin.index' => 'Админ панель',
                 'analytics_index' => 'Аналитика',
                 'groups.index' => 'Группы',
-                'jobs.index' => 'Задачи',
                 'user.index' => 'Настройки',
                 'logout' => 'Выйти',
             ];

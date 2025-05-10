@@ -122,9 +122,7 @@
         <div class="col-sm-1 d-flex justify-content-center">
             <div class="vr" style="width: 2px; height: 100%; background-color: var(--text-color);"></div>
         </div>
-
-        <!-- <div class="vr mx-3" style="height: 2rem; width: 2px; background-color: var(--text-color);"></div> -->
-
+        
         <article class="col-sm-5  d-flex justify-content-center">
             <form method="post" action="{{ route('register.store') }}" class="w-100" style="max-width: 22rem;">
                 @csrf

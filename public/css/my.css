@@ -49,19 +49,176 @@ h1, h2, h3, h4, h5, h6 {
     color: var(--text-color);
     font-weight:300;
 }
-/* h5 {
-    color: var(--text-color); */
-    /* border-bottom: 1px solid var(--text-color); */
-    /* border-bottom: var(--text-color); */
-/* } */
-/*text*/
-th {
-    /* color: #333333; */
+
+
+/* Таблица ++ */
+.table th,
+.table td,
+.table-striped tbody tr{
     color: var(--text-color);
+    font-size: 15px;
+
 }
-td {
-    color: var(--text-color);
+
+/* Основные стили для таблицы */
+.transparent-table {
+    --bs-table-bg: transparent;
+    --bs-table-striped-bg: rgba(0, 0, 0, 0.05);
+    --bs-table-hover-bg: rgba(0, 0, 0, 0.1);
 }
+
+.transparent-table thead {
+    border-top: 1px solid var(--text-color);
+}
+
+.transparent-table tbody {
+    border-bottom: 1px solid var(--text-color);
+}
+
+/* Стили для колонки с именем группы */
+.group-name {
+    max-width: 200px; 
+    word-wrap: break-word; 
+    white-space: normal; 
+}
+
+/* Для ячеек */
+.transparent-table td {
+    background-color: transparent !important;
+}
+
+/* Стили для ячеек с именем группы */
+.group-name-cell {
+    max-width: 200px; 
+    word-wrap: break-word; 
+    white-space: normal; 
+    overflow-wrap: break-word; 
+}
+
+/* Для строк */
+.transparent-table tbody tr {
+    background-color: transparent !important;
+}
+
+
+/* Для чётных строк */
+.transparent-table.table-striped tbody tr:nth-of-type(odd) {
+    background-color: rgba(0, 0, 0, 0.05) !important;
+}
+
+/* Для строк при наведении */
+.transparent-table.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.1) !important;
+}
+
+/* админ панель */
+
+/* Стили для прозрачного фона вкладок */
+.nav-tabs {
+    background-color: transparent !important;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1) !important;
+}
+
+.nav-link {
+    background-color: transparent !important;
+    border: 1px solid transparent !important;
+    border-bottom: none !important;
+    color: var(--text-color) !important;
+}
+
+.nav-link:hover {
+    background-color: rgba(0, 0, 0, 0.1) !important;
+    border: 1px solid transparent !important;
+    border-bottom: none !important;
+}
+
+.nav-link.active {
+    background-color: rgba(0, 0, 0, 0.2) !important;
+    border: 1px solid transparent !important;
+    border-bottom: 2px solid var(--text-color) !important;
+}
+
+/* Стили для span внутри вкладок */
+.nav-link span {
+    color: var(--text-color) !important;
+}
+
+/* Стили для форм */
+td form {
+    margin: 0;
+    padding: 0;
+}
+
+/* Стили для кнопок */
+.transparent-table td button {
+    margin: 0 5px;
+    white-space: nowrap;
+}
+
+/* Стили для ячеек */
+.transparent-table td {
+    vertical-align: middle;
+}
+
+/* Таблица -- */
+
+/* Настрйоки ++ */
+
+/* Стили для секций */
+.user-section {
+    background-color: transparent !important;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+}
+.user-section h5 {
+    border-bottom: 1px solid var(--text-color);
+}
+
+/* Стили для форм */
+.user-form {
+    min-width: 22rem;
+    display: flex;
+    align-items: center;
+}
+
+.user-form input {
+    margin-right: 3%;
+    max-width: 21rem;
+}
+
+/* Стили для кнопок */
+.user-btn {
+    width: 100%;
+}
+
+/* Стили для сообщений */
+#fail {
+    color: #dc3545;
+}
+
+#great {
+    color: #28a745;
+}
+
+/* Стили для кнопки VK */
+.vk-btn {
+    width: 100%;
+    padding: 10px 0;
+    margin-bottom: 15px;
+    background-color: #0077FF;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.vk-btn img {
+    width: 100%;
+    height: auto;
+}
+/* Настрйоки -- */
+
+
 p {
     color: var(--text-color);
 }
@@ -131,6 +288,11 @@ line{
     border-color: var(--text-color);    
 }
 
+.list-group h5 {
+    border-bottom: 1px solid var(--text-color);
+
+}
+
 .list-group-item.list-group-item-action {
     color: var(--text-color);
     background-color: rgba(var(--thrid-bg-color-rgb), 0);
@@ -146,14 +308,8 @@ line{
 }
 
 
-/* .list-group-item {
-    transition: background-color 0.3s ease, color 0.3s ease; 
-} */
-
 .custom-alert-info {
-    /* border: 1px solid #0DCAF0; */
     background-color: var(--main-bg-color);
-    /* color: #0DCAF0;  */
     color: var(--text-color);
 }
 
@@ -164,11 +320,8 @@ line{
 }
 
 .active {
-    /* background-color: #0DCAF0; */
-    /* color: #0DCAF0; */
     background-color: var(--main-bg-color); 
     color: var(--main-bg-color);
-     
 }
 
 
@@ -303,6 +456,13 @@ svg {
 
 
 /* аналитика -- */
+
+/* уведомлениея */
+#notification {
+    background-color: transparent !important;
+    border: 1px solid var(--text-color);
+}
+/* уведомлениея */
 
 /* область графиков */
 .axis--x path, .axis--y path {
