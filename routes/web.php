@@ -55,9 +55,9 @@ Route::middleware(['auth'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::redirect('/', '/lending', 301);
+    // Route::redirect('/', '/lending', 301);
 
-    // Route::redirect('/', '/login', 301);
+    Route::redirect('/', '/login', 301);
     
     Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');
     Route::post('/login', [AuthController::class, 'login']) -> name('login.store');

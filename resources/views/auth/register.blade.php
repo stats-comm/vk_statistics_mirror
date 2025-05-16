@@ -7,26 +7,26 @@
         @csrf
       
         <div class="form-outline" data-mdb-input-initialized="true">
-            <input class="form-control mt-3" type="text" name="email" id="email" placeholder="Введите почту" >
+            <input class="form-control mt-3" type="text" name="email" id="email" placeholder="логин-почта" >
             <select class="form-control  mt-3" name="rate" aria-label="Default select example">
                         <option value="demo" selected>demo</option>
                         <!-- <option value="baza">baza</option> -->
                         <!-- <option value="standart">standart</option> -->
             </select>
-            <input class="form-control mt-3" type="password" name="password" id="password" placeholder="Введите пароль" >
-            <input class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите пароль" >
+            <input class="form-control mt-3" type="password" name="password" id="password" placeholder="пароль" >
+            <input class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="пароль повторно" >
         </div>
 
         <div class="row">
             <div class="col-12">
-                <button type="submit" name="register" value="register" class="btn btn-outline-info w-100 mt-3 mb-3">Зарегестрироваться</button>        
+                <button type="submit" name="register" value="register" class="btn btn-outline-info w-100 mt-3 mb-3">зарегестрироваться</button>        
             </div>
         </div>
 
         <div class="row">
             <div class="col-12">
                 <a href="{{ route('login') }}" class="w-100"> 
-                    <button type="button" name="register" value="register" class="btn btn-outline-info w-100">Назад</button>
+                    <button type="button" name="register" value="register" class="btn btn-outline-info w-100">назад</button>
                 </a>    
             </div>
         </div>

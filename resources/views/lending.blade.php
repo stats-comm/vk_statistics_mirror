@@ -107,7 +107,7 @@
                 <h5 class="text-center mb-4">вход</h5>
 
                 <div class="form-outline" data-mdb-input-initialized="true">
-                    <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин" >
+                    <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта" >
                     <input class="form-control mt-3" type="password" name="password" id="password" placeholder="пароль" >
                 </div>
 
@@ -130,9 +130,9 @@
 
                 <div class="form-outline" data-mdb-input-initialized="true">
 
-                    <input class="form-control mt-3" type="text" name="email" id="email" placeholder="логин" >
+                    <input class="form-control mt-3" type="text" name="email" id="email" placeholder="логин-почта" >
                     <input class="form-control mt-3" type="password" name="password" id="password" placeholder="пароль" >
-                    <input class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="повторите пароль" >
+                    <input class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="пароль повторно" >
 
                     <select class="form-control  mt-3" name="rate" aria-label="Default select example">
                         <option value="demo" selected>demo</option>

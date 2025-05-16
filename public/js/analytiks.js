@@ -23,32 +23,34 @@ function updateChart(days) {
         console.error("sorted_lists is undefined");
         return;
     }
+    
+    // console.log(sorted_lists);
 
     const now = new Date();
     const startDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
-    // Фильтруем данные на основе выбранного диапазона дней
-    // const filteredDataSets 
-    
-    sorted_lists.forEach(element => {
-        element.data.forEach(once_data => {
-    
-            const dateDiffInMilliseconds = startDate - new Date(once_data.date);
-            const dateDiffInDays = dateDiffInMilliseconds / (1000 * 60 * 60 * 24);
-            if (dateDiffInDays < days) {
-            
-            }            
+    // Фильтруем данные на основе выбранного диапазона дней    
+    const filteredDataSets = sorted_lists.map(element => {
+        console.log("Element Group:", element.group);
+        console.log("Element Data Length Before Filter:", element.data.length);
+
+        const filteredData = element.data.filter(once_data => {
+            const dataDate = new Date(once_data.date);
+            console.log("Data Date:", dataDate, "Start Date:", startDate, "Comparison:", dataDate >= startDate);
+            return dataDate >= startDate;
         });
-    
+
+        console.log("Element Data Length After Filter:", filteredData.length);
+
+        return {
+            ...element,
+            data: filteredData
+        };
     });
 
-    // sorted_lists.map(dataSet => ({
-    //     ...dataSet,
-    //     data: dataSet.data.filter(d => new Date(d.date) >= startDate)
-    // }));
+    console.log(filteredDataSets);
+    createAxes(filteredDataSets);
 
-    // console.log("filteredDataSets", filteredDataSets);
-    // createAxes(filteredDataSets);
 }
 
 
