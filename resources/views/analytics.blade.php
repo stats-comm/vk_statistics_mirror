@@ -46,10 +46,9 @@
                         <input type="range" id="dateRange" min="1" max="60" value="60">
                         <span id="rangeValue">60 дней</span>
                     </div>
-
                     <div class="chart-container"  style="width: 100%; height: 400px;">
                         <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
-                        <div id="tooltip" class="tooltip"></div>
+                        <div id="tooltip"></div>
                     </div>
 
                 </div>

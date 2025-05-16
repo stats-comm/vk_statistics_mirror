@@ -176,19 +176,19 @@ document.addEventListener('DOMContentLoaded', function() {
     window.createAxes = function createAxes(dataSets) {
         // Очищаем предыдущий график
         d3.select("svg").selectAll("*").remove();
-    
+
         // Получаем размеры контейнера
         const container = document.querySelector('.chart-container');
         const width = container ? container.clientWidth : 800;
         const height = container ? container.clientHeight : 400;
-    
+
         // Создаем SVG с адаптивными размерами
         const svg = d3.select("svg")
             .attr("width", width)
             .attr("height", height)
             .attr("viewBox", `0 0 ${width} ${height}`)
             .attr("preserveAspectRatio", "xMidYMid meet");
-    
+
         // Объединяем данные всех групп
         const allData = dataSets.flatMap(d =>
             d.data.map(item => ({
@@ -196,23 +196,23 @@ document.addEventListener('DOMContentLoaded', function() {
                 date: new Date(item.date)
             }))
         );
-    
+
         const margin = { top: 20, right: 50, bottom: 40, left: 70 };
         const chartWidth = width - margin.left - margin.right;
         const chartHeight = height - margin.top - margin.bottom;
-    
+
         const g = svg.append("g").attr("transform", `translate(${margin.left},${margin.top})`);
-    
+
         // Создаем шкалы
         const x = d3.scaleUtc()
             .domain(d3.extent(allData, d => d.date))
             .range([0, chartWidth]);
-    
+
         const y = d3.scaleLinear()
             .domain([0, d3.max(allData, d => d.value)])
             .nice()
             .range([chartHeight, 0]);
-    
+
         // Добавляем оси X
         g.append("g")
             .attr("class", "axis axis--x")
@@ -226,7 +226,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .attr("dx", "-.8em")
             .attr("dy", ".15em")
             .attr("transform", "rotate(-45)");
-    
+
         // Добавляем оси Y
         g.append("g")
             .attr("class", "axis axis--y")
@@ -234,16 +234,16 @@ document.addEventListener('DOMContentLoaded', function() {
                 .tickFormat(d3.format('d'))
                 .ticks(5)
             );
-    
+
         // Цветовая шкала
         const colorScale = d3.scaleOrdinal(d3.schemeCategory10);
-    
+
         // Добавляем линии для каждой группы данных
         dataSets.forEach((data, index) => {
             const line = d3.line()
                 .x(d => x(d.date))
                 .y(d => y(d.value));
-    
+
             g.append("path")
                 .datum(data.data)
                 .attr("class", "line")
@@ -260,7 +260,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 .transition()
                 .duration(1000)
                 .style("stroke-dashoffset", 0);
-    
+
             // Добавляем точки для каждой группы данных
             const dots = g.selectAll(`.dot-${index}`)
                 .data(data.data)
@@ -269,35 +269,39 @@ document.addEventListener('DOMContentLoaded', function() {
                 .attr("cx", d => x(d.date))
                 .attr("cy", d => y(d.value))
                 .attr("r", 5)
-                .style("fill", colorScale(index));
-    
+                .style("fill", colorScale(index))
+                .style("pointer-events", "visible"); // Убедитесь, что точки реагируют на события мыши
+
             // Добавляем подсказки
             const tooltip = d3.select("#tooltip");
-    
+
             dots.on("mouseover", function(event, d) {
+                // console.log("Mouseover event triggered", event, d);
                 tooltip
                     .style("display", "block")
-                    .html(`Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}`)
+                    .html(`<p>Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}</p>`)
                     .style("left", `${event.pageX + 10}px`)
                     .style("top", `${event.pageY - 20}px`);
             })
             .on("mouseout", function() {
+                // console.log("Mouseout event triggered");
                 tooltip.style("display", "none");
             });
         });
-    
+
         // Функция для получения значений тиков
         function getTickValues(data, scale) {
             const count = Math.floor(chartWidth / 100); // Примерно по одному тику на 100px
             const step = Math.ceil(data.length / count);
             return data.filter((_, i) => i % step === 0).map(d => d.date);
         }
-    
+
         // Обработчик изменения размера окна
         window.addEventListener('resize', function() {
             createAxes(dataSets);
         });
     }
+
     
 
 
