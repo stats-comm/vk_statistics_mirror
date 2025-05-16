@@ -44,7 +44,7 @@
                     <div class="d-flex flex-wrap justify-content-center mb-4">
                         <label for="dateRange">Выберите диапазон дней:</label>
                         <input type="range" id="dateRange" min="1" max="60" value="60">
-                        <span id="rangeValue">7 дней</span>
+                        <span id="rangeValue">60 дней</span>
                     </div>
 
                     <div class="chart-container"  style="width: 100%; height: 400px;">
