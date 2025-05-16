@@ -16,6 +16,42 @@ let views = 0;
 let cnt_posts = 0;
 let subscribers = 0;
 
+let sorted_lists = [];
+
+function updateChart(days) {
+    if (!sorted_lists) {
+        console.error("sorted_lists is undefined");
+        return;
+    }
+
+    const now = new Date();
+    const startDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
+
+    // Фильтруем данные на основе выбранного диапазона дней
+    // const filteredDataSets 
+    
+    sorted_lists.forEach(element => {
+        element.data.forEach(once_data => {
+    
+            const dateDiffInMilliseconds = startDate - new Date(once_data.date);
+            const dateDiffInDays = dateDiffInMilliseconds / (1000 * 60 * 60 * 24);
+            if (dateDiffInDays < days) {
+            
+            }            
+        });
+    
+    });
+
+    // sorted_lists.map(dataSet => ({
+    //     ...dataSet,
+    //     data: dataSet.data.filter(d => new Date(d.date) >= startDate)
+    // }));
+
+    // console.log("filteredDataSets", filteredDataSets);
+    // createAxes(filteredDataSets);
+}
+
+
 document.addEventListener('DOMContentLoaded', function() {
     // Обработчики для кнопок групп
     document.querySelectorAll('.group-btn').forEach(btn => {
@@ -91,14 +127,15 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-    function get_metrics(button) {
+    window.get_metrics = function get_metrics(button) {
         const buttons = document.querySelectorAll('.btn-outline-info');
         buttons.forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
 
         const metric = button.value;
 
-        let sorted_lists;
+        // let sorted_lists;
+        sorted_lists = [];
         switch (metric) {
             case 'likes': sorted_lists = getSortedData('list_likes'); break;
             case 'comments': sorted_lists = getSortedData('list_cnt_comments'); break;
@@ -110,8 +147,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.error("Неизвестная метрика:", metric);
                 return;
         }
-
-
 
         createAxes(sorted_lists);
 
@@ -125,6 +160,8 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+
+
     function getSortedData(metric) {
         const data = metricsData[metric];
 
@@ -134,14 +171,7 @@ document.addEventListener('DOMContentLoaded', function() {
         }));
     }
 
-
-
-    function create_demographics (dataSets) {
-            
-    }
-
-
-    function createAxes(dataSets) {
+    window.createAxes = function createAxes(dataSets) {
         // Очищаем предыдущий график
         d3.select("svg").selectAll("*").remove();
     
@@ -265,5 +295,11 @@ document.addEventListener('DOMContentLoaded', function() {
         window.addEventListener('resize', function() {
             createAxes(dataSets);
         });
+    }
+    
+
+
+    function create_demographics (dataSets) {
+            
     }
 });
