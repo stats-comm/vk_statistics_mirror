@@ -249,6 +249,51 @@ if (! function_exists("write_to_db")) {
     }
 }
 
+//write the most_best_posts 
+if (!function_exists("write_the_most_popular_posts")) {
+    function write_the_most_popular_posts ($databaseName, $data, $metric, $date_day_metrics) {
+        
+        if (!array_key_exists("hash", $data)) {
+            return;
+        };
+
+        $request = DB::table("most_popular_posts")
+                        ->where("hash", $data['hash'])
+                        ->where("vk_post", $data['vk_post'])
+                        ->where("name_metric", $metric)
+                        ->first();
+
+        $data['name_metric'] = $metric;
+        
+        if ($request == null) {
+            $request = DB::table('most_popular_posts')
+                    ->where('date_post', $data['date_post'])
+                    ->where('name_metric', $data['name_metric'])
+                    ->orderBy($metric, 'asc')
+                    ->get();
+
+            if ($request->count() < 3) {
+                DB::table("$databaseName.most_popular_posts")->insert($data);
+            } else {
+                $min_record = $request->first();
+                if ($min_record) {
+                    DB::table('most_popular_posts')
+                            ->where('id', $request->first()->id)
+                            ->delete();
+                }
+                DB::table("$databaseName.most_popular_posts")->insert($data);
+            }
+        } else {
+            DB::table('most_popular_posts')
+                        ->where('id', $request->id)
+                        ->delete();
+            DB::table("$databaseName.most_popular_posts")->insert($data);
+            
+        };
+    }
+}
+
+
 //запись метрик
 if (! function_exists("write_metrics")) {
     function write_metrics ($databaseName, $group_id, $date_day_metrics, $data /*данные в запись*/) {
@@ -270,10 +315,6 @@ if (! function_exists("write_metrics")) {
                 "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
                 [$group_id, $date_day_metrics]
             );
-            Log::info('Запись произведена');    
-            //Log::info('Query result:', ['data' => $request]);    
-
-        
         // если запись, то обновляем 
         } else {
             unset($data["subscribers"]);

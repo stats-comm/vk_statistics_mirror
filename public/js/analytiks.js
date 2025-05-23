@@ -7,7 +7,9 @@ const metricsData = {
     list_cnt_posts: {},
     list_subscribers: {}
 };
-
+var most_posts;
+var metric;
+var old_post_id = "vk_post_-127462529_1200";
 // Инициализация счетчиков
 let likes = 0;
 let cnt_comments = 0;
@@ -24,8 +26,6 @@ function updateChart(days) {
         return;
     }
     
-    // console.log(sorted_lists);
-
     const now = new Date();
     const startDate = new Date(now.getTime() - days * 24 * 60 * 60 * 1000);
 
@@ -82,6 +82,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function toggleActive(button) {
         const customValue = button.getAttribute('value');
+        most_posts = valid_groups_most_posts[customValue];
+        console.log(most_posts);
         likes = 0;
         cnt_comments = 0;
         reposts = 0;
@@ -134,7 +136,7 @@ document.addEventListener('DOMContentLoaded', function() {
         buttons.forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
 
-        const metric = button.value;
+        metric = button.value;
 
         // let sorted_lists;
         sorted_lists = [];
@@ -270,7 +272,48 @@ document.addEventListener('DOMContentLoaded', function() {
                 .attr("cy", d => y(d.value))
                 .attr("r", 5)
                 .style("fill", colorScale(index))
-                .style("pointer-events", "visible"); // Убедитесь, что точки реагируют на события мыши
+                .style("pointer-events", "visible")
+                .on("click", function (event, d) {
+                    console.log("Clicked on:", d);
+ 
+                    const year = d.date.getFullYear();
+                    const month = String(d.date.getMonth() + 1).padStart(2, '0'); // Месяцы начинаются с 0
+                    const day = String(d.date.getDate()).padStart(2, '0');
+
+                    const formattedDate = `${year}-${month}-${day}`;
+
+                    const date_the_bet_posts =  most_posts[formattedDate];
+                    console.log(date_the_bet_posts);
+                    console.log(metric);
+                    console.log(date_the_bet_posts[metric][0]);
+                    let hash = date_the_bet_posts[metric][0]['hash'];
+                    let post_id = date_the_bet_posts[metric][0]['vk_post'];
+                    const parts = post_id.split('_');
+                    let group_id = parts[2];
+                    let id_post = parts[3];
+
+                    const oldElement = document.getElementById(old_post_id);
+                    if (oldElement) {
+                        oldElement.remove();
+                        old_post_id = post_id;
+                    }
+
+                    const newElement = document.createElement('div');
+                    newElement.id = post_id;
+                    newElement.className = 'for_vk_element';
+
+                    const container = document.getElementById('AnalytiksContainer');
+                    if (container) {
+                        container.appendChild(newElement);
+                    }
+
+                    VK.Widgets.Post(
+                        post_id,
+                        group_id,
+                        id_post,
+                        hash
+                    );
+                });
 
             // Добавляем подсказки
             const tooltip = d3.select("#tooltip");

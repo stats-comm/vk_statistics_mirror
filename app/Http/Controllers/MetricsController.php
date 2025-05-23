@@ -93,10 +93,11 @@ class MetricsController extends Controller
                 vk_groups_metrics.cnt_comments as cnt_comments,
                 vk_groups_metrics.cnt_posts as cnt_posts,
                 vk_groups_metrics.date_day_metrics as date_day_metrics
+                
 
             FROM `users_groups` as users_groups
                 LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
-                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id    
+                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
             WHERE `users_groups`.user_id = ?", [$user_id]);
 
         $groups_subscribers = DB::select("
@@ -111,8 +112,8 @@ class MetricsController extends Controller
             if (!in_array(null, (array)$group, true)) {
                 $valid_groups[] = (array) $group; 
             };
-        }  
-
+        } 
+        
         $sorted_groups = [];        
         foreach ($valid_groups as $metrics) {
             if (array_key_exists($metrics['name'], $sorted_groups)) {
@@ -123,12 +124,55 @@ class MetricsController extends Controller
                 $sorted_groups[$metrics['name']] = [$metrics['date_day_metrics'] => $metrics];
             }
         }
+
+        $groups_most_posts = DB::select("
+            select 
+                groups.name as name,                    
+                most_popular_posts.date_post,
+                most_popular_posts.vk_post,
+                most_popular_posts.hash,
+                most_popular_posts.name_metric
+            FROM `users_groups` as users_groups
+                LEFT JOIN `most_popular_posts` ON `most_popular_posts`.group_id = `users_groups`.group_id
+                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
+            WHERE `users_groups`.user_id = ?", [$user_id]);
+        
+        $valid_groups_most_posts = [];
+        foreach ($groups_most_posts as $group) {
+            if (!in_array(null, (array)$group, true)) {
+                $valid_groups_most_posts[] = (array) $group; 
+            };
+        }
+
+        $sorted_valid_groups_most_posts = [];        
+
+        foreach ($valid_groups_most_posts as $metrics) {
+
+            $name = $metrics['name'];
+            $date = $metrics['date_post'];
+            $metric = $metrics['name_metric'];
+
+            if (!isset($sorted_valid_groups_most_posts[$name])) {
+                $sorted_valid_groups_most_posts[$name] = [];
+            }
+
+            if (!isset($sorted_valid_groups_most_posts[$name][$date])) {
+                $sorted_valid_groups_most_posts[$name][$date] = [];
+            }
+
+            if (!isset($sorted_valid_groups_most_posts[$name][$date][$metric])) {
+                $sorted_valid_groups_most_posts[$name][$date][$metric] = [];
+            }
+            $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
+        }
+
         show_defects();
         $notifications = $user->unreadNotifications;
         showNotifications();
         
         return view('analytics', [
             'groups'        => $sorted_groups,
+            'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
             'groups_subscribers' => $groups_subscribers,
             'notifications' => $notifications,
         ]);
@@ -247,9 +291,9 @@ class MetricsController extends Controller
             }
 
             $job        = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
-            // $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-            dispatch_sync($job);
-            dd("after_job");
+            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+            // dispatch_sync($job);
+            // dd("after_job");
             DB::table("jobs") 
                 ->where("id", $now_job_id)
                 ->update(["user_id" => $user_id]);

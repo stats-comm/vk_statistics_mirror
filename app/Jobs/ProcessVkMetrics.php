@@ -107,19 +107,21 @@ class ProcessVkMetrics implements ShouldQueue
                         $pinned_post += 1;
                         continue;   
                     } 
-                    $local_metrics["likes"] = $now_post->likes->count ?? 0;
-                    $local_metrics["reposts"] = $now_post->reposts->count ?? 0;
-                    $local_metrics["views"] = $now_post->views->count ?? 0;
-                    $local_metrics["comments"] = $now_post->comments->count ?? 0;
-                    $local_metrics["audience_response"] = ($local_metrics["likes"] + $local_metrics["comments"] + $local_metrics["reposts"]) / $local_metrics["views"];
-                    $local_metrics["audience_engagement"] = $local_metrics["views"] / $subscribers;
-                    $local_metrics["vk_post"] = "vk_post_" . $now_post->from_id . "_" . $now_post->id;
-                    $local_metrics["hash"] = $now_post->hash;
-
                     $start_day_now_post = clone $date_post; 
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
                     
+                    $local_metrics["likes"] = $now_post->likes->count ?? 0;
+                    $local_metrics["reposts"] = $now_post->reposts->count ?? 0;
+                    $local_metrics["views"] = $now_post->views->count ?? 0;
+                    $local_metrics["comments"] = $now_post->comments->count ?? 0;
+                    $local_metrics["timestamp"] = date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours'));
+                    $local_metrics["group_id"] = $this->id_group;
+                    $local_metrics["date_post"] = $str_start_day_now_post;
+                    $local_metrics["audience_response"] = round(($local_metrics["likes"] + $local_metrics["comments"] + $local_metrics["reposts"]) / $local_metrics["views"], 10);
+                    $local_metrics["audience_engagement"] = round($local_metrics["views"] / $subscribers, 10);
+                    $local_metrics["vk_post"] = "vk_post_" . $now_post->from_id . "_" . $now_post->id;
+                    $local_metrics["hash"] = $now_post->hash;
 
                     // определяем набор лучших постов по всем доустпным критериям
                     $result_the_most_post[$str_start_day_now_post]["likes"] = (($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0) < $local_metrics["likes"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["like"] ?? []);
@@ -134,6 +136,7 @@ class ProcessVkMetrics implements ShouldQueue
                         $result_metrics[$str_start_day_now_post]["reposts"] += $local_metrics["reposts"];
                         $result_metrics[$str_start_day_now_post]["views"] += $local_metrics["views"];
                         $result_metrics[$str_start_day_now_post]["cnt_comments"] += $local_metrics["comments"];
+
                         $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
                     } else {
                         $result_metrics[$str_start_day_now_post] = [
@@ -141,6 +144,8 @@ class ProcessVkMetrics implements ShouldQueue
                             "reposts"       => $local_metrics["reposts"],
                             "views"         => $local_metrics["views"],
                             "cnt_comments"  => $local_metrics["comments"],
+                            "audience_response" => $local_metrics["audience_response"],
+                            "audience_engagement" => $local_metrics["audience_engagement"],
             
                             "subscribers"   => $subscribers,
                             "cnt_posts"     => 1,
@@ -155,9 +160,19 @@ class ProcessVkMetrics implements ShouldQueue
 
             } while( $offset != 0 );
 
-            dd($result_the_most_post);
+            // dd($result_the_most_post);
             // dd($result_metrics);
+            foreach ($result_the_most_post as $date => $data_metrics) {
+                $now_date = new DateTime($date);
+                $formattedDate = $now_date->format('Y-m-d');
 
+                write_the_most_popular_posts($this->databaseName, $data_metrics["likes"], "likes", $formattedDate);
+                write_the_most_popular_posts($this->databaseName, $data_metrics["reposts"], "reposts", $formattedDate);
+                write_the_most_popular_posts($this->databaseName, $data_metrics["views"], "views", $formattedDate);
+                write_the_most_popular_posts($this->databaseName, $data_metrics["comments"], "comments", $formattedDate);
+                write_the_most_popular_posts($this->databaseName, $data_metrics["audience_response"], "audience_response", $formattedDate);
+                write_the_most_popular_posts($this->databaseName, $data_metrics["audience_engagement"], "audience_engagement", $formattedDate);
+            }
             foreach ($result_metrics as $date => $data) {
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');

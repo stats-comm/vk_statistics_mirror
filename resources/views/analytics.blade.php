@@ -50,22 +50,9 @@
                         <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
                         <div id="tooltip"></div>
                     </div>
-
-
-
                     <!-- Put this script tag to the place, where the Post block will be -->
-                    <div id='vk_post_-180702120_96067'></div>
-                    <script type="text/javascript">
-                    VK.Widgets.Post(
-                            // 'vk_post_-180702120_96067', 
-                            // -180702120, 
-                            // 96067, 
-                            // 'lXxSd4L57zy1uyyzN_UhYjMorBHU'
-                            );
-                    </script>
-
+                    <div id='vk_post_-127462529_1200' class="for_vk_element"></div>
                 </div>
-                
             </div>
         </div>
     </section>
@@ -74,8 +61,9 @@
 
     <script src=" {{ asset('js/analytiks.js') }} "></script>
     
-    <script>
+    <script type="text/javascript">
         window.groups = @json($groups);
+        window.valid_groups_most_posts = @json($valid_groups_most_posts);
         window.notifications = @json($notifications);
         window.groups_subscribers = @json($groups_subscribers);
 
@@ -85,5 +73,6 @@
             updateChart(days);
         });
     </script>
+
 @endsection
 
