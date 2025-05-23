@@ -51,6 +51,19 @@
                         <div id="tooltip"></div>
                     </div>
 
+
+
+                    <!-- Put this script tag to the place, where the Post block will be -->
+                    <div id='vk_post_-180702120_96067'></div>
+                    <script type="text/javascript">
+                    VK.Widgets.Post(
+                            // 'vk_post_-180702120_96067', 
+                            // -180702120, 
+                            // 96067, 
+                            // 'lXxSd4L57zy1uyyzN_UhYjMorBHU'
+                            );
+                    </script>
+
                 </div>
                 
             </div>

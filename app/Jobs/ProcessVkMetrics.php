@@ -91,11 +91,8 @@ class ProcessVkMetrics implements ShouldQueue
                     // $user->notify(new UserNotification("Ошибка получения метрик группы: $groups_data->name"));
                     throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
                 }
-
-                $the_most_post = array();
-                $audience_response = 0; // отклик аудитории
-                $engagement = 0; // вовлеченность
-                $likes = $reposts = $views = $comments =  0;                
+                
+                $local_metrics = [];
                 foreach ($result_posts as $now_post) {
                     $cnt_post ++;
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Asia/Barnaul');
@@ -110,39 +107,40 @@ class ProcessVkMetrics implements ShouldQueue
                         $pinned_post += 1;
                         continue;   
                     } 
- 
-                    $likes = $now_post->likes->count ?? 0;
-                    $reposts = $now_post->reposts->count ?? 0;
-                    $views = $now_post->views->count ?? 0;
-                    $comments = $now_post->comments->count ?? 0;
+                    $local_metrics["likes"] = $now_post->likes->count ?? 0;
+                    $local_metrics["reposts"] = $now_post->reposts->count ?? 0;
+                    $local_metrics["views"] = $now_post->views->count ?? 0;
+                    $local_metrics["comments"] = $now_post->comments->count ?? 0;
+                    $local_metrics["audience_response"] = ($local_metrics["likes"] + $local_metrics["comments"] + $local_metrics["reposts"]) / $local_metrics["views"];
+                    $local_metrics["audience_engagement"] = $local_metrics["views"] / $subscribers;
+                    $local_metrics["vk_post"] = "vk_post_" . $now_post->from_id . "_" . $now_post->id;
+                    $local_metrics["hash"] = $now_post->hash;
 
                     $start_day_now_post = clone $date_post; 
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
-
-
-                    $local_audience_response = ($likes + $comments + $reposts) / $views;
-                    $audience_response = ($audience_response < $local_audience_response) ? $local_audience_response : $audience_response;
                     
-                    
-                    $local_engagement = $views / $subscribers;
-                    $engagement = ($engagement < $local_engagement) ? $local_engagement : $engagement;
 
+                    // определяем набор лучших постов по всем доустпным критериям
+                    $result_the_most_post[$str_start_day_now_post]["likes"] = (($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0) < $local_metrics["likes"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["like"] ?? []);
+                    $result_the_most_post[$str_start_day_now_post]["reposts"] = (($result_the_most_post[$str_start_day_now_post]["reposts"]["reposts"] ?? 0) < $local_metrics["reposts"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["reposts"] ?? []);
+                    $result_the_most_post[$str_start_day_now_post]["views"] = (($result_the_most_post[$str_start_day_now_post]["views"]["views"] ?? 0) < $local_metrics["views"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["views"] ?? []);
+                    $result_the_most_post[$str_start_day_now_post]["comments"] = (($result_the_most_post[$str_start_day_now_post]["comments"]["comments"] ?? 0) < $local_metrics["comments"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["comments"] ?? []);
+                    $result_the_most_post[$str_start_day_now_post]["audience_response"] = (($result_the_most_post[$str_start_day_now_post]["audience_response"]["audience_response"] ?? 0) < $local_metrics["audience_response"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_response"] ?? []);
+                    $result_the_most_post[$str_start_day_now_post]["audience_engagement"] = (($result_the_most_post[$str_start_day_now_post]["audience_engagement"]["audience_engagement"] ?? 0) < $local_metrics["audience_engagement"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_engagement"] ?? []);
 
                     if (array_key_exists($str_start_day_now_post, $result_metrics)) {
-
-                        $result_metrics[$str_start_day_now_post]["likes"] += $likes;
-                        $result_metrics[$str_start_day_now_post]["reposts"] += $reposts;
-                        $result_metrics[$str_start_day_now_post]["views"] += $views;
-                        $result_metrics[$str_start_day_now_post]["cnt_comments"] += $comments;
+                        $result_metrics[$str_start_day_now_post]["likes"] += $local_metrics["likes"];
+                        $result_metrics[$str_start_day_now_post]["reposts"] += $local_metrics["reposts"];
+                        $result_metrics[$str_start_day_now_post]["views"] += $local_metrics["views"];
+                        $result_metrics[$str_start_day_now_post]["cnt_comments"] += $local_metrics["comments"];
                         $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
-
                     } else {
                         $result_metrics[$str_start_day_now_post] = [
-                            "likes"         => $now_post->likes->count ?? 0,
-                            "reposts"       => $now_post->reposts->count ?? 0,
-                            "views"         => $now_post->views->count ?? 0,
-                            "cnt_comments"  => $now_post->comments->count ?? 0,
+                            "likes"         => $local_metrics["likes"],
+                            "reposts"       => $local_metrics["reposts"],
+                            "views"         => $local_metrics["views"],
+                            "cnt_comments"  => $local_metrics["comments"],
             
                             "subscribers"   => $subscribers,
                             "cnt_posts"     => 1,
@@ -151,17 +149,13 @@ class ProcessVkMetrics implements ShouldQueue
                             "group_id"      => $this->id_group,
                             "date_day_metrics" => $str_start_day_now_post,          
                         ];
-                        
                     }
-                    
-                    
-                    
-
                 }
 
 
             } while( $offset != 0 );
 
+            dd($result_the_most_post);
             // dd($result_metrics);
 
             foreach ($result_metrics as $date => $data) {

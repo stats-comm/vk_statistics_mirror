@@ -8,6 +8,25 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Notifications\UserNotification;
 
+if (! function_exists("determine_the_best_post")) {
+    function determine_the_best_post($best_kit, $new_kit, $name_metric) {
+        // $result_the_most_post[$str_start_day_now_post]["likes"] = [
+        //     "like" => $likes,
+        //     "repost" => $reposts,
+        //     "view" => $views,
+        //     "comment" => $comments,
+        //     "resopnse" => $audience_response,
+        //     "engagement" => $audience_engagement,
+        //     "id_widgets" => $vk_post,
+        //     "hash_widgets" => $hash
+        // ]; 
+        
+        // return list metrics by best metrics
+        
+    }
+}
+
+
 if (! function_exists("convertToDate")) {
     function convertToDate($dateString) {
         // Определяем возможные форматы даты

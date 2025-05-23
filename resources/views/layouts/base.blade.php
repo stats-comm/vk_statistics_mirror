@@ -19,7 +19,12 @@
     
     <link rel="stylesheet" href="{{ asset('css/my.css') }}">
 
-
+    <!-- Put this script tag to the <head> of your page -->
+    <script
+        type="text/javascript"
+        src="https://vk.com/js/api/openapi.js?168"
+        charset="windows-1251"
+    ></script>
 </head>
 
 
