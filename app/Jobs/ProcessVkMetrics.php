@@ -68,6 +68,7 @@ class ProcessVkMetrics implements ShouldQueue
             $user = User::find($this->user_id);
 
             $result_metrics = [];
+            $result_the_most_post = [];
  
             $subscribers = $this->get_count_subscribers($user, $groups_data);
 
@@ -91,7 +92,9 @@ class ProcessVkMetrics implements ShouldQueue
                     throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
                 }
 
-
+                $the_most_post = array();
+                $audience_response = 0; // отклик аудитории
+                $engagement = 0; // вовлеченность
                 $likes = $reposts = $views = $comments =  0;                
                 foreach ($result_posts as $now_post) {
                     $cnt_post ++;
@@ -117,6 +120,15 @@ class ProcessVkMetrics implements ShouldQueue
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
 
+
+                    $local_audience_response = ($likes + $comments + $reposts) / $views;
+                    $audience_response = ($audience_response < $local_audience_response) ? $local_audience_response : $audience_response;
+                    
+                    
+                    $local_engagement = $views / $subscribers;
+                    $engagement = ($engagement < $local_engagement) ? $local_engagement : $engagement;
+
+
                     if (array_key_exists($str_start_day_now_post, $result_metrics)) {
 
                         $result_metrics[$str_start_day_now_post]["likes"] += $likes;
@@ -141,6 +153,10 @@ class ProcessVkMetrics implements ShouldQueue
                         ];
                         
                     }
+                    
+                    
+                    
+
                 }
 
 
