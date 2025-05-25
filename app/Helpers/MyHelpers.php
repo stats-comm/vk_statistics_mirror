@@ -252,10 +252,11 @@ if (! function_exists("write_to_db")) {
 //write the most_best_posts 
 if (!function_exists("write_the_most_popular_posts")) {
     function write_the_most_popular_posts ($databaseName, $data, $metric, $date_day_metrics) {
-        
         if (!array_key_exists("hash", $data)) {
+            dd($data);
             return;
         };
+
 
         $request = DB::table("most_popular_posts")
                         ->where("hash", $data['hash'])
@@ -287,6 +288,7 @@ if (!function_exists("write_the_most_popular_posts")) {
             DB::table('most_popular_posts')
                         ->where('id', $request->id)
                         ->delete();
+            
             DB::table("$databaseName.most_popular_posts")->insert($data);
             
         };

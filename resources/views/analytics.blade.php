@@ -35,6 +35,10 @@
                         <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="views">просмотры</button>
                         <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="comments">комментарии</button>
                         <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="subscribers">подписчики</button>
+                        
+                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="audience_response">охват</button>
+                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="audience_engagement">вовлеченность</button>
+                        
                         <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="reposts">репосты</button>
                         <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
 
@@ -51,7 +55,9 @@
                         <div id="tooltip"></div>
                     </div>
                     <!-- Put this script tag to the place, where the Post block will be -->
-                    <div id='vk_post_-127462529_1200' class="for_vk_element"></div>
+                    <div class="for_vk_element d-flex flex-wrap justify-content-center mt-5 mb-5">
+                        <div id='vk_post_-127462529_1200'></div>
+                    </div>    
                 </div>
             </div>
         </div>

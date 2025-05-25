@@ -4,6 +4,8 @@ const metricsData = {
     list_cnt_comments: {},
     list_reposts: {},
     list_views: {},
+    list_audience_engagement: {},
+    list_audience_response: {},
     list_cnt_posts: {},
     list_subscribers: {}
 };
@@ -135,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function() {
         const buttons = document.querySelectorAll('.btn-outline-info');
         buttons.forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
-
         metric = button.value;
 
         // let sorted_lists;
@@ -145,6 +146,10 @@ document.addEventListener('DOMContentLoaded', function() {
             case 'comments': sorted_lists = getSortedData('list_cnt_comments'); break;
             case 'reposts': sorted_lists = getSortedData('list_reposts'); break;
             case 'views': sorted_lists = getSortedData('list_views'); break;
+
+            case 'audience_response': sorted_lists = getSortedData('list_audience_response'); break;
+            case 'audience_engagement': sorted_lists = getSortedData('list_audience_engagement'); break;
+            
             case 'cnt_posts': sorted_lists = getSortedData('list_cnt_posts'); break;
             case 'subscribers': sorted_lists = getSortedData('list_subscribers'); break;
             default:
@@ -301,9 +306,11 @@ document.addEventListener('DOMContentLoaded', function() {
                     newElement.id = post_id;
                     newElement.className = 'for_vk_element';
 
-                    const container = document.getElementById('AnalytiksContainer');
+
+                    // const container = document.getElementById('AnalytiksContainer');
+                    const container = document.getElementsByClassName('for_vk_element');
                     if (container) {
-                        container.appendChild(newElement);
+                        container[0].appendChild(newElement);
                     }
 
                     VK.Widgets.Post(
@@ -312,6 +319,8 @@ document.addEventListener('DOMContentLoaded', function() {
                         id_post,
                         hash
                     );
+                    // newElement.style.width = '40vw';
+
                 });
 
             // Добавляем подсказки
