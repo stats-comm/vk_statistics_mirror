@@ -284,7 +284,6 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     const date_the_bet_posts =  most_posts[formattedDate];
                     console.log(date_the_bet_posts);
-                    console.log(metric);
                     console.log(date_the_bet_posts[metric][0]);
                     let hash = date_the_bet_posts[metric][0]['hash'];
                     let post_id = date_the_bet_posts[metric][0]['vk_post'];

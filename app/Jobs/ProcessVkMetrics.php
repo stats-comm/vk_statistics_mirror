@@ -131,6 +131,14 @@ class ProcessVkMetrics implements ShouldQueue
                     $result_the_most_post[$str_start_day_now_post]["audience_response"] = (($result_the_most_post[$str_start_day_now_post]["audience_response"]["audience_response"] ?? 0) < $local_metrics["audience_response"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_response"] ?? []);
                     $result_the_most_post[$str_start_day_now_post]["audience_engagement"] = (($result_the_most_post[$str_start_day_now_post]["audience_engagement"]["audience_engagement"] ?? 0) < $local_metrics["audience_engagement"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_engagement"] ?? []);
 
+                    if ($result_the_most_post[$str_start_day_now_post]["likes"] == [] && $offset>100 ) {
+                        print_r( "пост вк " . $local_metrics["vk_post"]);
+                        print_r( "likes now: " . $now_post->likes->count ?? 0 );
+                        print_r( "max from list: " . ($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0));
+                        // dd("likes now: " . $now_post->likes->count ?? 0 . " max from list: " . ($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0));
+                        dd($now_post);
+                    }
+
                     if (array_key_exists($str_start_day_now_post, $result_metrics)) {
                         $result_metrics[$str_start_day_now_post]["likes"] += $local_metrics["likes"];
                         $result_metrics[$str_start_day_now_post]["reposts"] += $local_metrics["reposts"];
