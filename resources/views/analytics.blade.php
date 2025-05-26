@@ -31,16 +31,16 @@
                     <!-- Кнопки метрик -->
                     <div class="d-flex flex-wrap justify-content-center mb-4">
 
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="likes">лайки</button>
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="views">просмотры</button>
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="comments">комментарии</button>
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="subscribers">подписчики</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="likes">лайки</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="views">просмотры</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="comments">комментарии</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="subscribers">подписчики</button>
                         
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="audience_response">охват</button>
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="audience_engagement">вовлеченность</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="audience_response">охват</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="audience_engagement">вовлеченность</button>
                         
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="reposts">репосты</button>
-                        <button type="button" class="btn btn-outline-info mx-2 metric-btn" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="reposts">репосты</button>
+                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
 
                     </div>
                     
@@ -70,7 +70,6 @@
     <script type="text/javascript">
         window.groups = @json($groups);
         window.valid_groups_most_posts = @json($valid_groups_most_posts);
-        window.notifications = @json($notifications);
         window.groups_subscribers = @json($groups_subscribers);
 
         document.getElementById('dateRange').addEventListener('input', function() {

@@ -140,6 +140,9 @@ class ProcessVkMetrics implements ShouldQueue
                         $result_metrics[$str_start_day_now_post]["views"] += $local_metrics["views"];
                         $result_metrics[$str_start_day_now_post]["cnt_comments"] += $local_metrics["comments"];
 
+                        $result_metrics[$str_start_day_now_post]["audience_response"] += $local_metrics["audience_response"];
+                        $result_metrics[$str_start_day_now_post]["audience_engagement"] += $local_metrics["audience_engagement"];
+
                         $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
 
                     } else {   

@@ -92,8 +92,9 @@ class MetricsController extends Controller
                 vk_groups_metrics.views as views,
                 vk_groups_metrics.cnt_comments as cnt_comments,
                 vk_groups_metrics.cnt_posts as cnt_posts,
-                vk_groups_metrics.date_day_metrics as date_day_metrics
-                
+                vk_groups_metrics.date_day_metrics as date_day_metrics,
+                vk_groups_metrics.audience_engagement as audience_engagement,
+                vk_groups_metrics.audience_response as audience_response
 
             FROM `users_groups` as users_groups
                 LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
@@ -166,15 +167,14 @@ class MetricsController extends Controller
             }
             $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
         }
-        show_defects();
-        $notifications = $user->unreadNotifications;
-        showNotifications();
         
+        // dd($sorted_groups);
+
         return view('analytics', [
             'groups'        => $sorted_groups,
             'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
             'groups_subscribers' => $groups_subscribers,
-            'notifications' => $notifications,
+            // 'notifications' => $notifications,
         ]);
     }
 

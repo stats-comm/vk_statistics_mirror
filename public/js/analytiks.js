@@ -16,6 +16,10 @@ let likes = 0;
 let cnt_comments = 0;
 let reposts = 0;
 let views = 0;
+
+let audience_response = 0;
+let audience_engagement = 0;
+
 let cnt_posts = 0;
 let subscribers = 0;
 
@@ -76,6 +80,10 @@ document.addEventListener('DOMContentLoaded', function() {
             metricsData.list_cnt_comments[customValue].splice(0, metricsData.list_cnt_comments[customValue].length);
             metricsData.list_reposts[customValue].splice(0, metricsData.list_reposts[customValue].length);
             metricsData.list_views[customValue].splice(0, metricsData.list_views[customValue].length);
+            
+            metricsData.list_audience_response[customValue].splice(0, metricsData.list_audience_response[customValue].length);
+            metricsData.list_audience_engagement[customValue].splice(0, metricsData.list_audience_engagement[customValue].length);
+            
             metricsData.list_cnt_posts[customValue].splice(0, metricsData.list_cnt_posts[customValue].length);
             metricsData.list_subscribers[customValue].splice(0, metricsData.list_subscribers[customValue].length);
         }
@@ -104,6 +112,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     metricsData.list_cnt_comments[customValue] = [];
                     metricsData.list_reposts[customValue] = [];
                     metricsData.list_views[customValue] = [];
+                    
+                    metricsData.list_audience_response[customValue] = [];
+                    metricsData.list_audience_engagement[customValue] = [];
+                    
                     metricsData.list_cnt_posts[customValue] = [];
                     metricsData.list_subscribers[customValue] = [];
                 }
@@ -118,6 +130,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 cnt_comments += metricsDateItem['cnt_comments'];
                 reposts += metricsDateItem['reposts'];
                 views += metricsDateItem['views'];
+
+                audience_engagement += metricsDateItem['audience_engagement'];
+                audience_response += metricsDateItem['audience_response'];
+
                 cnt_posts += metricsDateItem['cnt_posts'];
                 subscribers += metricsDateItem['subscribers'];
 
@@ -125,6 +141,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 metricsData.list_cnt_comments[customValue].push({ date, value: metricsDateItem['cnt_comments'] });
                 metricsData.list_reposts[customValue].push({ date, value: metricsDateItem['reposts'] });
                 metricsData.list_views[customValue].push({ date, value: metricsDateItem['views'] });
+                
+                metricsData.list_audience_response[customValue].push({ date, value: metricsDateItem['audience_response'] });
+                metricsData.list_audience_engagement[customValue].push({ date, value: metricsDateItem['audience_engagement'] });
+
                 metricsData.list_cnt_posts[customValue].push({ date, value: metricsDateItem['cnt_posts'] });
                 metricsData.list_subscribers[customValue].push({ date, value: metricsDateItem['subscribers'] });
             }
