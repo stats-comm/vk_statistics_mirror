@@ -124,12 +124,12 @@ class ProcessVkMetrics implements ShouldQueue
                     $local_metrics["hash"] = $now_post->hash;
 
                     // определяем набор лучших постов по всем доустпным критериям
-                    $result_the_most_post[$str_start_day_now_post]["likes"] = (($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0) < $local_metrics["likes"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["likes"] ?? []);
-                    $result_the_most_post[$str_start_day_now_post]["reposts"] = (($result_the_most_post[$str_start_day_now_post]["reposts"]["reposts"] ?? 0) < $local_metrics["reposts"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["reposts"] ?? []);
-                    $result_the_most_post[$str_start_day_now_post]["views"] = (($result_the_most_post[$str_start_day_now_post]["views"]["views"] ?? 0) < $local_metrics["views"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["views"] ?? []);
-                    $result_the_most_post[$str_start_day_now_post]["comments"] = (($result_the_most_post[$str_start_day_now_post]["comments"]["comments"] ?? 0) < $local_metrics["comments"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["comments"] ?? []);
-                    $result_the_most_post[$str_start_day_now_post]["audience_response"] = (($result_the_most_post[$str_start_day_now_post]["audience_response"]["audience_response"] ?? 0) < $local_metrics["audience_response"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_response"] ?? []);
-                    $result_the_most_post[$str_start_day_now_post]["audience_engagement"] = (($result_the_most_post[$str_start_day_now_post]["audience_engagement"]["audience_engagement"] ?? 0) < $local_metrics["audience_engagement"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_engagement"] ?? []);
+                    $result_the_most_post[$str_start_day_now_post]["likes"] = (($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0) < $local_metrics["likes"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["likes"] ?? $local_metrics);
+                    $result_the_most_post[$str_start_day_now_post]["reposts"] = (($result_the_most_post[$str_start_day_now_post]["reposts"]["reposts"] ?? 0) < $local_metrics["reposts"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["reposts"] ?? $local_metrics);
+                    $result_the_most_post[$str_start_day_now_post]["views"] = (($result_the_most_post[$str_start_day_now_post]["views"]["views"] ?? 0) < $local_metrics["views"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["views"] ?? $local_metrics);
+                    $result_the_most_post[$str_start_day_now_post]["comments"] = (($result_the_most_post[$str_start_day_now_post]["comments"]["comments"] ?? 0) < $local_metrics["comments"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["comments"] ?? $local_metrics);
+                    $result_the_most_post[$str_start_day_now_post]["audience_response"] = (($result_the_most_post[$str_start_day_now_post]["audience_response"]["audience_response"] ?? 0) < $local_metrics["audience_response"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_response"] ?? $local_metrics);
+                    $result_the_most_post[$str_start_day_now_post]["audience_engagement"] = (($result_the_most_post[$str_start_day_now_post]["audience_engagement"]["audience_engagement"] ?? 0) < $local_metrics["audience_engagement"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_engagement"] ?? $local_metrics);
 
 
                     
@@ -142,7 +142,8 @@ class ProcessVkMetrics implements ShouldQueue
 
                         $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
 
-                    } else {                        
+                    } else {   
+                  
                         $result_metrics[$str_start_day_now_post] = [
                             "likes"         => $local_metrics["likes"],
                             "reposts"       => $local_metrics["reposts"],
@@ -163,11 +164,11 @@ class ProcessVkMetrics implements ShouldQueue
 
 
             } while( $offset != 0 );
-
+            // dd($result_the_most_post);
             foreach ($result_the_most_post as $date => $data_metrics) {
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');
-                            
+                           
                 write_the_most_popular_posts($this->databaseName, $data_metrics["likes"], "likes", $formattedDate);
                 write_the_most_popular_posts($this->databaseName, $data_metrics["reposts"], "reposts", $formattedDate);
                 write_the_most_popular_posts($this->databaseName, $data_metrics["views"], "views", $formattedDate);
@@ -181,15 +182,19 @@ class ProcessVkMetrics implements ShouldQueue
                 
                 write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
             }
-            $user->notify(new UserNotification("Метрики обновлены!"));
+            $user->notify(new UserNotification("Метрики $groups_data->name обновлены!"));
                 
         } catch (DecryptException $error) {
             $user->notify(new UserNotification("Возникла ошибка расшифрования токена"));
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
         } catch (ErrorException $error) {
-            dd("error");
+            // dd("error");
             $user->notify(new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
+        } catch (Exception $error) {
+            // Обработка других исключений
+            $user->notify(new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
         }
 
     }
