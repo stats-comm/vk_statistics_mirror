@@ -138,6 +138,7 @@ class MetricsController extends Controller
             WHERE `users_groups`.user_id = ?", [$user_id]);
         
         $valid_groups_most_posts = [];
+        
         foreach ($groups_most_posts as $group) {
             if (!in_array(null, (array)$group, true)) {
                 $valid_groups_most_posts[] = (array) $group; 
@@ -165,7 +166,6 @@ class MetricsController extends Controller
             }
             $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
         }
-
         show_defects();
         $notifications = $user->unreadNotifications;
         showNotifications();

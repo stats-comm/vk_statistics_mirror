@@ -9,7 +9,6 @@ const metricsData = {
     list_cnt_posts: {},
     list_subscribers: {}
 };
-var most_posts;
 var metric;
 var old_post_id = "vk_post_-127462529_1200";
 // Инициализация счетчиков
@@ -84,8 +83,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function toggleActive(button) {
         const customValue = button.getAttribute('value');
-        most_posts = valid_groups_most_posts[customValue];
-        console.log(most_posts);
+
         likes = 0;
         cnt_comments = 0;
         reposts = 0;
@@ -286,10 +284,10 @@ document.addEventListener('DOMContentLoaded', function() {
                     const day = String(d.date.getDate()).padStart(2, '0');
 
                     const formattedDate = `${year}-${month}-${day}`;
+                    const date_the_bet_posts = valid_groups_most_posts[data.group][formattedDate];
 
-                    const date_the_bet_posts =  most_posts[formattedDate];
                     console.log(date_the_bet_posts);
-                    console.log(date_the_bet_posts[metric][0]);
+
                     let hash = date_the_bet_posts[metric][0]['hash'];
                     let post_id = date_the_bet_posts[metric][0]['vk_post'];
                     const parts = post_id.split('_');
