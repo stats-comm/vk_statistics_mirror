@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Illuminate\Support\Facades\Auth;
+use App\Notifications\UserNotification;
 
 class DefineRoleMiddleware
 {
@@ -16,21 +17,15 @@ class DefineRoleMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        
+        $user = Auth::user();
+
         if (Auth::user()->role === ('admin')) {
             return $next($request);  
+        }elseif (Auth::user()->role === ('demo') && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
+            $user->notify(new UserNotification("Статус аккаунта: DEMO, удалять записи запрещено!"));
+            return redirect('home');     
         } else {
             return redirect('home');     
         }    
-
-        // if (Auth::user()->role === ('user')) {
-        //     if ($request->is('groups') || $request->routeIs('groups.index')) {
-        //         return $next($request);  
-        //     }
-        //     return redirect('groups'); 
-        // } elseif (Auth::user()->role === ('admin')) {
-        //     // dd('Middleware admin');
-        //     return redirect()->route("admin.index");    
-        // }
     }
 }

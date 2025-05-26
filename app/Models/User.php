@@ -22,6 +22,7 @@ class User extends Authenticatable implements MustVerifyEmail
         'login',
         'email',
         'password',
+        'role',
         // 'vk_access_token',
         // 'bdate', 
         // 'vk_user_id',

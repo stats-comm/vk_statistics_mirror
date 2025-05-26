@@ -101,14 +101,13 @@ class AuthController extends Controller
                 throw new ErrorException("User_exist");
             }
 
-
             $user = User::create([
                 'name'              => $email,
                 'login'             => $email,
                 'email'             => $email,
                 'role'              => $role,
                 'password'          => bcrypt($request['password']),
-                'allowed_count_groups' => 1, // разрешенное количество групп
+                'allowed_count_groups' => 3, // разрешенное количество групп
             ]);
             
             auth('web') -> login($user);
