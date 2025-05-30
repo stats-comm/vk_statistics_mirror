@@ -101,7 +101,7 @@ class ProcessVkMetrics implements ShouldQueue
                     if ($pinned_post > 1) {
                         $offset = 0;
                         break;
-                    };
+                    }
  
                     if ($time_interval_days < $days_ago) {
                         $pinned_post += 1;
@@ -110,7 +110,18 @@ class ProcessVkMetrics implements ShouldQueue
                     $start_day_now_post = clone $date_post; 
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
-                    
+                    $address_post = $now_post->from_id . "_" . $now_post->id;
+
+                    if (!isset($now_post->hash)) {    
+                        // получить хэш этого поста, если не пришел;
+                        $parametrs          = "posts=$address_post&v=5.199";
+                        $response_posts     = connect_to_vk_api("wall.getById", $parametrs, $this->vk_access_token);            
+                        $result_this_post       = json_decode($response_posts[0]);
+                        $hash = $result_this_post->response->items[0]->hash;
+                    } else {
+                        $hash = $now_post->hash;    
+                    }
+
                     $local_metrics["likes"] = $now_post->likes->count ?? 0;
                     $local_metrics["reposts"] = $now_post->reposts->count ?? 0;
                     $local_metrics["views"] = $now_post->views->count ?? 0;
@@ -120,8 +131,8 @@ class ProcessVkMetrics implements ShouldQueue
                     $local_metrics["date_post"] = $str_start_day_now_post;
                     $local_metrics["audience_response"] = round(($local_metrics["likes"] + $local_metrics["comments"] + $local_metrics["reposts"]) / $local_metrics["views"], 10);
                     $local_metrics["audience_engagement"] = round($local_metrics["views"] / $subscribers, 10);
-                    $local_metrics["vk_post"] = "vk_post_" . $now_post->from_id . "_" . $now_post->id;
-                    $local_metrics["hash"] = $now_post->hash;
+                    $local_metrics["vk_post"] = "vk_post_" . $address_post;
+                    $local_metrics["hash"] = $hash;
 
                     // определяем набор лучших постов по всем доустпным критериям
                     $result_the_most_post[$str_start_day_now_post]["likes"] = (($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0) < $local_metrics["likes"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["likes"] ?? $local_metrics);
