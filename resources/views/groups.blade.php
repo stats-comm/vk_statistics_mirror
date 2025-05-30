@@ -72,12 +72,12 @@
                             <tr>
                                 <th scope="row">{{ $key + 1 }}</th>
                                 <td class="group-name-cell">{{ $group->name                 }}</td>
-                                <td>{{ $group->likes                }}</td>
-                                <td>{{ $group->views                }}</td>
-                                <td>{{ $group->cnt_comments         }}</td>
-                                <td>{{ $group->subscribers          }}</td>
-                                <td>{{ $group->cnt_posts            }}</td>
-                                <td>{{ $group->date_start           }}<br>
+                                <td class="text-center">{{ $group->likes                }}</td>
+                                <td class="text-center">{{ $group->views                }}</td>
+                                <td class="text-center"> {{ $group->cnt_comments         }}</td>
+                                <td class="text-center">{{ $group->subscribers          }}</td>
+                                <td class="text-center">{{ $group->cnt_posts            }}</td>
+                                <td class="text-center">{{ $group->date_start           }}<br>
                                     {{ $group->date_end             }}
                                 </td>
                                 <td>
