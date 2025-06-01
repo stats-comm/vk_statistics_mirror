@@ -48,7 +48,8 @@ class MetricsController extends Controller
         $valid_groups = [];
 
         foreach ($groups as $group) {
-            if (!in_array(null, (array)$group, true)) {
+            
+            // if (!in_array(null, (array)$group, true)) {
 
                 $date_end   = new DateTime($groups[0]->timestamp);
                 $date_start = new DateTime($groups[0]->timestamp);
@@ -64,9 +65,9 @@ class MetricsController extends Controller
 
                 $valid_groups[] = $group; 
 
-            } else {
-                $message = $message . ' Есть некорректные записи. Обновите группы!';
-            };
+            // } else {
+            //     $message = $message . ' Есть некорректные записи. Обновите группы!';
+            // };
         }  
         show_defects();
         $notifications = $user->unreadNotifications;
