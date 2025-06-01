@@ -28,36 +28,56 @@
 
                 <!-- Блок с аналитикой -->
                 <div class="col-sm-10" id="AnalytiksContainer">
-                    <!-- Кнопки метрик -->
-                    <div class="d-flex flex-wrap justify-content-center mb-4">
-
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="likes">лайки</button>
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="views">просмотры</button>
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="comments">комментарии</button>
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="subscribers">подписчики</button>
-                        
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="audience_response">охват</button>
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="audience_engagement">вовлеченность</button>
-                        
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="reposts">репосты</button>
-                        <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
-
-                    </div>
                     
-                    <!-- График -->
-                    <div class="d-flex flex-wrap justify-content-center mb-4">
-                        <label for="dateRange">Выберите диапазон дней:</label>
-                        <input type="range" id="dateRange" min="1" max="60" value="60">
-                        <span id="rangeValue">60 дней</span>
+                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link p-0 px-4 active " id="wall-tab" data-bs-toggle="tab" data-bs-target="#wall" type="button" role="tab" aria-controls="wall" aria-selected="true"><span>Метрики стены</span></button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link p-0 px-4" id="subs-tab" data-bs-toggle="tab" data-bs-target="#subs" type="button" role="tab" aria-controls="subs" aria-selected="false"><span>Метрики пользователей</span></button>
+                        </li>
+                    </ul>
+                    <!-- метрики стены -->
+                    <div class="tab-content" id="myTabContent">
+
+                        <aside class="tab-pane active" id="wall" role="tabpanel" aria-labelledby="wall-tab">
+                            <!-- Кнопки метрик -->
+                            <div class="d-flex flex-wrap justify-content-center mb-4">
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="likes">лайки</button>
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="views">просмотры</button>
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="comments">комментарии</button>
+                                
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="audience_response">охват</button>
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="audience_engagement">вовлеченность</button>
+                                
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="reposts">репосты</button>
+                                <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
+                            </div>
+                            
+                            <!-- График стены -->
+                            <div class="d-flex flex-wrap justify-content-center mb-4">
+                                <label for="dateRange">Выберите диапазон дней:</label>
+                                <input type="range" id="dateRange" min="1" max="60" value="60">
+                                <span id="rangeValue">60 дней</span>
+                            </div>
+                            <div class="chart-container"  style="width: 100%; height: 400px;">
+                                <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
+                                <div id="tooltip"></div>
+                            </div>
+
+                            <div class="for_vk_element d-flex flex-wrap justify-content-center mt-5 mb-5">
+                                <div id='vk_post_-127462529_1200'></div>
+                            </div>  
+                        </aside>
+
+                        <aside class="tab-pane fade" id="subs" role="tabpanel" aria-labelledby="subs-tab">
+                            <div class="chart-container"  style="width: 100%; height: 400px;">
+                                <svg id="mapChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
+                                <div id="tooltip"></div>
+                            </div>    
+                        </aside>
                     </div>
-                    <div class="chart-container"  style="width: 100%; height: 400px;">
-                        <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
-                        <div id="tooltip"></div>
-                    </div>
-                    <!-- Put this script tag to the place, where the Post block will be -->
-                    <div class="for_vk_element d-flex flex-wrap justify-content-center mt-5 mb-5">
-                        <div id='vk_post_-127462529_1200'></div>
-                    </div>    
+
                 </div>
             </div>
         </div>
@@ -71,12 +91,30 @@
         window.groups = @json($groups);
         window.valid_groups_most_posts = @json($valid_groups_most_posts);
         window.groups_subscribers = @json($groups_subscribers);
+        window.groups_subscribers_data = @json($groups_subscribers_data);
 
         document.getElementById('dateRange').addEventListener('input', function() {
             const days = this.value;
             document.getElementById('rangeValue').textContent = `${days} дней`;
             updateChart(days);
         });
+
+        document.addEventListener('DOMContentLoaded', function() {
+        // Обработчик события для переключения вкладок
+            document.getElementById('subs-tab').addEventListener('shown.bs.tab', function() {
+                create_map();
+            });
+
+            // Вызов функции при загрузке страницы, если вкладка активна
+            if (document.querySelector('#subs-tab').classList.contains('active')) {
+                create_map();
+            }
+        });
+
+    </script>
+
+    <script type="text/javascript">
+        
     </script>
 
 @endsection

@@ -168,7 +168,8 @@ if (! function_exists("get_users_group")) {
             SELECT 
                 users_groups.group_id as group_id,
                 users_groups.user_id as user_id,
-                groups.name as name,                    
+                groups.name as name, 
+                VK_subscribers_metrics.demography as demography, 
                 MAX(vk_groups_metrics.time_interval_days) as time_interval_days,
                 MAX(vk_groups_metrics.timestamp) as timestamp,
                 MAX(vk_groups_metrics.subscribers) as subscribers,
@@ -180,13 +181,16 @@ if (! function_exists("get_users_group")) {
                 
             FROM $databaseName.`users_groups` as users_groups
                 LEFT JOIN $databaseName.`vk_groups_metrics` ON $databaseName.`vk_groups_metrics`.group_id = $databaseName.`users_groups`.group_id
+                LEFT JOIN $databaseName.`VK_subscribers_metrics` ON $databaseName.`VK_subscribers_metrics`.group_id = $databaseName.`users_groups`.group_id
                 LEFT JOIN $databaseName.`groups` ON $databaseName.`groups`.id = $databaseName.`users_groups`.group_id    
-            WHERE $databaseName.`users_groups`.user_id = ?
+                
+                WHERE $databaseName.`users_groups`.user_id = ?
 
             GROUP BY 
                 $databaseName.`users_groups`.group_id,
                 $databaseName.`groups`.name,
-                $databaseName.`users_groups`.user_id", [$user_id]);
+                $databaseName.`users_groups`.user_id,
+                $databaseName.`VK_subscribers_metrics`.demography", [$user_id]);
                 
         return $users_groups; 
     }

@@ -9,6 +9,9 @@ const metricsData = {
     list_cnt_posts: {},
     list_subscribers: {}
 };
+
+const cnt_subscribers_on_cities = [];
+
 var metric;
 var old_post_id = "vk_post_-127462529_1200";
 // Инициализация счетчиков
@@ -86,6 +89,46 @@ document.addEventListener('DOMContentLoaded', function() {
             
             metricsData.list_cnt_posts[customValue].splice(0, metricsData.list_cnt_posts[customValue].length);
             metricsData.list_subscribers[customValue].splice(0, metricsData.list_subscribers[customValue].length);
+                        
+            fetch('js/russia-cities.json')
+            .then(response => response.json())
+            .then(russiaCities => {
+                // Перебор населенных пунктов из demography
+                let demography = JSON.parse(groups_subscribers_data[customValue]["demography"]) ;
+                for (const city in demography) {
+                    if (demography.hasOwnProperty(city)) {
+                        // Поиск населенного пункта в данных из russia-cities.json
+                        const foundCity = russiaCities.find(item => item.name === city);
+                        if (foundCity) {
+                            const iso_3166 = foundCity["region"]["iso_3166-2"];
+                            if (cnt_subscribers_on_cities.hasOwnProperty(iso_3166)) {
+                                cnt_subscribers_on_cities[iso_3166] -= demography[city];
+                                if (cnt_subscribers_on_cities[iso_3166] <= 0) {
+                                    delete cnt_subscribers_on_cities[iso_3166];
+                                }
+                            }                            
+                        } else {
+                            if (cnt_subscribers_on_cities.hasOwnProperty("-")) {
+                                cnt_subscribers_on_cities["-"] -= demography[city];
+                            }   
+                        }
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при загрузке файла:', error);
+            }); 
+        
+        }
+
+    }
+    
+    
+    function cleanZeroRegions() {
+       for (const region in cnt_subscribers_on_cities) {
+            if (cnt_subscribers_on_cities[region] === 0) {
+                delete cnt_subscribers_on_cities[region];
+            }
         }
     }
 
@@ -102,9 +145,44 @@ document.addEventListener('DOMContentLoaded', function() {
         if (button.classList.contains("active")) {
             reload_metrics(customValue);
             button.classList.remove('active');
+            
         } else {
             button.classList.add('active');
             console.log("Выбрана группа: " + customValue);
+            
+            let demography = JSON.parse(groups_subscribers_data[customValue]["demography"]) ;
+            
+            fetch('js/russia-cities.json')
+            .then(response => response.json())
+            .then(russiaCities => {
+                // Перебор населенных пунктов из demography
+                let iso_3166;
+                        
+                for (const city in demography) {
+                    if (demography.hasOwnProperty(city)) {
+                        // Поиск населенного пункта в данных из russia-cities.json
+                        const foundCity = russiaCities.find(item => item.name === city);
+                        if (foundCity) {
+                            iso_3166 = foundCity["region"]["iso_3166-2"];
+                            if (cnt_subscribers_on_cities.hasOwnProperty(iso_3166)) {
+                                cnt_subscribers_on_cities[iso_3166] += demography[city];
+                            } else {
+                                cnt_subscribers_on_cities[iso_3166] = demography[city];
+                            }                            
+                            // console.log(`Населенный пункт: ${city}, Найден в данных:`, foundCity);
+                        } else {
+                            if (cnt_subscribers_on_cities.hasOwnProperty("-")) {
+                                cnt_subscribers_on_cities["-"] += demography[city];
+                            } else {
+                                cnt_subscribers_on_cities["-"] = demography[city];
+                            }    
+                        }
+                    }
+                }
+            })
+            .catch(error => {
+                console.error('Ошибка при загрузке файла:', error);
+            }); 
 
             for (const [metricsKey, metricsDateItem] of Object.entries(groups[customValue])) {
                 if (!metricsData.list_likes[customValue]) {
@@ -149,6 +227,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 metricsData.list_subscribers[customValue].push({ date, value: metricsDateItem['subscribers'] });
             }
         }
+        create_map();
     }
 
     window.get_metrics = function get_metrics(button) {
@@ -187,8 +266,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
-
-
     function getSortedData(metric) {
         const data = metricsData[metric];
 
@@ -200,7 +277,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.createAxes = function createAxes(dataSets) {
         // Очищаем предыдущий график
-        d3.select("svg").selectAll("*").remove();
+        d3.select("#metricsChart").selectAll("*").remove();
 
         // Получаем размеры контейнера
         const container = document.querySelector('.chart-container');
@@ -371,10 +448,79 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     }
 
-    
+    window.create_map = function create_map () {
+
+        cleanZeroRegions();
+
+        d3.select("#subs").selectAll("svg").remove();
+        
+        const container = document.querySelector('#subs .chart-container');
+        const width = container ? container.clientWidth : 800;
+        const height = container ? container.clientHeight : 800;
 
 
-    function create_demographics (dataSets) {
+        var svg = d3.select("#subs .chart-container").append("svg") 
+            .attr("viewBox", `0 0 ${width} ${height}`)    
+            .attr("width", width)
+            .attr("height", height);
+
+        var projection = d3.geoAlbers() 
+            .rotate([-105, 0])
+            .center([-10, 65])
+            .parallels([52, 64])
+            .scale(700)
+            .translate([width / 2, height / 2]);
+
+        var path = d3.geoPath().projection(projection);
+
+        Promise.all([            
+            d3.json("js/russia_1e-7sr.json"),
+            d3.csv("js/accidents.csv")
+        ]).then(function(files) {
+            var map = files[0];
+
+            console.log(cnt_subscribers_on_cities);
+
+            const colorScale = d3.scaleLinear()
+                .domain([0, d3.max(Object.values(cnt_subscribers_on_cities))]) // Диапазон значений
+                .range(["#222", "#fff"]); // Диапазон цветов от темного к светлому
+
             
+            svg.append("g")
+                .attr("class", "my-5 region")
+                .selectAll("path")
+                .data(topojson.feature(map, map.objects.russia).features)
+                .enter().append("path")
+                .attr("d", path)
+                .style("fill", function (d) {
+                    // Получение значения для региона или значение по умолчанию
+                    const regionValue = cnt_subscribers_on_cities[d.properties.region] || 0;
+                    if (regionValue === 0) {
+                        return "#222";
+                    }
+                    return colorScale(regionValue);
+                })
+                .style("stroke", "#ccc")
+                .style("stroke-width", "0.5px")
+                .style("opacity", 0.8)
+                
+                
+                // .on("click", function(event, d) {
+                //     var currentColor = d3.select(this).style("fill");
+                //     var isWhite = currentColor === "rgb(255, 255, 255)";
+                //     var newColor = isWhite ? "#222" : "white";
+                    
+                //     d3.select(this)
+                //         .transition() // Начинаем переход
+                //         .duration(200) // Длительность перехода в миллисекундах
+                //         .style("fill", newColor); 
+                // });
+
+                window.addEventListener('resize', function() {
+                    create_map();
+                });
+        }).catch(function(error) {
+            console.error("Error loading the files:", error);
+        });    
     }
 });

@@ -167,14 +167,40 @@ class MetricsController extends Controller
             }
             $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
         }
+        $groups_subscribers_data = DB::select("
+            SELECT 
+                `users_groups`.`group_id`,
+                `VK_subscribers_metrics`.`percent_womens`,
+                `VK_subscribers_metrics`.`percent_mens`,
+                `VK_subscribers_metrics`.`percent_inspecified`,
+                `VK_subscribers_metrics`.`demography`,
+                `VK_subscribers_metrics`.`age_distribution`,
+                `groups`.`screen_name`,
+                `groups`.`name`
+
+            FROM `users_groups`
+                LEFT JOIN `VK_subscribers_metrics` ON `VK_subscribers_metrics`.`group_id` = `users_groups`.`group_id`
+                LEFT JOIN `groups` ON `groups`.`id` = `users_groups`.`group_id`
+            WHERE 
+                `user_id` = ?", [$user_id]);
         
-        // dd($sorted_groups);
+        $sorted_groups_subscribers_data = [];
+
+        foreach ($groups_subscribers_data as $data) {
+            $name = $data->name;
+
+            if (!isset($sorted_groups_subscribers_data[$name])) {
+                $sorted_groups_subscribers_data[$name] = $data;
+            }
+
+        }
+        
 
         return view('analytics', [
             'groups'        => $sorted_groups,
             'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
             'groups_subscribers' => $groups_subscribers,
-            // 'notifications' => $notifications,
+            'groups_subscribers_data' => $sorted_groups_subscribers_data,
         ]);
     }
 
@@ -373,10 +399,23 @@ class MetricsController extends Controller
                 //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
                 // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
                 //$jobId = ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
+                if ($group->demography == null)
+                {
+                    $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
+                    $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
+                    // dispatch_sync($job);
+                    
+                    DB::table("jobs") 
+                        ->where("id", $now_job_id)
+                        ->update(["user_id" => $user_id]);
+                    
+                    $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
+                }
+
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
                 $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);
                 // dispatch_sync($job);
-
+                
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);

@@ -421,6 +421,9 @@ line{
 
 
 /* аналитика ++ */
+#myTabContent aside{
+    background-color: transparent !important;
+}
 
 .chart-container {
     width: 100%;

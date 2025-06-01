@@ -21,12 +21,12 @@
                 <input class="form-control" type="text" name="date" id="date" placeholder="введите количество дней">
             </div>
 
-            <!-- <div class="form-check mb-3">
+            <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" name="take_demographics" value="No" id="flexCheckIndeterminate">
                 <label class="form-check-label" for="flexCheckIndeterminate">
-                    Подписчики
+                    Собирать подписчиков
                 </label>
-            </div> -->
+            </div>
             <button type="submit" class="btn btn-outline-info w-100" name="add" value="add">Добавить группу</button>
         </form>
 
