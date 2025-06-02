@@ -136,7 +136,8 @@ class ProcessVkDemographics implements ShouldQueue
                     }  
                 }
 
-                $start_from = $result_id_users_this_group->response->next_from;                 
+                $start_from = $result_id_users_this_group->response->next_from;
+                sleep(1);                 
             } while (!$start_from == "");
             
             $cnt_subscribers = $inspecified_floor + $female + $male;
