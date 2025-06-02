@@ -435,7 +435,7 @@ document.addEventListener('DOMContentLoaded', function() {
         var svg = d3.select("#subs .chart-container")
             .append("svg")
             .attr("width", width)
-            .attr("height", height*1.5)
+            .attr("height", height*2)
             .attr("viewBox", `0 0 ${width} ${height}`)    
             .attr("preserveAspectRatio", "xMidYMid meet");
 
