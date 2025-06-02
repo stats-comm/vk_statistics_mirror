@@ -79,50 +79,28 @@ document.addEventListener('DOMContentLoaded', function() {
 
     function reload_metrics(customValue) {
         if (metricsData.list_likes[customValue]) {
-            metricsData.list_likes[customValue].splice(0, metricsData.list_likes[customValue].length);
-            metricsData.list_cnt_comments[customValue].splice(0, metricsData.list_cnt_comments[customValue].length);
-            metricsData.list_reposts[customValue].splice(0, metricsData.list_reposts[customValue].length);
-            metricsData.list_views[customValue].splice(0, metricsData.list_views[customValue].length);
-            
-            metricsData.list_audience_response[customValue].splice(0, metricsData.list_audience_response[customValue].length);
-            metricsData.list_audience_engagement[customValue].splice(0, metricsData.list_audience_engagement[customValue].length);
-            
-            metricsData.list_cnt_posts[customValue].splice(0, metricsData.list_cnt_posts[customValue].length);
-            metricsData.list_subscribers[customValue].splice(0, metricsData.list_subscribers[customValue].length);
-                        
-            fetch('js/russia-cities.json')
-            .then(response => response.json())
-            .then(russiaCities => {
-                // Перебор населенных пунктов из demography
-                let demography = JSON.parse(groups_subscribers_data[customValue]["demography"]) ;
-                for (const city in demography) {
-                    if (demography.hasOwnProperty(city)) {
-                        // Поиск населенного пункта в данных из russia-cities.json
-                        const foundCity = russiaCities.find(item => item.name === city);
-                        if (foundCity) {
-                            const iso_3166 = foundCity["region"]["iso_3166-2"];
-                            if (cnt_subscribers_on_cities.hasOwnProperty(iso_3166)) {
-                                cnt_subscribers_on_cities[iso_3166] -= demography[city];
-                                if (cnt_subscribers_on_cities[iso_3166] <= 0) {
-                                    delete cnt_subscribers_on_cities[iso_3166];
-                                }
-                            }                            
-                        } else {
-                            if (cnt_subscribers_on_cities.hasOwnProperty("-")) {
-                                cnt_subscribers_on_cities["-"] -= demography[city];
-                            }   
-                        }
-                    }
-                }
-            })
-            .catch(error => {
-                console.error('Ошибка при загрузке файла:', error);
-            }); 
-        
-        }
+            // Очистка данных метрик
+            clearMetricsData(customValue);
 
+            // Обновление данных подписчиков
+            updateSubscriberData(customValue, false);
+        }
     }
-    
+
+    // Вспомогательная функция для очистки данных метрик
+    function clearMetricsData(customValue) {
+        const metricsKeys = [
+            'list_likes', 'list_cnt_comments', 'list_reposts', 'list_views',
+            'list_audience_response', 'list_audience_engagement',
+            'list_cnt_posts', 'list_subscribers'
+        ];
+
+        metricsKeys.forEach(key => {
+            if (metricsData[key][customValue]) {
+                metricsData[key][customValue] = [];
+            }
+        });
+    }
     
     function cleanZeroRegions() {
        for (const region in cnt_subscribers_on_cities) {
@@ -132,15 +110,75 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    function resetMetrics () {
+        likes = cnt_comments = reposts = views = cnt_posts = subscribers = audience_engagement = audience_response = 0;
+    }
+
+    // Вспомогательная функция для инициализации данных метрик
+    function initializeMetricsData(customValue) {
+        const metricsKeys = [
+            'list_likes', 'list_cnt_comments', 'list_reposts', 'list_views',
+            'list_audience_response', 'list_audience_engagement',
+            'list_cnt_posts', 'list_subscribers'
+        ];
+
+        metricsKeys.forEach(key => {
+            if (!metricsData[key][customValue]) {
+                metricsData[key][customValue] = [];
+            }
+        });
+    }
+    
+    // Вспомогательная функция для обновления данных подписчиков
+    function updateSubscriberData(customValue, isAdding) {
+        const demography = JSON.parse(groups_subscribers_data[customValue]["demography"]);
+
+        fetch('js/russia-cities.json')
+            .then(response => response.json())
+            .then(russiaCities => {
+                Object.keys(demography).forEach(city => {
+                    const foundCity = russiaCities.find(item => item.name === city);
+                    if (foundCity) {
+                        const iso_3166 = foundCity.region["iso_3166-2"];
+                        if (cnt_subscribers_on_cities[iso_3166]) {
+                            cnt_subscribers_on_cities[iso_3166] += isAdding ? demography[city] : -demography[city];
+                            if (cnt_subscribers_on_cities[iso_3166] <= 0) {
+                                delete cnt_subscribers_on_cities[iso_3166];
+                            }
+                        } else if (isAdding) {
+                            cnt_subscribers_on_cities[iso_3166] = demography[city];
+                        }
+                    }
+                });
+            })
+            .catch(error => console.error('Ошибка при загрузке файла:', error));
+    }
+
+    // Вспомогательная функция для обработки данных метрик
+    function processMetricsData(customValue) {
+        Object.entries(groups[customValue]).forEach(([metricsKey, metricsDateItem]) => {
+            const date = new Date(Date.UTC(...metricsDateItem['date_day_metrics'].split('-').map(Number)));
+
+            likes += metricsDateItem['likes'];
+            cnt_comments += metricsDateItem['cnt_comments'];
+            reposts += metricsDateItem['reposts'];
+            views += metricsDateItem['views'];
+            audience_engagement += metricsDateItem['audience_engagement'];
+            audience_response += metricsDateItem['audience_response'];
+            cnt_posts += metricsDateItem['cnt_posts'];
+            subscribers += metricsDateItem['subscribers'];
+
+            Object.keys(metricsData).forEach(metric => {
+                metricsData[metric][customValue].push({ date, value: metricsDateItem[metric.replace('list_', '').toLowerCase()] });
+            });
+        });
+    }
+
+
     function toggleActive(button) {
         const customValue = button.getAttribute('value');
 
-        likes = 0;
-        cnt_comments = 0;
-        reposts = 0;
-        views = 0;
-        cnt_posts = 0;
-        subscribers = 0;
+        resetMetrics();
 
         if (button.classList.contains("active")) {
             reload_metrics(customValue);
@@ -150,83 +188,18 @@ document.addEventListener('DOMContentLoaded', function() {
             button.classList.add('active');
             console.log("Выбрана группа: " + customValue);
             
-            let demography = JSON.parse(groups_subscribers_data[customValue]["demography"]) ;
-            
-            fetch('js/russia-cities.json')
-            .then(response => response.json())
-            .then(russiaCities => {
-                // Перебор населенных пунктов из demography
-                let iso_3166;
-                        
-                for (const city in demography) {
-                    if (demography.hasOwnProperty(city)) {
-                        // Поиск населенного пункта в данных из russia-cities.json
-                        const foundCity = russiaCities.find(item => item.name === city);
-                        if (foundCity) {
-                            iso_3166 = foundCity["region"]["iso_3166-2"];
-                            if (cnt_subscribers_on_cities.hasOwnProperty(iso_3166)) {
-                                cnt_subscribers_on_cities[iso_3166] += demography[city];
-                            } else {
-                                cnt_subscribers_on_cities[iso_3166] = demography[city];
-                            }                            
-                            // console.log(`Населенный пункт: ${city}, Найден в данных:`, foundCity);
-                        } else {
-                            if (cnt_subscribers_on_cities.hasOwnProperty("-")) {
-                                cnt_subscribers_on_cities["-"] += demography[city];
-                            } else {
-                                cnt_subscribers_on_cities["-"] = demography[city];
-                            }    
-                        }
-                    }
-                }
-            })
-            .catch(error => {
-                console.error('Ошибка при загрузке файла:', error);
-            }); 
+            // Инициализация данных метрик
+            initializeMetricsData(customValue);
 
-            for (const [metricsKey, metricsDateItem] of Object.entries(groups[customValue])) {
-                if (!metricsData.list_likes[customValue]) {
-                    metricsData.list_likes[customValue] = [];
-                    metricsData.list_cnt_comments[customValue] = [];
-                    metricsData.list_reposts[customValue] = [];
-                    metricsData.list_views[customValue] = [];
-                    
-                    metricsData.list_audience_response[customValue] = [];
-                    metricsData.list_audience_engagement[customValue] = [];
-                    
-                    metricsData.list_cnt_posts[customValue] = [];
-                    metricsData.list_subscribers[customValue] = [];
-                }
+            // Обновление данных подписчиков
+            updateSubscriberData(customValue, true);
 
-                const date = new Date(Date.UTC(
-                    parseInt(metricsDateItem['date_day_metrics'].split('-')[0]),
-                    parseInt(metricsDateItem['date_day_metrics'].split('-')[1]) - 1,
-                    parseInt(metricsDateItem['date_day_metrics'].split('-')[2])
-                ));
-
-                likes += metricsDateItem['likes'];
-                cnt_comments += metricsDateItem['cnt_comments'];
-                reposts += metricsDateItem['reposts'];
-                views += metricsDateItem['views'];
-
-                audience_engagement += metricsDateItem['audience_engagement'];
-                audience_response += metricsDateItem['audience_response'];
-
-                cnt_posts += metricsDateItem['cnt_posts'];
-                subscribers += metricsDateItem['subscribers'];
-
-                metricsData.list_likes[customValue].push({ date, value: metricsDateItem['likes'] });
-                metricsData.list_cnt_comments[customValue].push({ date, value: metricsDateItem['cnt_comments'] });
-                metricsData.list_reposts[customValue].push({ date, value: metricsDateItem['reposts'] });
-                metricsData.list_views[customValue].push({ date, value: metricsDateItem['views'] });
-                
-                metricsData.list_audience_response[customValue].push({ date, value: metricsDateItem['audience_response'] });
-                metricsData.list_audience_engagement[customValue].push({ date, value: metricsDateItem['audience_engagement'] });
-
-                metricsData.list_cnt_posts[customValue].push({ date, value: metricsDateItem['cnt_posts'] });
-                metricsData.list_subscribers[customValue].push({ date, value: metricsDateItem['subscribers'] });
-            }
+            // Обработка данных метрик
+            processMetricsData(customValue);
         }
+        setTimeout(function() {
+            create_map();
+        }, 1000);
         create_map();
     }
 
@@ -459,10 +432,12 @@ document.addEventListener('DOMContentLoaded', function() {
         const height = container ? container.clientHeight : 800;
 
 
-        var svg = d3.select("#subs .chart-container").append("svg") 
-            .attr("viewBox", `0 0 ${width} ${height}`)    
+        var svg = d3.select("#subs .chart-container")
+            .append("svg")
             .attr("width", width)
-            .attr("height", height);
+            .attr("height", height*1.5)
+            .attr("viewBox", `0 0 ${width} ${height}`)    
+            .attr("preserveAspectRatio", "xMidYMid meet");
 
         var projection = d3.geoAlbers() 
             .rotate([-105, 0])

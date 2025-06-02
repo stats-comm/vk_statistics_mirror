@@ -71,7 +71,7 @@
                         </aside>
 
                         <aside class="tab-pane fade" id="subs" role="tabpanel" aria-labelledby="subs-tab">
-                            <div class="chart-container"  style="width: 100%; height: 400px;">
+                            <div class="chart-container d-flex flex-wrap justify-content-center"  style="width: 100%; height: 100%;">
                                 <svg id="mapChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
                                 <div id="tooltip"></div>
                             </div>    
