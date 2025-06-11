@@ -23,6 +23,7 @@ use Illuminate\Support\Facades\Queue;
 
 use App\Notifications\UserNotification;
 use App\Models\User;
+use App\Models\Job;
 
 use function Laravel\Prompts\error;
 
@@ -49,7 +50,7 @@ class MetricsController extends Controller
 
         foreach ($groups as $group) {
             
-            // if (!in_array(null, (array)$group, true)) {
+            if (!in_array(null, (array)$group, true)) {
 
                 $date_end   = new DateTime($groups[0]->timestamp);
                 $date_start = new DateTime($groups[0]->timestamp);
@@ -65,9 +66,9 @@ class MetricsController extends Controller
 
                 $valid_groups[] = $group; 
 
-            // } else {
-            //     $message = $message . ' Есть некорректные записи. Обновите группы!';
-            // };
+            } else {
+                $message = $message . ' Есть некорректные записи. Обновите группы!';
+            };
         }  
         show_defects();
         $notifications = $user->unreadNotifications;
@@ -231,11 +232,10 @@ class MetricsController extends Controller
                 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
             ]);
-
-            if ($request->has('take_demographics')) {
-                $takeDemographics = true;
-            } else {
+            if ($request->take_demographics == "No" || !$request->has("take_demographics")) {
                 $takeDemographics = false;
+            } else {
+                $takeDemographics = true;
             }
 
             $validation_response->validate();
@@ -254,7 +254,8 @@ class MetricsController extends Controller
             $vk_access_token    = json_decode($vk_access_token, true);
             // DecryptException --
 
-            // Проверим существование переданной группы
+            // Проверим существование переданной группы в самом вк
+            // было бы не плохо вынести в ххелпер
             
             $parametrs          = "group_id=$vk_group_id&v=5.199";
             $info_bygroup       = connect_to_vk_api("groups.getById", $parametrs, $vk_access_token);
@@ -288,7 +289,7 @@ class MetricsController extends Controller
                     $user->notify(new UserNotification("Группы с таким ид не существует, проверьте корректность ссылки."));
                     return redirect('home');
                 } else {
-                    $user->notify(new UserNotification("Произошла нефиксирванная ошибка обмена. Разработчки уведомлен."));
+                    $user->notify(new UserNotification("Произошла нефиксирванная ошибка обмена."));
                     return redirect('home');
                 };
             }
@@ -299,33 +300,41 @@ class MetricsController extends Controller
             ];
             write_users_group(env("DB_DATABASE"), $date_for_users_groups);
 
-            // if ($date_for_users_groups) {
-            //     $user->notify(new UserNotification("Группа добавлена"));
-            // }
-            // по  идее дальше стоит проверить обновлены ои данные по этим группам
-            
-            if ($takeDemographics)
-            {
+            // по  идее дальше стоит проверить обновлены ли данные по этим группам
+            // демография
+            if ($takeDemographics) {
                 $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
                 $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
                 // dispatch_sync($job);
-                
+                // dd("after");
+
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
                 
                 $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
             }
+            // основные метрики 
+            //проверить поставлена ли задача
+            
+            $queueExist = Job::exists($user_id, $id_record_group, "metrics");            
+            if (!$queueExist) {
 
-            $job        = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
-            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-            // dispatch_sync($job);
-            // dd("after_job");
-            DB::table("jobs") 
-                ->where("id", $now_job_id)
-                ->update(["user_id" => $user_id]);
+                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
+                // dispatch($job)->onQueue('metrics');
+                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+                // dispatch_sync($job);
+                // dd("after_job");
+                DB::table("jobs") 
+                    ->where("id", $now_job_id)
+                    ->update(["user_id" => $user_id]);
 
-            $user->notify(new UserNotification("Задача сбора метрик поставлена"));
+                $user->notify(new UserNotification("Задача сбора метрик поставлена"));
+            } else {
+                $user->notify(new UserNotification("Задача сбора метрик уже стоит"));
+            }
+            
+            
             
             return redirect('home');
 
@@ -400,18 +409,19 @@ class MetricsController extends Controller
                 //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
                 // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
                 //$jobId = ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
-                if ($group->demography == null)
-                {
-                    $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
-                    $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
-                    // dispatch_sync($job);
+                
+                // if ($group->demography == null)
+                // {
+                //     $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
+                //     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
+                //     // dispatch_sync($job);
                     
-                    DB::table("jobs") 
-                        ->where("id", $now_job_id)
-                        ->update(["user_id" => $user_id]);
+                //     DB::table("jobs") 
+                //         ->where("id", $now_job_id)
+                //         ->update(["user_id" => $user_id]);
                     
-                    $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
-                }
+                //     $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
+                // }
 
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
                 $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);

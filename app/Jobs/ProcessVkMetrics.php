@@ -46,7 +46,6 @@ class ProcessVkMetrics implements ShouldQueue
         $this->databaseName    = env("DB_DATABASE");
     }
 
-
     public function get_id_group(): string
     {
         return $this->id_group;
@@ -129,8 +128,10 @@ class ProcessVkMetrics implements ShouldQueue
                     $local_metrics["timestamp"] = date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours'));
                     $local_metrics["group_id"] = $this->id_group;
                     $local_metrics["date_post"] = $str_start_day_now_post;
+                    
                     $local_metrics["audience_response"] = round(($local_metrics["likes"] + $local_metrics["comments"] + $local_metrics["reposts"]) / $local_metrics["views"], 10);
-                    $local_metrics["audience_engagement"] = round($local_metrics["views"] / $subscribers, 10);
+                    $local_metrics["audience_engagement"] = $subscribers == 0 ? 0 : round($local_metrics["views"] / $subscribers, 10);
+                    
                     $local_metrics["vk_post"] = "vk_post_" . $address_post;
                     $local_metrics["hash"] = $hash;
 
@@ -157,7 +158,6 @@ class ProcessVkMetrics implements ShouldQueue
                         $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
 
                     } else {   
-                  
                         $result_metrics[$str_start_day_now_post] = [
                             "likes"         => $local_metrics["likes"],
                             "reposts"       => $local_metrics["reposts"],
@@ -178,11 +178,11 @@ class ProcessVkMetrics implements ShouldQueue
 
 
             } while( $offset != 0 );
-            // dd($result_the_most_post);
             foreach ($result_the_most_post as $date => $data_metrics) {
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');
-                           
+                
+                
                 write_the_most_popular_posts($this->databaseName, $data_metrics["likes"], "likes", $formattedDate);
                 write_the_most_popular_posts($this->databaseName, $data_metrics["reposts"], "reposts", $formattedDate);
                 write_the_most_popular_posts($this->databaseName, $data_metrics["views"], "views", $formattedDate);
@@ -216,18 +216,24 @@ class ProcessVkMetrics implements ShouldQueue
     private function get_count_subscribers($user, $groups_data) {
         $parametrs          = "group_id=$this->screen_name&count=0&v=5.199";
         $response_members   = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
-
         $result_members     = json_decode($response_members[0]);
-        
+
         if (isset($result_members->response) && isset($result_members->response->count)) {
             $subscribers   = $result_members->response->count;
+        } elseif (isset($result_members->response)) {
+            
         } else {
-            $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены!"));
-            $subscribers = 0;
+            if (isset($result_members->response)) {
+                if ($result_members->error->error_code == 9) {
+                    // del_vk_token($user);
+                    $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
+                }
+            } else {
+                $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены!"));
+            }
+            $subscribers = 0;   
         }
         return $subscribers;
     }
-
-
 }
 

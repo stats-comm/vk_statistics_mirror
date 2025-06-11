@@ -16,6 +16,7 @@ use DateTime;
 use App\Exceptions\ErrorException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Log;
+
 use Illuminate\Queue\SerializesModels;
 
 use App\Notifications\UserNotification;
@@ -27,7 +28,6 @@ class ProcessVkDemographics implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     public    int $user_id;
-    
     protected $screen_name;
     protected $id_group;
     protected $databaseName; 
@@ -50,7 +50,6 @@ class ProcessVkDemographics implements ShouldQueue
         return $this->id_group;
     }
 
-
     public function handle(): void
     {   
         $now = new DateTime();
@@ -65,10 +64,8 @@ class ProcessVkDemographics implements ShouldQueue
                             ->where("created_at", ">", $now_ts)
                             ->get();
 
-
         if ($was_collection->count() != 0) {
             $user->notify(new UserNotification("Данные демографии сегодня уже были собраны"));
-
             return;
         }             
 
@@ -93,19 +90,16 @@ class ProcessVkDemographics implements ShouldQueue
                 "50+"       => 0,
                 "undefined" => 0,
             ];
-
             do {
                 $parametrs = "group_id=$this->screen_name&start_from=$start_from&v=5.199&fields=bdate,sex,city";
             
                 $id_users_this_group = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
                 $result_id_users_this_group = json_decode($id_users_this_group[0]);
+                if (isset($result_id_users_this_group->error) && ($result_id_users_this_group->error->error_code == 9 || $result_id_users_this_group->error->error_code == 6)) {
+                    $this->fail(new \Exception("Ошибка при сборе данных демографии! код: " . $result_id_users_this_group->error->error_code ));
+                }
                 
-
                 $list_users = $result_id_users_this_group->response->items;
-                
-                // dd($list_users);
-                // "24.9" "28.4.1992" "8.9" "10.11.1977"
-                
                 foreach ($list_users as $vk_user) {
                     
                     isset($vk_user->sex) ? ($vk_user->sex == 1 ? $female ++ : $male ++) : $inspecified_floor ++;
@@ -137,7 +131,7 @@ class ProcessVkDemographics implements ShouldQueue
                 }
 
                 $start_from = $result_id_users_this_group->response->next_from;
-                sleep(1);                 
+                sleep(rand(3, 15));
             } while (!$start_from == "");
             
             $cnt_subscribers = $inspecified_floor + $female + $male;
@@ -157,13 +151,23 @@ class ProcessVkDemographics implements ShouldQueue
             ];
 
             DB::table("$this->databaseName.VK_subscribers_metrics")
-                 ->insert($data_to_write);
-
+                ->insert($data_to_write);
             $user->notify(new UserNotification("Данные демографии собраны!"));
 
         } catch (\Throwable $th) {
-            $user->notify(new UserNotification("Возникла ошибка при сборе данных демографии!"));
-        } 
+            $message="Возникла ошибка при сборе данных демографии!";
+            
+            if (isset($result_id_users_this_group->error)) {
+                $er_code = $result_id_users_this_group->error->error_code;
+                $message = $message . "; код er_code;";
+            }
+            $user->notify(new UserNotification($message));
+        } catch (\Exception $e) {
+            
+            $user->notify(new UserNotification($e->getMessage()));
+
+            $this->fail($e); // Принудительно завершаем выполнение задания с ошибкой
+        }
     
     }
 

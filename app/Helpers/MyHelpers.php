@@ -115,15 +115,21 @@ if (! function_exists("connect_to_vk_api")) {
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
-        
-        Log::info($now_url);
+    
+        $response = curl_exec($ch);
 
-        $response = curl_exec($ch); 
-        
         if ($response === false) {
             $error = curl_error($ch);
-            Log::error('cURL Error: ' . $error);
-        } 
+            Log::info($now_url);
+            Log::info('cURL Error: ' . $error);
+        } else {
+            $decoded_response = json_decode($response);
+            if (isset($decoded_response->error) && ($decoded_response->error->error_code == 6 || $decoded_response->error->error_code == 9)) {
+                
+                Log::info("Ошикбка: " . $decoded_response->error->error_code . "; " . $decoded_response->error->error_msg . "; " . $now_url);
+                dd($decoded_response);
+            }
+        }
         
         curl_close($ch); 
         return [$response, $now_url];
@@ -258,7 +264,7 @@ if (!function_exists("write_the_most_popular_posts")) {
                     ->orderBy($metric, 'asc')
                     ->get();
 
-            if ($request->count() < 3) {
+            if ($request->count() < 1) {
                 DB::table("$databaseName.most_popular_posts")->insert($data);
             } else {
                 $min_record = $request->first();

@@ -33,13 +33,13 @@
                         <li class="nav-item" role="presentation">
                             <button class="nav-link p-0 px-4 active " id="wall-tab" data-bs-toggle="tab" data-bs-target="#wall" type="button" role="tab" aria-controls="wall" aria-selected="true"><span>Метрики стены</span></button>
                         </li>
-                        <li class="nav-item" role="presentation">
+                        <!-- <li class="nav-item" role="presentation">
                             <button class="nav-link p-0 px-4" id="subs-tab" data-bs-toggle="tab" data-bs-target="#subs" type="button" role="tab" aria-controls="subs" aria-selected="false"><span>Метрики пользователей</span></button>
-                        </li>
+                        </li> -->
                     </ul>
-                    <!-- метрики стены -->
+                    
                     <div class="tab-content" id="myTabContent">
-
+                        <!-- метрики стены -->
                         <aside class="tab-pane active" id="wall" role="tabpanel" aria-labelledby="wall-tab">
                             <!-- Кнопки метрик -->
                             <div class="d-flex flex-wrap justify-content-center mb-4">
@@ -69,13 +69,13 @@
                                 <div id='vk_post_-127462529_1200'></div>
                             </div>  
                         </aside>
-
-                        <aside class="tab-pane fade" id="subs" role="tabpanel" aria-labelledby="subs-tab">
+                        <!-- метрики подписчиков -->
+                        <!-- <aside class="tab-pane fade" id="subs" role="tabpanel" aria-labelledby="subs-tab">
                             <div class="chart-container d-flex flex-wrap justify-content-center"  style="width: 100%; height: 100%;">
                                 <svg id="mapChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
                                 <div id="tooltip"></div>
                             </div>    
-                        </aside>
+                        </aside> -->
                     </div>
 
                 </div>

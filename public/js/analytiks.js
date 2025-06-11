@@ -39,16 +39,10 @@ function updateChart(days) {
 
     // Фильтруем данные на основе выбранного диапазона дней    
     const filteredDataSets = sorted_lists.map(element => {
-        console.log("Element Group:", element.group);
-        console.log("Element Data Length Before Filter:", element.data.length);
-
         const filteredData = element.data.filter(once_data => {
             const dataDate = new Date(once_data.date);
-            console.log("Data Date:", dataDate, "Start Date:", startDate, "Comparison:", dataDate >= startDate);
             return dataDate >= startDate;
         });
-
-        console.log("Element Data Length After Filter:", filteredData.length);
 
         return {
             ...element,
@@ -226,7 +220,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.error("Неизвестная метрика:", metric);
                 return;
         }
-
+        console.log(sorted_lists);
         createAxes(sorted_lists);
 
         if (!window.resizeHandlerAdded) {
@@ -347,16 +341,13 @@ document.addEventListener('DOMContentLoaded', function() {
                 .style("fill", colorScale(index))
                 .style("pointer-events", "visible")
                 .on("click", function (event, d) {
-                    console.log("Clicked on:", d);
- 
+                    
                     const year = d.date.getFullYear();
                     const month = String(d.date.getMonth() + 1).padStart(2, '0'); // Месяцы начинаются с 0
                     const day = String(d.date.getDate()).padStart(2, '0');
 
                     const formattedDate = `${year}-${month}-${day}`;
                     const date_the_bet_posts = valid_groups_most_posts[data.group][formattedDate];
-
-                    console.log(date_the_bet_posts);
 
                     let hash = date_the_bet_posts[metric][0]['hash'];
                     let post_id = date_the_bet_posts[metric][0]['vk_post'];
@@ -395,7 +386,6 @@ document.addEventListener('DOMContentLoaded', function() {
             const tooltip = d3.select("#tooltip");
 
             dots.on("mouseover", function(event, d) {
-                // console.log("Mouseover event triggered", event, d);
                 tooltip
                     .style("display", "block")
                     .html(`<p>Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}</p>`)
@@ -403,7 +393,6 @@ document.addEventListener('DOMContentLoaded', function() {
                     .style("top", `${event.pageY - 20}px`);
             })
             .on("mouseout", function() {
-                // console.log("Mouseout event triggered");
                 tooltip.style("display", "none");
             });
         });
@@ -453,8 +442,6 @@ document.addEventListener('DOMContentLoaded', function() {
             d3.csv("js/accidents.csv")
         ]).then(function(files) {
             var map = files[0];
-
-            console.log(cnt_subscribers_on_cities);
 
             const colorScale = d3.scaleLinear()
                 .domain([0, d3.max(Object.values(cnt_subscribers_on_cities))]) // Диапазон значений
