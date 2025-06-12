@@ -36,50 +36,25 @@ class MetricsController extends Controller
         $this->databaseName = env('DB_DATABASE');
     }
 
+    // перейти на страницу управления группами 
     public function index()
     {        
         $user = Auth::user();
-
         $user_id = $user->id;
-        DB::connection();
 
         $groups = get_users_group($user_id);
 
-        $message = session('message');
-        $valid_groups = [];
-
-        foreach ($groups as $group) {
-            
-            if (!in_array(null, (array)$group, true)) {
-
-                $date_end   = new DateTime($groups[0]->timestamp);
-                $date_start = new DateTime($groups[0]->timestamp);
-                $interval   = $group->time_interval_days;
-                
-                $date_start->modify("-$interval days");
-                
-                // $group->date_start = $date_start->format('Y-m-d H:i:s');
-                $group->date_start  = $date_start->format('Y-m-d'); 
-                $group->date_end    = $date_end->format('Y-m-d'); 
-
-                //dd($group);
-
-                $valid_groups[] = $group; 
-
-            } else {
-                $message = $message . ' Есть некорректные записи. Обновите группы!';
-            };
-        }  
         show_defects();
         $notifications = $user->unreadNotifications;
         showNotifications();
         
         return view('groups', [
-            'groups'        => $valid_groups,
+            'groups'        => $groups,
             'notifications' => $notifications,
         ]);
     }
 
+    // перейти на страницу аналитики
     public function analytics_index () {
         $user = Auth::user();
         $user_id = $user->id;
@@ -293,10 +268,17 @@ class MetricsController extends Controller
                     return redirect('home');
                 };
             }
+            $days = $request->date;
+            
+            $date_end = date('Y-m-d');
+            $date_start = date('Y-m-d', strtotime($date_end . " - $days days"));
 
+            // присвоение пользователю группы ++ добавить временной интервал 
             $date_for_users_groups = [
                 "group_id" => $id_record_group,
                 "user_id" => $user_id,
+                "date_start" => $date_start,
+                "date_end" => $date_end,
             ];
             write_users_group(env("DB_DATABASE"), $date_for_users_groups);
 
@@ -320,11 +302,9 @@ class MetricsController extends Controller
             $queueExist = Job::exists($user_id, $id_record_group, "metrics");            
             if (!$queueExist) {
 
-                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $request->date);
-                // dispatch($job)->onQueue('metrics');
+                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $days);
                 $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
                 // dispatch_sync($job);
-                // dd("after_job");
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
@@ -370,7 +350,6 @@ class MetricsController extends Controller
                 ->withInput();
         }
     }
-
     
     // обновить все группы
     public function update()

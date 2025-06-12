@@ -90,7 +90,6 @@ class ProcessVkMetrics implements ShouldQueue
                     // $user->notify(new UserNotification("Ошибка получения метрик группы: $groups_data->name"));
                     throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
                 }
-                
                 $local_metrics = [];
                 foreach ($result_posts as $now_post) {
                     $cnt_post ++;
@@ -178,6 +177,7 @@ class ProcessVkMetrics implements ShouldQueue
 
 
             } while( $offset != 0 );
+
             foreach ($result_the_most_post as $date => $data_metrics) {
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');
