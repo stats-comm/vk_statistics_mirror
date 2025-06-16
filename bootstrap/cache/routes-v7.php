@@ -102,7 +102,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::NVrpxkyCRKjpMdWG',
+            '_route' => 'generated::8DGmxOQ3IfwMAxyI',
           ),
           1 => NULL,
           2 => 
@@ -142,7 +142,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::UVJ7zcOzEQBCDTsZ',
+            '_route' => 'generated::Uy1mhK1xgV2nVC1g',
           ),
           1 => NULL,
           2 => 
@@ -485,6 +485,42 @@ app('router')->setCompiledRoutes(
           6 => NULL,
         ),
       ),
+      '/forgot-password' => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.request',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+        1 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.email',
+          ),
+          1 => NULL,
+          2 => 
+          array (
+            'POST' => 0,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => false,
+          6 => NULL,
+        ),
+      ),
     ),
     2 => 
     array (
@@ -765,7 +801,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::NVrpxkyCRKjpMdWG' => 
+    'generated::8DGmxOQ3IfwMAxyI' => 
     array (
       'methods' => 
       array (
@@ -788,7 +824,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::NVrpxkyCRKjpMdWG',
+        'as' => 'generated::8DGmxOQ3IfwMAxyI',
       ),
       'fallback' => false,
       'defaults' => 
@@ -841,7 +877,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::UVJ7zcOzEQBCDTsZ' => 
+    'generated::Uy1mhK1xgV2nVC1g' => 
     array (
       'methods' => 
       array (
@@ -868,7 +904,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::UVJ7zcOzEQBCDTsZ',
+        'as' => 'generated::Uy1mhK1xgV2nVC1g',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1709,6 +1745,81 @@ app('router')->setCompiledRoutes(
         array (
         ),
         'as' => 'register.store',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.request' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'forgot-password',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ForgotPasswordController@index',
+        'controller' => 'App\\Http\\Controllers\\ForgotPasswordController@index',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.request',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.email' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'POST',
+      ),
+      'uri' => 'forgot-password',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'App\\Http\\Controllers\\ForgotPasswordController@email',
+        'controller' => 'App\\Http\\Controllers\\ForgotPasswordController@email',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.email',
       ),
       'fallback' => false,
       'defaults' => 

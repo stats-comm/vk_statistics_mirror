@@ -21,6 +21,7 @@ class AuthController extends Controller
         return view('lending');
     }
 
+    // remove to login controller 
     public function ShowLoginForm () {
         return view('auth.login');
     }
@@ -71,14 +72,14 @@ class AuthController extends Controller
 
         try {
             $validation_response = Validator::make($request->all(), [
-                'email'                     => 'required|email|unique:users,email',
+                'login'                     => 'required|login|unique:users,email',
                 'password'                  => 'required|string|min:6|confirmed|regex:/^\S*$/',
                 'password_confirmation'     => 'required|string|min:6|regex:/^\S*$/'
                                         
             ], [
-                'email.required' => 'Поле Email обязательно для заполнения.',
-                'email.email' => 'Введите корректный адрес электронной почты.',
-                'email.unique' => 'Этот адрес электронной почты уже зарегистрирован.',
+                'login.required' => 'Поле Email обязательно для заполнения.',
+                'login.email' => 'Введите корректный адрес электронной почты.',
+                'login.unique' => 'Этот адрес электронной почты уже зарегистрирован.',
                 'password.required' => 'Поле Пароль обязательно для заполнения.',
                 'password.min' => 'Пароль должен содержать минимум 6 символов.',
                 'password.confirmed' => 'Пароли не совпадают.',

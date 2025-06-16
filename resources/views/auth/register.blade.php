@@ -7,7 +7,7 @@
         @csrf
       
         <div class="form-outline" data-mdb-input-initialized="true">
-            <input class="form-control mt-3" type="text" name="email" id="email" placeholder="логин-почта" >
+            <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта" >
             <select class="form-control  mt-3" name="rate" aria-label="Default select example">
                         <option value="demo" selected>demo</option>
                         <!-- <option value="baza">baza</option> -->

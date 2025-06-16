@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\MetricsController; 
 use App\Http\Controllers\AuthController; 
+use App\Http\Controllers\ForgotPasswordController; 
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\JobController;
@@ -67,4 +69,11 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/register', [AuthController::class, 'ShowRegisterForm']) -> name('register');
     Route::post('/register', [AuthController::class, 'register']) -> name('register.store');    
+
+    //сброс пароля
+    Route::get('/forgot-password', [ForgotPasswordController::class, 'index']) -> name ('password.request');
+    Route::post('/forgot-password', [ForgotPasswordController::class, 'email']) -> name('password.email');    
+
+    
+    
 });

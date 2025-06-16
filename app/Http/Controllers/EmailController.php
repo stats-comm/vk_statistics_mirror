@@ -29,10 +29,10 @@ class EmailController extends Controller
 
     public function send_verif_message(Request $request) {
         
-        if ($request->email != $request->user()->email) {
+        if ($request->login != $request->user()->login) {
             $data = [
-                "email" => $request->email,
-                "login" => $request->email,
+                "email" => $request->login,
+                "login" => $request->login,
             ];
             write_to_db("$this->databaseName.users", ["id" => $request->user()->id], $data);
             $request->user()->notify(new UserNotification("Ваша почта была изменена!"));
