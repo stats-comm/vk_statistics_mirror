@@ -74,6 +74,11 @@ Route::middleware('guest')->group(function () {
     Route::get('/forgot-password', [ForgotPasswordController::class, 'index']) -> name ('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'email']) -> name('password.email');    
 
-    
+    Route::get('/reset-password/{token}', function (string $token) {
+        return view('auth.reset-password', ['token' => $token]);
+    })->name('password.reset');
+
+    Route::post('/reset-password', [ForgotPasswordController::class, 'update']) -> name('password.update');    
+
     
 });

@@ -72,7 +72,7 @@ class AuthController extends Controller
 
         try {
             $validation_response = Validator::make($request->all(), [
-                'login'                     => 'required|login|unique:users,email',
+                'login'                     => 'required|email|unique:users,email',
                 'password'                  => 'required|string|min:6|confirmed|regex:/^\S*$/',
                 'password_confirmation'     => 'required|string|min:6|regex:/^\S*$/'
                                         

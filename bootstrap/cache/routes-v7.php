@@ -102,7 +102,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::8DGmxOQ3IfwMAxyI',
+            '_route' => 'generated::GdlRiTCEJTaFru7v',
           ),
           1 => NULL,
           2 => 
@@ -142,7 +142,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::Uy1mhK1xgV2nVC1g',
+            '_route' => 'generated::Gqe0JIdezzpJgvWF',
           ),
           1 => NULL,
           2 => 
@@ -524,7 +524,7 @@ app('router')->setCompiledRoutes(
     ),
     2 => 
     array (
-      0 => '{^(?|/job/([^/]++)/delete(*:27)|/user/([^/]++)/delete(*:55)|/admin/([^/]++)/is_active(*:87)|/groups/([^/]++)/delete(*:117)|/email/verify/([^/]++)/([^/]++)(*:156))/?$}sDu',
+      0 => '{^(?|/job/([^/]++)/delete(*:27)|/user/([^/]++)/delete(*:55)|/admin/([^/]++)/is_active(*:87)|/groups/([^/]++)/delete(*:117)|/email/verify/([^/]++)/([^/]++)(*:156)|/reset\\-password/([^/]++)(*:189))/?$}sDu',
     ),
     3 => 
     array (
@@ -628,6 +628,29 @@ app('router')->setCompiledRoutes(
           array (
             0 => 'id',
             1 => 'hash',
+          ),
+          2 => 
+          array (
+            'GET' => 0,
+            'HEAD' => 1,
+          ),
+          3 => NULL,
+          4 => false,
+          5 => true,
+          6 => NULL,
+        ),
+      ),
+      189 => 
+      array (
+        0 => 
+        array (
+          0 => 
+          array (
+            '_route' => 'password.reset',
+          ),
+          1 => 
+          array (
+            0 => 'token',
           ),
           2 => 
           array (
@@ -801,7 +824,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::8DGmxOQ3IfwMAxyI' => 
+    'generated::GdlRiTCEJTaFru7v' => 
     array (
       'methods' => 
       array (
@@ -824,7 +847,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::8DGmxOQ3IfwMAxyI',
+        'as' => 'generated::GdlRiTCEJTaFru7v',
       ),
       'fallback' => false,
       'defaults' => 
@@ -877,7 +900,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::Uy1mhK1xgV2nVC1g' => 
+    'generated::Gqe0JIdezzpJgvWF' => 
     array (
       'methods' => 
       array (
@@ -904,7 +927,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::Uy1mhK1xgV2nVC1g',
+        'as' => 'generated::Gqe0JIdezzpJgvWF',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1820,6 +1843,45 @@ app('router')->setCompiledRoutes(
         array (
         ),
         'as' => 'password.email',
+      ),
+      'fallback' => false,
+      'defaults' => 
+      array (
+      ),
+      'wheres' => 
+      array (
+      ),
+      'bindingFields' => 
+      array (
+      ),
+      'lockSeconds' => NULL,
+      'waitSeconds' => NULL,
+      'withTrashed' => false,
+    ),
+    'password.reset' => 
+    array (
+      'methods' => 
+      array (
+        0 => 'GET',
+        1 => 'HEAD',
+      ),
+      'uri' => 'reset-password/{token}',
+      'action' => 
+      array (
+        'middleware' => 
+        array (
+          0 => 'web',
+          1 => 'guest',
+        ),
+        'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:98:"function (string $token) {
+        return \\view(\'auth.reset-password\', [\'token\' => $token]);
+    }";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000003b20000000000000000";}}',
+        'namespace' => NULL,
+        'prefix' => '',
+        'where' => 
+        array (
+        ),
+        'as' => 'password.reset',
       ),
       'fallback' => false,
       'defaults' => 
