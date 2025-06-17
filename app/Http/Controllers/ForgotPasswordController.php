@@ -56,6 +56,7 @@ class ForgotPasswordController extends Controller
     public function update (Request $request)  {
         $validated = Validator::make($request->all(), [
                 'login'                     => 'required|email|exists:users,email',
+                'token' => 'required',
                 'password'                  => 'required|string|min:6|confirmed|regex:/^\S*$/',
                 'password_confirmation'     => 'required|string|min:6|regex:/^\S*$/'
                                         
@@ -63,6 +64,7 @@ class ForgotPasswordController extends Controller
                 'login.required' => 'Поле Email обязательно для заполнения.',
                 'login.email' => 'Введите корректный адрес электронной почты.',
                 'login.exists' => 'Адрес электронной почты не зарегестрирован.',
+                'token.required' => 'Не верный токен доступа.',
                 'password.required' => 'Поле Пароль обязательно для заполнения.',
                 'password.min' => 'Пароль должен содержать минимум 6 символов.',
                 'password.confirmed' => 'Пароли не совпадают.',

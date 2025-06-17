@@ -79,6 +79,6 @@ Route::middleware('guest')->group(function () {
     })->name('password.reset');
 
     Route::post('/reset-password', [ForgotPasswordController::class, 'update']) -> name('password.update');    
-
+    
     
 });
