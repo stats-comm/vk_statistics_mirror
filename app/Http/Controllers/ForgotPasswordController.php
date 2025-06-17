@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\DB;
 // use Illuminate\Support\Facades\Passwords;
+use App\Notifications\CustomResetPasswordNotification;
+
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
