@@ -31,26 +31,10 @@
 <section class="w-100 p-4 d-flex justify-content-center">
     <div class="w-50 text-left">
 
-        @if ( isset($errors) && $errors->any() ) 
-            <div class="col-sm-12 alert alert-danger mt-3">
-                <ul>
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
-            </div>
-        @endif
-        @if ( session('message') )
-            @if ( session('status') ) 
-                <div class="col-sm-12 alert custom-alert-info mt-3">
-                    {{ session('message') }}
-                </div>
-            @else 
-                <div class="col-sm-12 alert  alert-danger mt-3">
-                    {{ session('message') }}
-                </div>
-            @endif
-        @endif
+        <!-- Уведомления -->
+        @include('layouts.notifications.errors')
+        @include('layouts.notifications.messages')
+        @include('layouts.notifications.notification')
     </div>
 </section>
 
