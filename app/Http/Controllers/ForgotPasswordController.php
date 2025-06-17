@@ -44,13 +44,16 @@ class ForgotPasswordController extends Controller
             return redirect()->back()->withErrors($validated)->withInput();            
         }
         
-        $status = Password::sendResetLink(
-            $request->only('login')
-        );
-        return $status === Password::RESET_LINK_SENT
-            ? back()->with(['message' => __("Сообщение сброса пароля отправлено")])
-            : back()->withErrors(['email' => __($status)]);
-    
+        $user = User::where('email', $request->login)->first();
+
+        if ($user) {
+            $token = Password::createToken($user);
+            $user->notify(new CustomResetPasswordNotification($token));
+            return back()->with(['message' => __("Сообщение сброса пароля отправлено")]);
+        }
+
+        return back()->withErrors(['email' => __("Не удалось отправить сообщение сброса пароля")]);
+
     }
 
     public function update (Request $request)  {
