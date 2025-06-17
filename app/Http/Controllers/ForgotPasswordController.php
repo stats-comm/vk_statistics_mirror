@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 use Illuminate\Database\QueryException;
 use App\Notifications\UserNotification;
 use Illuminate\Auth\Events\PasswordReset;
-
+use Illuminate\Support\Facades\Hash;
 
 class ForgotPasswordController extends Controller
 {
@@ -89,7 +89,7 @@ class ForgotPasswordController extends Controller
             }
         );
 
-        return $status === Password::PasswordReset
+        return $status === Password::PASSWORDRESET
                 ? redirect()->route('login')->with('message', __("пароль успешно обновлен"))
                 : back()->withErrors(['email' => [__($status)]]);
     }
