@@ -313,6 +313,11 @@ line{
     color: var(--text-color);
 }
 
+.custom-alert-danger {
+    background-color: var(--main-bg-color);
+    color: var(--text-color);
+    background-color: #FF4D00;
+}
 
 .my_vk_btn_auth {
     max-width:22rem;
