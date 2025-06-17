@@ -23,8 +23,6 @@
         'success', 'error' => $level,
         default => 'primary',
     };
-    // Обновляем URL, чтобы он включал адрес электронной почты
-    $customActionUrl = $actionUrl . '?email=' . urlencode($notifiable->email);
 ?>
 <x-mail::button :url="$actionUrl" :color="$color">
 {{ $actionText }}
