@@ -34,7 +34,6 @@
         <!-- Уведомления -->
         @include('layouts.notifications.errors')
         @include('layouts.notifications.messages')
-        @include('layouts.notifications.notification')
     </div>
 </section>
 
