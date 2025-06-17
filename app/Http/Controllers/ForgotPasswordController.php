@@ -89,7 +89,7 @@ class ForgotPasswordController extends Controller
             }
         );
 
-        return $status === Password::PASSWORDRESET
+        return $status === Password::PASSWORD_RESET
                 ? redirect()->route('login')->with('message', __("пароль успешно обновлен"))
                 : back()->withErrors(['email' => [__($status)]]);
     }
