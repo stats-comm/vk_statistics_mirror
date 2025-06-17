@@ -8,7 +8,7 @@
         @csrf
       
         <div class="form-outline" data-mdb-input-initialized="true">
-            <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта">
+            <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта" value="{{ $email }}" disabled>
 
             <input class="form-control mt-3" type="hidden" name="token" id="token" value="{{ $token }}">
 
