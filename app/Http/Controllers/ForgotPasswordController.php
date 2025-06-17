@@ -16,6 +16,7 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Database\QueryException;
 use App\Notifications\UserNotification;
+use Illuminate\Auth\Events\PasswordReset;
 
 
 class ForgotPasswordController extends Controller
