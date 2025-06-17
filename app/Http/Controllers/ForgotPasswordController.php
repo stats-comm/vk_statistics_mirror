@@ -70,6 +70,10 @@ class ForgotPasswordController extends Controller
                 'password_confirmation.min' => 'Подтверждение пароля должно содержать минимум 6 символов.',
                 'password_confirmation.regex' => 'Подтверждение пароля не должно содержать пробелов.'
         ]);
+        
+        if ($validated->fails()) {
+            return redirect()->back()->withErrors($validated)->withInput();            
+        }
 
         $status = Password::reset(
             $request->only('email', 'password', 'password_confirmation', 'token'),
