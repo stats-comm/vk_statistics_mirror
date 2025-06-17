@@ -54,7 +54,7 @@ class ForgotPasswordController extends Controller
 
     public function update (Request $request)  {
         $request->validate([
-                'login'                     => 'required|email|unique:users,email',
+                'login'                     => 'required|email|exists:users,email',
                 'password'                  => 'required|string|min:6|confirmed|regex:/^\S*$/',
                 'password_confirmation'     => 'required|string|min:6|regex:/^\S*$/'
                                         
