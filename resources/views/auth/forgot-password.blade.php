@@ -15,6 +15,14 @@
             <div class="col-12">
                 <button type="submit" name="btn_login" value="btn_login" class="btn btn-outline-info w-100 mt-3">отправить</button>
             </div>                     
+        </div>
+        
+        <div class="row mt-3">
+            <div class="col-12">
+                <a href="{{ route('login') }}" class="w-100"> 
+                    <button type="button" name="register" value="register" class="btn btn-outline-info w-100">назад</button>
+                </a>    
+            </div>
         </div> 
     </form>
 

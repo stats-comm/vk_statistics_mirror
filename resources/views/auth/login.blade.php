@@ -17,7 +17,15 @@
                 <button type="submit" name="btn_login" value="btn_login" class="btn btn-outline-info w-100 mt-3">войти</button>
             </div>                     
         </div> 
-
+        
+        <div class="row mt-3">
+            <div class="col-12">
+                <a href="{{ route('password.request') }}" class="w-100">
+                    <button type="button" name="password_request" value="password_request" class="btn btn-outline-info w-100">восстановить пароль</button>
+                </a>
+            </div>    
+        </div>
+        
         <div class="row mt-3">
             <div class="col-12">
                 <a href="{{ route('register') }}" class="w-100">
