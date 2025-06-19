@@ -9,10 +9,9 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command('queue:work --stop-when-empty --tries=2 --timeout=40 --max-time=36000')
+        $schedule->command('queue:work --timeout=50 --queue=metrics --max-time=36000')
             ->everyMinute()
-            ->withoutOverlapping()
-            ->appendOutputTo(storage_path('logs/queue-worker.log'));
+            ->withoutOverlapping();
     }
 
 
