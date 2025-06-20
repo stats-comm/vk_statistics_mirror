@@ -138,11 +138,12 @@ class ProcessVkMetrics implements ShouldQueue
                     $result_the_most_post[$str_start_day_now_post]["likes"] = (($result_the_most_post[$str_start_day_now_post]["likes"]["likes"] ?? 0) < $local_metrics["likes"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["likes"] ?? $local_metrics);
                     $result_the_most_post[$str_start_day_now_post]["reposts"] = (($result_the_most_post[$str_start_day_now_post]["reposts"]["reposts"] ?? 0) < $local_metrics["reposts"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["reposts"] ?? $local_metrics);
                     $result_the_most_post[$str_start_day_now_post]["views"] = (($result_the_most_post[$str_start_day_now_post]["views"]["views"] ?? 0) < $local_metrics["views"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["views"] ?? $local_metrics);
-                    $result_the_most_post[$str_start_day_now_post]["comments"] = (($result_the_most_post[$str_start_day_now_post]["comments"]["comments"] ?? 0) < $local_metrics["comments"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["comments"] ?? $local_metrics);
+                    $result_the_most_post[$str_start_day_now_post]["comments"] = (($result_the_most_post[$str_start_day_now_post]["comments"]["cocnt_mments"] ?? 0) < $local_metrics["comments"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["comments"] ?? $local_metrics);
                     $result_the_most_post[$str_start_day_now_post]["audience_response"] = (($result_the_most_post[$str_start_day_now_post]["audience_response"]["audience_response"] ?? 0) < $local_metrics["audience_response"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_response"] ?? $local_metrics);
                     $result_the_most_post[$str_start_day_now_post]["audience_engagement"] = (($result_the_most_post[$str_start_day_now_post]["audience_engagement"]["audience_engagement"] ?? 0) < $local_metrics["audience_engagement"]) ? $local_metrics : ($result_the_most_post[$str_start_day_now_post]["audience_engagement"] ?? $local_metrics);
-
-
+                    $result_the_most_post[$str_start_day_now_post]["cnt_post"] = ($result_the_most_post[$str_start_day_now_post]["cnt_post"] ?? 0);
+                    $result_the_most_post[$str_start_day_now_post]["cnt_post"] += 1;
+                    $result_the_most_post[$str_start_day_now_post]["subscribers"] = $subscribers;
                     
                     if (array_key_exists($str_start_day_now_post, $result_metrics)) {
 
@@ -177,13 +178,11 @@ class ProcessVkMetrics implements ShouldQueue
 
 
             } while( $offset != 0 );
-
             foreach ($result_the_most_post as $date => $data_metrics) {
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');
                 
-                
-                write_the_most_popular_posts($this->databaseName, $data_metrics["likes"], "likes", $formattedDate);
+                write_the_most_popular_posts($this->databaseName, $data_metrics["likes"], "likes", $formattedDate);                
                 write_the_most_popular_posts($this->databaseName, $data_metrics["reposts"], "reposts", $formattedDate);
                 write_the_most_popular_posts($this->databaseName, $data_metrics["views"], "views", $formattedDate);
                 write_the_most_popular_posts($this->databaseName, $data_metrics["comments"], "comments", $formattedDate);

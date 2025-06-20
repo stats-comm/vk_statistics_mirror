@@ -172,7 +172,7 @@ class MetricsController extends Controller
                 $sorted_groups_subscribers_data[$name] = $data;
             }
         }
-        
+
         return view('analytics', [
             'groups'        => $sorted_groups,
             'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
@@ -303,8 +303,8 @@ class MetricsController extends Controller
             if (!$queueExist) {
 
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $days);
-                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-                // dispatch_sync($job);
+                // $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+                dispatch_sync($job);
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
@@ -410,7 +410,6 @@ class MetricsController extends Controller
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
                 $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);
                 // dispatch_sync($job);
-                
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
