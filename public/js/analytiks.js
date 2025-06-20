@@ -204,7 +204,7 @@ document.addEventListener('DOMContentLoaded', function() {
         buttons.forEach(btn => btn.classList.remove('active'));
         button.classList.add('active');
         metric = button.value;
-
+        console.log(metric);    
         // let sorted_lists;
         sorted_lists = [];
         switch (metric) {
@@ -349,6 +349,9 @@ document.addEventListener('DOMContentLoaded', function() {
 
                     const formattedDate = `${year}-${month}-${day}`;
                     const date_the_bet_posts = valid_groups_most_posts[data.group][formattedDate];
+                    
+                    console.log(metric);
+                    console.log(date_the_bet_posts);
 
                     let hash = date_the_bet_posts[metric][0]['hash'];
                     let post_id = date_the_bet_posts[metric][0]['vk_post'];
