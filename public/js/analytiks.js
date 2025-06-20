@@ -104,10 +104,38 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
 
+    //++++ Активность групп  ++++
+    // действия на помеченную группу активной 
+    function toggleActive(button) {
+        const customValue = button.getAttribute('value');
+        resetMetrics();
+        if (button.classList.contains("active")) {
+            reload_metrics(customValue);
+            button.classList.remove('active');
+            
+        } else {
+            button.classList.add('active');
+            console.log("Выбрана группа: " + customValue);
+            
+            // Инициализация данных метрик
+            initializeMetricsData(customValue);
+
+            // Обновление данных подписчиков
+            // updateSubscriberData(customValue, true);
+
+            // Обработка данных метрик
+            processMetricsData(customValue);
+        }
+        setTimeout(function() {
+            create_map();
+        }, 1000);
+        create_map();
+    }
+
     function resetMetrics () {
         likes = cnt_comments = reposts = views = cnt_posts = subscribers = audience_engagement = audience_response = 0;
     }
-
+    
     // Вспомогательная функция для инициализации данных метрик
     function initializeMetricsData(customValue) {
         const metricsKeys = [
@@ -122,7 +150,7 @@ document.addEventListener('DOMContentLoaded', function() {
             }
         });
     }
-    
+
     // Вспомогательная функция для обновления данных подписчиков
     function updateSubscriberData(customValue, isAdding) {
         const demography = JSON.parse(groups_subscribers_data[customValue]["demography"]);
@@ -151,7 +179,8 @@ document.addEventListener('DOMContentLoaded', function() {
     // Вспомогательная функция для обработки данных метрик
     function processMetricsData(customValue) {
         Object.entries(groups[customValue]).forEach(([metricsKey, metricsDateItem]) => {
-            const date = new Date(Date.UTC(...metricsDateItem['date_day_metrics'].split('-').map(Number)));
+            const dateParts = metricsDateItem['date_day_metrics'].split('-').map(Number);
+            const date = new Date(Date.UTC(dateParts[0], dateParts[1] - 1, dateParts[2]));            
 
             likes += metricsDateItem['likes'];
             cnt_comments += metricsDateItem['cnt_comments'];
@@ -167,35 +196,8 @@ document.addEventListener('DOMContentLoaded', function() {
             });
         });
     }
-
-
-    function toggleActive(button) {
-        const customValue = button.getAttribute('value');
-
-        resetMetrics();
-
-        if (button.classList.contains("active")) {
-            reload_metrics(customValue);
-            button.classList.remove('active');
-            
-        } else {
-            button.classList.add('active');
-            console.log("Выбрана группа: " + customValue);
-            
-            // Инициализация данных метрик
-            initializeMetricsData(customValue);
-
-            // Обновление данных подписчиков
-            updateSubscriberData(customValue, true);
-
-            // Обработка данных метрик
-            processMetricsData(customValue);
-        }
-        setTimeout(function() {
-            create_map();
-        }, 1000);
-        create_map();
-    }
+    //---- Активность групп ----
+    
 
     window.get_metrics = function get_metrics(button) {
         const buttons = document.querySelectorAll('.btn-outline-info');
@@ -220,7 +222,6 @@ document.addEventListener('DOMContentLoaded', function() {
                 console.error("Неизвестная метрика:", metric);
                 return;
         }
-        console.log(sorted_lists);
         createAxes(sorted_lists);
 
         if (!window.resizeHandlerAdded) {

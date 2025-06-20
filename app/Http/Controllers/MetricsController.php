@@ -98,6 +98,7 @@ class MetricsController extends Controller
                 if (!array_key_exists($metrics['date_day_metrics'], $sorted_groups[$metrics['name']])) {
                     $sorted_groups[$metrics['name']][$metrics['date_day_metrics']] = $metrics;
                 }
+                ksort($sorted_groups[$metrics['name']]);
             } else {
                 $sorted_groups[$metrics['name']] = [$metrics['date_day_metrics'] => $metrics];
             }
@@ -143,7 +144,9 @@ class MetricsController extends Controller
                 $sorted_valid_groups_most_posts[$name][$date][$metric] = [];
             }
             $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
+            ksort($sorted_valid_groups_most_posts[$name]);
         }
+
         $groups_subscribers_data = DB::select("
             SELECT 
                 `users_groups`.`group_id`,
@@ -165,14 +168,11 @@ class MetricsController extends Controller
 
         foreach ($groups_subscribers_data as $data) {
             $name = $data->name;
-
             if (!isset($sorted_groups_subscribers_data[$name])) {
                 $sorted_groups_subscribers_data[$name] = $data;
             }
-
         }
         
-
         return view('analytics', [
             'groups'        => $sorted_groups,
             'valid_groups_most_posts' => $sorted_valid_groups_most_posts,

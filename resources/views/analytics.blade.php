@@ -90,6 +90,7 @@
     <script type="text/javascript">
         window.groups = @json($groups);
         window.valid_groups_most_posts = @json($valid_groups_most_posts);
+        
         window.groups_subscribers = @json($groups_subscribers);
         window.groups_subscribers_data = @json($groups_subscribers_data);
 
@@ -99,17 +100,17 @@
             updateChart(days);
         });
 
-        document.addEventListener('DOMContentLoaded', function() {
-        // Обработчик события для переключения вкладок
-            document.getElementById('subs-tab').addEventListener('shown.bs.tab', function() {
-                create_map();
-            });
+        // document.addEventListener('DOMContentLoaded', function() {
+        // // Обработчик события для переключения вкладок
+        //     document.getElementById('subs-tab').addEventListener('shown.bs.tab', function() {
+        //         create_map();
+        //     });
 
-            // Вызов функции при загрузке страницы, если вкладка активна
-            if (document.querySelector('#subs-tab').classList.contains('active')) {
-                create_map();
-            }
-        });
+        //     // Вызов функции при загрузке страницы, если вкладка активна
+        //     if (document.querySelector('#subs-tab').classList.contains('active')) {
+        //         create_map();
+        //     }
+        // });
 
     </script>
 
