@@ -40,14 +40,13 @@ if (! function_exists("get_users_group")) {
         $databaseName = env('DB_DATABASE');
         $users_groups = DB::select("
             SELECT 
+				`user`.allowed_number_days as time_interval_days,
                 users_groups.group_id as group_id,
                 users_groups.user_id as user_id,
-                users_groups.date_start as date_start,
-                users_groups.date_end as date_end,
-
+                DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) as date_start,
+                CURDATE() as date_end,
                 groups.name as name, 
                 VK_subscribers_metrics.demography as demography, 
-                MAX(vk_groups_metrics.time_interval_days) as time_interval_days,
                 MAX(vk_groups_metrics.timestamp) as timestamp,
                 MAX(vk_groups_metrics.subscribers) as subscribers,
                 SUM(vk_groups_metrics.likes) as likes,
@@ -56,14 +55,15 @@ if (! function_exists("get_users_group")) {
                 SUM(vk_groups_metrics.cnt_comments) as cnt_comments,
                 SUM(vk_groups_metrics.cnt_posts) as cnt_posts
                 
-            FROM $databaseName.`users_groups` as users_groups
+            FROM $databaseName.`users` as `user`
+            	LEFT JOIN $databaseName.`users_groups` ON $databaseName.`users_groups`.`user_id` = `user`.id
                 LEFT JOIN $databaseName.`vk_groups_metrics` ON $databaseName.`vk_groups_metrics`.group_id = $databaseName.`users_groups`.group_id
                     AND vk_groups_metrics.date_day_metrics >= users_groups.date_start
                     AND vk_groups_metrics.date_day_metrics <= users_groups.date_end
                 LEFT JOIN $databaseName.`VK_subscribers_metrics` ON $databaseName.`VK_subscribers_metrics`.group_id = $databaseName.`users_groups`.group_id
-                LEFT JOIN $databaseName.`groups` ON $databaseName.`groups`.id = $databaseName.`users_groups`.group_id    
+                LEFT JOIN $databaseName.`groups` ON `groups`.id = $databaseName.`users_groups`.group_id    
                 
-                WHERE $databaseName.`users_groups`.user_id = ?
+                WHERE `user`.id = ?
                     
             GROUP BY 
                 `users_groups`.group_id,
@@ -71,7 +71,8 @@ if (! function_exists("get_users_group")) {
                 `users_groups`.user_id,
                 `users_groups`.date_start,
                 `users_groups`.date_end,
-                `VK_subscribers_metrics`.demography", [$user_id]);
+                `VK_subscribers_metrics`.demography,
+                `user`.allowed_number_days", [$user_id]);
                 
         return $users_groups; 
     }

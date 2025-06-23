@@ -73,6 +73,7 @@ class ProcessVkMetrics implements ShouldQueue
 
             $start_date = new DateTime();
             $start_date->setTime(0, 0, 0);
+            
             $time_interval_days = ($this->interval_days > 0) ? $this->interval_days : 1; // Количество дней, за которое загребаем статистику 
             $pinned_post = 0;
 

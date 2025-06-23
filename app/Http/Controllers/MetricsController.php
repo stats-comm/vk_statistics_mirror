@@ -60,8 +60,11 @@ class MetricsController extends Controller
         $user_id = $user->id;
         $groups_metrics = DB::select("
             select 
-                groups.name as name,                    
+                groups.name as name,
+                DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) as allowed_date_start,
+                `user`.`allowed_number_days` as allowed_number_days,
                 vk_groups_metrics.time_interval_days as time_interval_days,
+				vk_groups_metrics.date_day_metrics as date_day_metrics,
                 vk_groups_metrics.timestamp as timestamp,
                 vk_groups_metrics.subscribers as subscribers,
                 vk_groups_metrics.likes as likes,
@@ -69,14 +72,16 @@ class MetricsController extends Controller
                 vk_groups_metrics.views as views,
                 vk_groups_metrics.cnt_comments as cnt_comments,
                 vk_groups_metrics.cnt_posts as cnt_posts,
-                vk_groups_metrics.date_day_metrics as date_day_metrics,
                 vk_groups_metrics.audience_engagement as audience_engagement,
                 vk_groups_metrics.audience_response as audience_response
 
-            FROM `users_groups` as users_groups
+            FROM `users` as `user`
+            	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
                 LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
                 LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
-            WHERE `users_groups`.user_id = ?", [$user_id]);
+            WHERE 
+                `user`.id = ?
+            	and DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) <= vk_groups_metrics.date_day_metrics", [$user_id]);
 
         $groups_subscribers = DB::select("
             SELECT * 
@@ -106,15 +111,19 @@ class MetricsController extends Controller
 
         $groups_most_posts = DB::select("
             select 
-                groups.name as name,                    
+				`user`.`allowed_number_days`,
+                DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) as allowed_date_start,
                 most_popular_posts.date_post,
+				groups.name as name,
                 most_popular_posts.vk_post,
                 most_popular_posts.hash,
                 most_popular_posts.name_metric
-            FROM `users_groups` as users_groups
+            FROM `users` as `user`
+            	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
                 LEFT JOIN `most_popular_posts` ON `most_popular_posts`.group_id = `users_groups`.group_id
                 LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
-            WHERE `users_groups`.user_id = ?", [$user_id]);
+            WHERE `user`.id = ?
+                and DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) <= most_popular_posts.date_post", [$user_id]);
         
         $valid_groups_most_posts = [];
         
@@ -172,10 +181,11 @@ class MetricsController extends Controller
                 $sorted_groups_subscribers_data[$name] = $data;
             }
         }
-
+        
         return view('analytics', [
             'groups'        => $sorted_groups,
             'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
+            'allowed_number_days' => $user->get_allowed_number_days(),
             'groups_subscribers' => $groups_subscribers,
             'groups_subscribers_data' => $sorted_groups_subscribers_data,
         ]);
@@ -268,7 +278,8 @@ class MetricsController extends Controller
                     return redirect('home');
                 };
             }
-            $days = $request->date;
+
+            $days = $user->get_allowed_number_days();
             
             $date_end = date('Y-m-d');
             $date_start = date('Y-m-d', strtotime($date_end . " - $days days"));
@@ -377,10 +388,12 @@ class MetricsController extends Controller
             // DecryptException --
 
             foreach ($users_groups as $group) {
-                $date_start = new DateTime($group->date_start); 
-                $date_end = new DateTime($group->date_end);
-                $diff_date = $date_start->diff($date_end); 
-                $interval_days = $diff_date->days;
+                // $date_start = new DateTime($group->date_start); 
+                // $date_end = new DateTime($group->date_end);
+                // $diff_date = $date_start->diff($date_end); 
+                // $interval_days = $diff_date->days;
+    
+                $days = $user->get_allowed_number_days();
 
                 $now_group = DB::table("{$this->databaseName}.groups")
                                 ->where('id', $group->group_id)
@@ -407,7 +420,7 @@ class MetricsController extends Controller
                 //     $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
                 // }
 
-                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
+                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $days);
                 $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);
                 // dispatch_sync($job);
                 DB::table("jobs") 

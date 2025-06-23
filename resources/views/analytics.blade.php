@@ -57,8 +57,8 @@
                             <!-- График стены -->
                             <div class="d-flex flex-wrap justify-content-center mb-4">
                                 <label for="dateRange">Выберите диапазон дней:</label>
-                                <input type="range" id="dateRange" min="1" max="60" value="60">
-                                <span id="rangeValue">60 дней</span>
+                                <input type="range" id="dateRange" min="1" max="{{ $allowed_number_days }}" value="{{ $allowed_number_days }}"> 
+                                <span id="rangeValue">{{ $allowed_number_days }} </span>
                             </div>
                             <div class="chart-container"  style="width: 100%; height: 400px;">
                                 <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>

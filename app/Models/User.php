@@ -54,6 +54,11 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         return 'id';
     }
 
+    public function get_allowed_number_days()
+    {
+        return $this->allowed_number_days;
+    }
+
     public function getBroadcastChannel()
     {
         return $this->id;
