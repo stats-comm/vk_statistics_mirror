@@ -314,8 +314,8 @@ class MetricsController extends Controller
             if (!$queueExist) {
 
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $days);
-                // $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-                dispatch_sync($job);
+                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+                // dispatch_sync($job);
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
