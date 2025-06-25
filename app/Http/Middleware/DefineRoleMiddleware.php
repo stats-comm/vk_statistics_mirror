@@ -19,9 +19,9 @@ class DefineRoleMiddleware
     {
         $user = Auth::user();
 
-        if (Auth::user()->role === ('admin')) {
+        if (Auth::user()->role_id === (2)) {
             return $next($request);  
-        }elseif (Auth::user()->role === ('demo') && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
+        } elseif (Auth::user()->role_id === (3) && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
             $user->notify(new UserNotification("Статус аккаунта: DEMO, удалять записи запрещено!"));
             return redirect('home');
         } elseif (Auth::user()->role === ('user') && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {

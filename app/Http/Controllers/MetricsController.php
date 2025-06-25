@@ -61,8 +61,9 @@ class MetricsController extends Controller
         $groups_metrics = DB::select("
             select 
                 groups.name as name,
-                DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) as allowed_date_start,
-                `user`.`allowed_number_days` as allowed_number_days,
+                DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) as allowed_date_start,
+                `users_roles`.`allowed_number_days` as allowed_number_days,
+
                 vk_groups_metrics.time_interval_days as time_interval_days,
 				vk_groups_metrics.date_day_metrics as date_day_metrics,
                 vk_groups_metrics.timestamp as timestamp,
@@ -76,12 +77,13 @@ class MetricsController extends Controller
                 vk_groups_metrics.audience_response as audience_response
 
             FROM `users` as `user`
+                LEFT JOIN `users_roles` ON `users_roles`.id = `user`.role_id
             	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
                 LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
                 LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
             WHERE 
                 `user`.id = ?
-            	and DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) <= vk_groups_metrics.date_day_metrics", [$user_id]);
+            	and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= vk_groups_metrics.date_day_metrics", [$user_id]);
 
         $groups_subscribers = DB::select("
             SELECT * 
@@ -111,19 +113,21 @@ class MetricsController extends Controller
 
         $groups_most_posts = DB::select("
             select 
-				`user`.`allowed_number_days`,
-                DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) as allowed_date_start,
+				`users_roles`.`allowed_number_days`,
+                DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) as allowed_date_start,
+
                 most_popular_posts.date_post,
 				groups.name as name,
                 most_popular_posts.vk_post,
                 most_popular_posts.hash,
                 most_popular_posts.name_metric
-            FROM `users` as `user`
+            FROM `users` as `user`                
+                LEFT JOIN `users_roles` ON `users_roles`.id = `user`.role_id
             	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
                 LEFT JOIN `most_popular_posts` ON `most_popular_posts`.group_id = `users_groups`.group_id
                 LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
             WHERE `user`.id = ?
-                and DATE_SUB(CURDATE(), INTERVAL `user`.`allowed_number_days` DAY) <= most_popular_posts.date_post", [$user_id]);
+                and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= most_popular_posts.date_post", [$user_id]);
         
         $valid_groups_most_posts = [];
         
@@ -279,8 +283,9 @@ class MetricsController extends Controller
                 };
             }
 
-            $days = $user->get_allowed_number_days();
-            
+            $allowed_number_days = $user->get_allowed_number_days();
+            $days = (int)($request->date) >= $allowed_number_days ? $allowed_number_days: (int)$request->date;
+
             $date_end = date('Y-m-d');
             $date_start = date('Y-m-d', strtotime($date_end . " - $days days"));
 
@@ -290,6 +295,7 @@ class MetricsController extends Controller
                 "user_id" => $user_id,
                 "date_start" => $date_start,
                 "date_end" => $date_end,
+                "given_number_days" => $days,
             ];
             write_users_group(env("DB_DATABASE"), $date_for_users_groups);
 
@@ -304,12 +310,10 @@ class MetricsController extends Controller
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
-                
                 $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
             }
             // основные метрики 
             //проверить поставлена ли задача
-            
             $queueExist = Job::exists($user_id, $id_record_group, "metrics");            
             if (!$queueExist) {
 
@@ -323,9 +327,7 @@ class MetricsController extends Controller
                 $user->notify(new UserNotification("Задача сбора метрик поставлена"));
             } else {
                 $user->notify(new UserNotification("Задача сбора метрик уже стоит"));
-            }
-            
-            
+            } 
             
             return redirect('home');
 
@@ -388,11 +390,6 @@ class MetricsController extends Controller
             // DecryptException --
 
             foreach ($users_groups as $group) {
-                // $date_start = new DateTime($group->date_start); 
-                // $date_end = new DateTime($group->date_end);
-                // $diff_date = $date_start->diff($date_end); 
-                // $interval_days = $diff_date->days;
-    
                 $days = $user->get_allowed_number_days();
 
                 $now_group = DB::table("{$this->databaseName}.groups")
@@ -456,7 +453,6 @@ class MetricsController extends Controller
     public function delete($id_group)
     {
         $user = Auth::user();
-
         DB::table("{$this->databaseName}.users_groups")
             ->where('group_id', $id_group)
             ->where('user_id', $user->id)

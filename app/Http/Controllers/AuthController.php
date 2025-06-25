@@ -106,9 +106,9 @@ class AuthController extends Controller
                 'name'              => $email,
                 'login'             => $email,
                 'email'             => $email,
-                'role'              => $role,
+                'role_id'              => $role,
                 'password'          => bcrypt($request['password']),
-                'allowed_count_groups' => 3, // разрешенное количество групп
+                // 'allowed_count_groups' => 3, // разрешенное количество групп
             ]);
             
             auth('web') -> login($user);

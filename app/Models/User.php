@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Support\Facades\DB;
+
  
 class User extends Authenticatable implements MustVerifyEmail, CanResetPassword 
 {
@@ -23,11 +25,10 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         'login',
         'email',
         'password',
-        'role',
+        'role_id',
         // 'vk_access_token',
         // 'bdate', 
         // 'vk_user_id',
-        'allowed_count_groups',
     ];
 
     /**
@@ -49,21 +50,41 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         'email_verified_at' => 'datetime',
     ];
 
+    public function get_allowed_number_days()
+    {
+        $role = DB::table("users_roles")
+            ->where("id", $this->role_id)
+            ->first();
+        $allowed_cnt_days = $role->allowed_number_days;    
+        return $allowed_cnt_days;
+    }
+
+    public function get_allowed_number_groups(){
+        $role = DB::table("users_roles")
+            ->where("id", $this->role_id)
+            ->first();
+        $allowed_cnt_groups = $role->allowed_number_groups;    
+        return $allowed_cnt_groups;
+    }
+
+    public function get_allowed_refresh_rate() {
+        $role = DB::table("users_roles")
+            ->where("id", $this->role_id)
+            ->first();
+        $allowed_refresh_rate = $role->allowed_refresh_rate;    
+        return $allowed_refresh_rate;
+    }
+
+    public function get_id()
+    {
+        return $this->id;
+    }
+    
     public function getRouteKeyName()
     {
         return 'id';
     }
-
-    public function get_allowed_number_days()
-    {
-        return $this->allowed_number_days;
-    }
-
-    public function getBroadcastChannel()
-    {
-        return $this->id;
-    }
-
+    
     public function getBroadcastChannelName()
     {
         return 'App.Models.User.' . $this->id;

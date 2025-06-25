@@ -12,14 +12,14 @@
                 'logout' => 'Выйти',
             ];
 
-            if (auth()->user()->role != "admin") {
+            if (auth()->user()->role_id != 2) {
                 unset($links[0]);
             }
             
         @endphp
 
         @foreach ($links as $route => $label)
-            @if($route === 'admin.index' && auth()->user()->role !== "admin")
+            @if($route === 'admin.index' && auth()->user()->role_id !== 2)
                 @continue
             @endif
 
