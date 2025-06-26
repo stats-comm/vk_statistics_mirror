@@ -18,7 +18,7 @@ class Job extends Model
 
     public static function exists($user_id, $group_id, $queue)
     {   
-        // реализовать в миддлвейере   
+        // можно реализовать в миддлвейере   
         $existingJobs = self::where('user_id', $user_id)
             ->where('queue', $queue)
             ->select('user_id', 'payload', 'queue')
@@ -28,14 +28,11 @@ class Job extends Model
             $params = unserialize(json_decode($local_job->payload, true)['data']["command"]);
 
             if ( $params->get_id_group() == $group_id && $params->user_id == $user_id ) {
-                // пока что возвращаем истину
+                // существует
                 return true;
-                // обновляем
-                // ед что можем обновить - это период 
-                // обновлять на максимальный
             } else {
-                // возвращаем
-                dd("don't");
+                // нет 
+                return false;
             }
         }
 

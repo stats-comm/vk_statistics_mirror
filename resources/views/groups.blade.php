@@ -15,10 +15,13 @@
         <form method="post" action="/groups" class="mb-4">
             @csrf
             <div class="form-group mb-3">
-                <input class="form-control" type="text" name="url_group" id="url_group" placeholder="введите ссылку группы">
+                <input class="form-control" type="text" name="url_group" id="url_group" placeholder="ссылка на группу">
             </div>
             <div class="form-group mb-3">
-                <input class="form-control" type="text" name="date" id="date" placeholder="введите количество дней">
+                <input class="form-control" type="text" name="date" id="date" value="{{ $allowed_number_days }}" placeholder="количество дней сбора статистики">
+            </div>
+            <div class="form-group mb-3">
+                <input class="form-control" type="time" name="time" id="time" value="22:00" placeholder="время автономного обновления">
             </div>
 
             <div class="form-check mb-3">

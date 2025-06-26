@@ -51,6 +51,7 @@ class MetricsController extends Controller
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
+            "allowed_number_days" => $user->get_allowed_number_days(),
         ]);
     }
 
@@ -198,7 +199,7 @@ class MetricsController extends Controller
     // добавить новую группу 
     public function store(Request $request)
     {
-        $id_record_group = 0;
+        $id_group = 0;
         $user = Auth::user();
         $user_id = $user->id;
 
@@ -213,13 +214,15 @@ class MetricsController extends Controller
             $validation_response = Validator::make($request->all(), [
                 'url_group' => 'required|url|max:2083',
                 'date' => 'required|integer|min:1',
-
+                'time' => 'required',
             ], [
                 'url_group.required'    => "Поле 'URL группы' обязательно для заполнения.",
                 'url_group.url'         => "Поле 'URL группы' должно содержать корректную ссылку.",
                 'url_group.max'         => "Поле 'URL группы' не должно превышать 2083 символов.",
                 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
+                'time.required'         => "Поле 'Время' обязательно к заполнению.",
+                // 'time.time'             => "Поле 'Время' должно быть в формате времени.",
             ]);
             if ($request->take_demographics == "No" || !$request->has("take_demographics")) {
                 $takeDemographics = false;
@@ -267,7 +270,7 @@ class MetricsController extends Controller
                     'is_closed'     => $is_closed
                 ];
                 
-                $id_record_group = write_to_db("{$this->databaseName}.groups", ['vk_group_id' => $vk_group_id], $group_data);
+                $id_group = write_to_db("{$this->databaseName}.groups", ['vk_group_id' => $vk_group_id], $group_data);
 
             } else {
                 $error_code = $info_bygroup->error->error_code; 
@@ -288,21 +291,21 @@ class MetricsController extends Controller
 
             $date_end = date('Y-m-d');
             $date_start = date('Y-m-d', strtotime($date_end . " - $days days"));
-
-            // присвоение пользователю группы ++ добавить временной интервал 
+            // присвоение пользователю группы
             $date_for_users_groups = [
-                "group_id" => $id_record_group,
+                "group_id" => $id_group,
                 "user_id" => $user_id,
                 "date_start" => $date_start,
                 "date_end" => $date_end,
                 "given_number_days" => $days,
+                "update_shedule" => json_encode([$request->time]),
             ];
             write_users_group(env("DB_DATABASE"), $date_for_users_groups);
 
             // по  идее дальше стоит проверить обновлены ли данные по этим группам
             // демография
             if ($takeDemographics) {
-                $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
+                $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_group, $user_id);
                 $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
                 // dispatch_sync($job);
                 // dd("after");
@@ -313,11 +316,11 @@ class MetricsController extends Controller
                 $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
             }
             // основные метрики 
-            //проверить поставлена ли задача
-            $queueExist = Job::exists($user_id, $id_record_group, "metrics");            
+            //проверяем поставлена ли задача
+            $queueExist = Job::exists($user_id, $id_group, "metrics");            
             if (!$queueExist) {
 
-                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $days);
+                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
                 $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
                 // dispatch_sync($job);
                 DB::table("jobs") 
@@ -396,17 +399,22 @@ class MetricsController extends Controller
                                 ->where('id', $group->group_id)
                                 ->first();
 
-                $id_record_group    = $now_group->id; 
+                $id_group    = $now_group->id; 
                 $screen_name        = $now_group->screen_name;
 
+                $queueExist = Job::exists($user_id, $id_group, "metrics");            
+                if($queueExist) {
+                    $user->notify(new UserNotification("Задача сбора метрик группы $screen_name уже стоит"));
+                    continue;
+                } 
                 // оставить в тесте
                 //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
-                // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
-                //$jobId = ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_record_group, $user_id, $interval_days);
+                // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_group, $user_id, $interval_days);
+                //$jobId = ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_group, $user_id, $interval_days);
                 
                 // if ($group->demography == null)
                 // {
-                //     $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_record_group, $user_id);
+                //     $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_group, $user_id);
                 //     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
                 //     // dispatch_sync($job);
                     
@@ -417,7 +425,7 @@ class MetricsController extends Controller
                 //     $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
                 // }
 
-                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_record_group, $user_id, $days);
+                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
                 $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);
                 // dispatch_sync($job);
                 DB::table("jobs") 
