@@ -4,6 +4,7 @@ namespace App\Console;
 
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
+use App\Jobs\DispatchMetricsCollection;
 
 class Kernel extends ConsoleKernel
 {
@@ -11,7 +12,7 @@ class Kernel extends ConsoleKernel
     {
         $schedule->job(new DispatchMetricsCollection)->everyFiveMinutes();
         // генерация заданий на следующие сутки, время выполнения по МСК 
-        $shedule->command("schedule:generate_next_day")->dailyAt('23:00');  
+        $schedule->command("schedule:generate_next_day")->dailyAt('23:00');  
         
         // $shedule->command("metrics:collect_vk")->hourly();
         // $schedule->command('queue:work --timeout=50 --queue=metrics --max-time=36000')

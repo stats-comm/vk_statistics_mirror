@@ -80,7 +80,6 @@ class ProcessVkPostsMetrics implements ShouldQueue
             
             $time_interval_days = ($this->interval_days > 0) ? $this->interval_days : 1; // Количество дней, за которое загребаем статистику 
             $pinned_post = 0;
-
             $offset=0;
             do {
                 $parametrs          = "domain=$this->screen_name&count=100&offset=$offset&v=5.199";
