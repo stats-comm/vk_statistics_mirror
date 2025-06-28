@@ -36,7 +36,8 @@ class DispatchMetricsCollection implements ShouldQueue
             ->get();
         foreach ($shedule_tasks as $task) {
             $time_start_task = $task->shedule_for;
-            
+            $shedule_for = Carbon::createFromFormat('Y-m-d H:i:s', $time_start_task);
+
             $id_user = $task->user_id;
             $id_group = $task->group_id;
             $screen_name = DB::table("groups")->where("id", $id_group)->first()->screen_name;
@@ -45,8 +46,11 @@ class DispatchMetricsCollection implements ShouldQueue
             $days = DB::table("users_groups")->where("group_id", $id_group)->where("user_id", $id_user)->first()->given_number_days;
 
             // проверяем пора ли сейчас. Сейчас время +- 5 минут времени задачи
-            $now_is_the_best_time = abs($now->diffInMinutes($time_start_task)) <= 5;
+            $now_is_the_best_time = abs($now->diffInMinutes($shedule_for)) <= 5;
             echo "$now - $time_start_task = " . $now->diffInMinutes($time_start_task) ."\n";
+            
+            // проверим было ли пропущено выполнение задание. 
+            // просто есть ли метрики интервале 5 минут около выбранной 
             
             if ($now_is_the_best_time) {
                 // проверим, обновились ли уже
@@ -55,86 +59,51 @@ class DispatchMetricsCollection implements ShouldQueue
                             ->where("group_id", $id_group)
                             ->where("timestamp", ">=", $time_threshold)
                             ->exists();
-
                 if (! $exists_metrics) {
                     $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+                    echo "ставлю задачу по расписанию\n";
                 }
                 
                 $exists_posts_metrics = DB::table("vk_posts_metrics")
                             ->where("group_id", $id_group)
-                            ->where("datetime_recording ", ">=", $time_threshold)
+                            ->where("datetime_recording", ">=", $time_threshold)
                             ->exists();
-
                 if (! $exists_posts_metrics) {
                     $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
+                    echo "ставлю задачу по расписанию\n";
+
+                }
+            } elseif($now > $shedule_for) {
+                $shedule_for_minus = $shedule_for->copy()->subMinutes(10);
+                $shedule_for_plus = $shedule_for->copy()->addMinutes(10);
+                echo "$shedule_for_minus ... $shedule_for\n";
+
+                $exists_metrics = DB::table("vk_groups_metrics")
+                    ->where("group_id", $id_group)
+                    ->whereBetween("timestamp", [$shedule_for_minus, $shedule_for_plus])
+                    ->exists();
+                echo "$id_group: $exists_metrics\n";
+                // прошло времени более чем 10 минут, а метрик нет
+                if(! $exists_metrics && now()->diffInMinutes($shedule_for) > 10) {
+                    $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
+                    $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+                    echo "ставлю опаздавшую задачу\n";
+                }
+                
+                $exists_metrics_posts = DB::table("vk_posts_metrics")
+                    ->where("group_id", $id_group)
+                    ->whereBetween("datetime_recording", [$shedule_for_minus, $shedule_for_plus])
+                    ->exists();
+                echo "$id_group: $exists_metrics_posts\n";
+                // прошло времени более чем 10 минут, а метрик нет
+                if(! $exists_metrics_posts && now()->diffInMinutes($shedule_for) > 10) {
+                    $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
+                    $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
+                    echo "ставлю опаздавшую задачу\n";
                 }
             }
-            
         }
     }
 }
-
-//         $users_groups = DB::table("users_groups")
-//                             ->get();
-        
-//         foreach ($users_groups as $user_group) {
-                
-//             $update_shedule = json_decode($user_group->update_shedule, true);
-//             $id_group = $user_group->group_id;
-//             $id_user = $user_group->user_id;
-//             $days = $user_group->given_number_days;
-
-//             $vk_access_token = Crypt::decrypt(DB::table("users")
-//                 ->where("id", $id_user)
-//                 ->first()
-//                 ->vk_access_token);
-//             $vk_access_token    = json_decode($vk_access_token, true);
-
-//             $screen_name = DB::table("groups")
-//                 ->where("id", $id_group)
-//                 ->first()
-//                 ->screen_name;
-                
-//             foreach ($update_shedule as $time_of_update_shedule) {
-                
-//                 $targetTime = Carbon::createFromFormat('H:i', $time_of_update_shedule);
-//                 $now = Carbon::now();
-//                 $now_is_the_best_time = abs($now->diffInMinutes($targetTime)) <= 10;
-                
-//                 if ($now_is_the_best_time) {
-//                     $time_thres_hold = Carbon::now()->subMinutes(10);
-
-//                     $isset_group_metric = 
-//                         DB::table("vk_groups_metrics")
-//                             ->where("group_id", $id_group)
-//                             ->where("timestamp", ">", $time_thres_hold)
-//                             -first();
-                    
-//                     $isset_post_metric = 
-//                         DB::table("vk_posts_metrics")
-//                             ->where("group_id", $id_group)
-//                             ->where("datetime_recording", ">", $time_thres_hold)
-//                             -first();
-                                    
-//                     if (is_null($isset_group_metric)) {
-//                         Log::info("Добавлена задача сбора метрик группы ID: " . $id_group);
-
-//                         $record = DB::select();
-
-//                         $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
-//                         $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-
-//                     }        
-//                     if (is_null($isset_post_metric)) {
-//                         Log::info("Добавлена задача сбора метрик постов группы ID: " . $id_group);
-                        
-//                     }
-//                 }
-
-//             }
-
-//         } 
-//     }
-// } 

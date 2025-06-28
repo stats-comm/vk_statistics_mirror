@@ -94,7 +94,8 @@ class ProcessVkMetrics implements ShouldQueue
                 $local_metrics = [];
                 foreach ($result_posts as $now_post) {
                     $cnt_post ++;
-                    $date_post = Carbon::parse($now_post->date)->setTimezone('Asia/Barnaul');
+                    // $date_post = Carbon::parse($now_post->date)->setTimezone('Asia/Barnaul');
+                    $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow');
                     $days_ago = (new DateTime())->diff($date_post)->days;
                     
                     if ($pinned_post > 1) {
