@@ -10,7 +10,7 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->job(new DispatchMetricsCollection)->everyFiveMinutes()->onQueue('DispatchMetrics');
+        $schedule->job(new DispatchMetricsCollection)->everyFiveMinutes();
         // генерация заданий на следующие сутки, время выполнения по МСК 
         $schedule->command("schedule:generate_next_day")->dailyAt('23:00');  
         

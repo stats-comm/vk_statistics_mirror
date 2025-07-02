@@ -23,7 +23,7 @@ class DispatchMetricsCollection implements ShouldQueue
 
     public function __construct()
     {
-        
+        $this->onQueue('DispatchMetrics');
     }
 
     public function handle(): void
