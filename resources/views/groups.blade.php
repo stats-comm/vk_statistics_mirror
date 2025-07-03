@@ -20,9 +20,9 @@
             <div class="form-group mb-3">
                 <input class="form-control" type="text" name="date" id="date" value="{{ $allowed_number_days }}" placeholder="количество дней сбора статистики">
             </div>
-            <div class="form-group mb-3">
+            <!-- <div class="form-group mb-3">
                 <input class="form-control" type="time" name="time" id="time" value="22:00" placeholder="время автономного обновления">
-            </div>
+            </div> -->
 
             <div class="form-check mb-3">
                 <input class="form-check-input" type="hidden" name="take_demographics" value="No" id="flexCheckIndeterminate">

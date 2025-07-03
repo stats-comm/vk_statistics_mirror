@@ -6,8 +6,9 @@ use App\Http\Controllers\ForgotPasswordController;
 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EmailController;
-use App\Http\Controllers\JobController;
 use App\Http\Controllers\Admin\AdminController; 
+use App\Http\Controllers\JobController;
+use App\Http\Controllers\TasksSheduleController; 
 
 use App\Http\Middleware\DefineRoleMiddleware;
 use App\Http\Middleware\NotVerifyed;
@@ -31,6 +32,9 @@ Route::middleware(['auth'])->group(function () {
 
     Route::get('jobs', [jobController::class, 'index']) -> name('jobs.index');
     Route::delete('job/{id_job}/delete', [jobController::class, 'delete']) -> name('job.delete');
+
+    Route::get('tasks', [TasksSheduleController::class, 'index']) -> name('tasks.index');
+
 
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');

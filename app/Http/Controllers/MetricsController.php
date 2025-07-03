@@ -34,7 +34,7 @@ class MetricsController extends Controller
     public function __construct()
     {
         $this->databaseName = env('DB_DATABASE');
-    }
+    }   
 
     // перейти на страницу управления группами 
     public function index()
@@ -214,14 +214,14 @@ class MetricsController extends Controller
             $validation_response = Validator::make($request->all(), [
                 'url_group' => 'required|url|max:2083',
                 'date' => 'required|integer|min:1',
-                'time' => 'required',
+                // 'time' => 'required',
             ], [
                 'url_group.required'    => "Поле 'URL группы' обязательно для заполнения.",
                 'url_group.url'         => "Поле 'URL группы' должно содержать корректную ссылку.",
                 'url_group.max'         => "Поле 'URL группы' не должно превышать 2083 символов.",
                 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
-                'time.required'         => "Поле 'Время' обязательно к заполнению.",
+                // 'time.required'         => "Поле 'Время' обязательно к заполнению.",
                 // 'time.time'             => "Поле 'Время' должно быть в формате времени.",
             ]);
             if ($request->take_demographics == "No" || !$request->has("take_demographics")) {
@@ -298,7 +298,7 @@ class MetricsController extends Controller
                 "date_start" => $date_start,
                 "date_end" => $date_end,
                 "given_number_days" => $days,
-                "update_shedule" => json_encode([$request->time]),
+                "update_shedule" => json_encode(["22:00"]),
             ];
             write_users_group(env("DB_DATABASE"), $date_for_users_groups);
 
