@@ -47,7 +47,13 @@ class MetricsController extends Controller
         show_defects();
         $notifications = $user->unreadNotifications;
         showNotifications();
-        
+
+        foreach ($groups as $group) {
+            if ($group->group_id == null) {
+                unset($groups[0]);    
+            }    
+        }
+
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
