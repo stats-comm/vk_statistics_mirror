@@ -5,11 +5,12 @@
 
             `@php
                 $links = [
-                    'admin.index' => 'Админ панель',
-                    'analytics_index' => 'Аналитика',
-                    'groups.index' => 'Группы',
-                    'user.index' => 'Настройки',
-                    'logout' => 'Выйти',
+                    'admin.index' => 'админ панель',
+                    'analytics_index' => 'аналитика',
+                    'groups.index' => 'группы',
+                    'tasks.index' => 'расписание обновлений',
+                    'user.index' => 'настройки',
+                    'logout' => 'выйти',
                 ];
 
                 if (auth()->user()->role_id != 2) {

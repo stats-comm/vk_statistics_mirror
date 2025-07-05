@@ -23,16 +23,27 @@ class TasksSheduleController extends Controller
         $notifications = $user->unreadNotifications;
         showNotifications();
 
+        $allowed_refresh_rate = $user->get_allowed_refresh_rate();
         // [$jobs_metrics, $filed_jobs_metrics] = get_users_jobs($user->id, $this->databaseName, "metrics");
-
+        
+            
         // получаем расписание 
-        $users_groups = DB::table("users_groups")->where("user_id", $user->id)->get();
-        dd($users_groups);
+        $user_shedule = get_user_shedule($user->id);
+        $list_shedule = [];
+        foreach ($user_shedule as $group) {
+            $name_group = $group->name;
+            $time_shedules = (json_decode($group->update_shedule));
+            foreach ($time_shedules as $time) {
+
+                $list_shedule[$name_group][$time] = $time;
+            }
+        }
+
         // получаем поставленные задачи
 
         return view('tasks', [
             'notifications' => $notifications,
-
+            'list_shedule' => $list_shedule
         ]);
     }
 }

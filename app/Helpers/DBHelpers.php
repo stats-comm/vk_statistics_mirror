@@ -32,6 +32,24 @@ if (! function_exists("show_defects")) {
         }
     }
 }
+if (! function_exists("get_user_shedule")) {
+    function get_user_shedule($user_id) {
+        $user_shedule = DB::select("
+        SELECT 
+            `groups`.name,
+            `users_groups`.`update_shedule`
+        FROM `users`
+            LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `users`.`id` 
+            LEFT JOIN `groups` ON `users_groups`.group_id = `groups`.id
+        WHERE `users`.id = ?
+            
+        GROUP BY 
+            `groups`.name,
+            `users_groups`.`update_shedule`
+        ", [$user_id]);
+        return $user_shedule;
+    }
+}
 
 
 if (! function_exists("get_users_group")) {
