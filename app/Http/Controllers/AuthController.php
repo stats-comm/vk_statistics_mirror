@@ -90,22 +90,22 @@ class AuthController extends Controller
             ]);
             $validation_response->validate();
 
-            $email = $request->email;
+            $login = $request->login;
             // $name  = $request->name;
             // $surname  = $request->surname;
             // $FI = "$surname $name";
             $role = $request->rate;
             $exist_user = DB::table('users')
-                            ->where('login', $email)->get();
+                            ->where('login', $login)->get();
 
             if (count($exist_user) > 0) {
                 throw new ErrorException("User_exist");
             }
 
             $user = User::create([
-                'name'              => $email,
-                'login'             => $email,
-                'email'             => $email,
+                'name'              => $login,
+                'login'             => $login,
+                'email'             => $login,
                 'role_id'           => $role,
                 'password'          => bcrypt($request['password']),
             ]);
