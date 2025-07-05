@@ -52,12 +52,18 @@ h1, h2, h3, h4, h5, h6 {
 
 
 /* Таблица ++ */
+
 .table th,
 .table td,
-.table-striped tbody tr{
+.table-striped tbody {
     color: var(--text-color);
     font-size: 15px;
+}
 
+.table-sm th,
+.table-striped td {
+    border-width: 1; 
+    border-color: var(--text-color);
 }
 
 /* Основные стили для таблицы */
@@ -68,6 +74,7 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 .transparent-table thead {
+    border-color: var(--text-color);
     border-top: 1px solid var(--text-color);
 }
 
@@ -156,7 +163,8 @@ td form {
 }
 
 /* Стили для ячеек */
-.transparent-table td {
+
+.transparent-table td, .transparent-table th {
     vertical-align: middle;
 }
 
