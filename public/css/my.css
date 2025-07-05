@@ -18,6 +18,10 @@ html, body {
     position: relative;
 }
 
+.row {
+    margin:0;
+}
+
 body {
     /* background: url(imgs/bg.PNG) right bottom no-repeat; */
     /* background-size: 50% auto; */
