@@ -9,9 +9,9 @@
         <div class="form-outline" data-mdb-input-initialized="true">
             <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта" >
             <select class="form-control  mt-3" name="rate" aria-label="Default select example">
-                        <option value="demo" selected>demo</option>
-                        <!-- <option value="baza">baza</option> -->
-                        <!-- <option value="standart">standart</option> -->
+                        <option value="3" selected>free</option>
+                        <option value="4">basic</option>
+                        <option value="5">pro</option>
             </select>
             <input class="form-control mt-3" type="password" name="password" id="password" placeholder="пароль" >
             <input class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="пароль повторно" >
