@@ -15,6 +15,9 @@ class GenerateScheduleNextDay extends Command
 
     public function handle()
     {
+        echo("начало проверки расписания задач на сегодня\n");
+        log::info("начало проверки расписания задач на сегодня\n");
+
         $tomorrow = now()->addDay()->startOfDay();
         $users_groups = DB::table('users_groups')->get();
 
@@ -34,6 +37,10 @@ class GenerateScheduleNextDay extends Command
                     'comment' => "поставлена задача",
                     'updated_at' => now(),
                 ]);
+                
+                echo("поставлена задача юзера: $user_id; группа: $group_id; на время: $time; \n");
+                log::info("поставлена задача юзера: $user_id; группа: $group_id; на время: $time; \n");
+
 
             }
 

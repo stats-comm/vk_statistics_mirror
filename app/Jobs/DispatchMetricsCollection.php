@@ -29,6 +29,8 @@ class DispatchMetricsCollection implements ShouldQueue
     public function handle(): void
     {
         echo "▶️ Задача начала работу\n";
+        log::info("▶️ Задача начала работу\n");
+
         $start_now_day = Carbon::now()->startOfDay();
         $now = Carbon::now();
         $shedule_tasks = DB::table("scheduled_jobs_log")
@@ -47,8 +49,10 @@ class DispatchMetricsCollection implements ShouldQueue
 
             // проверяем пора ли сейчас. Сейчас время +- 5 минут времени задачи
             $now_is_the_best_time = abs($now->diffInMinutes($shedule_for)) <= 5;
-            echo "$now - $time_start_task = " . $now->diffInMinutes($time_start_task) ."\n";
             
+            echo "$now - $time_start_task = " . $now->diffInMinutes($time_start_task) ."\n";
+            log::info("$now - $time_start_task = " . $now->diffInMinutes($time_start_task) ."\n");
+
             // проверим было ли пропущено выполнение задание. 
             // просто есть ли метрики интервале 5 минут около выбранной 
             
@@ -63,6 +67,8 @@ class DispatchMetricsCollection implements ShouldQueue
                     $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
                     echo "ставлю задачу по расписанию\n";
+                    log::info("ставлю задачу по расписанию\n");
+
                 }
                 
                 $exists_posts_metrics = DB::table("vk_posts_metrics")
@@ -73,35 +79,50 @@ class DispatchMetricsCollection implements ShouldQueue
                     $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
                     echo "ставлю задачу по расписанию\n";
+                    log::info("ставлю задачу по расписанию\n");
 
                 }
             } elseif($now > $shedule_for) {
                 $shedule_for_minus = $shedule_for->copy()->subMinutes(10);
                 $shedule_for_plus = $shedule_for->copy()->addMinutes(10);
+                
                 echo "$shedule_for_minus ... $shedule_for\n";
+                log::info("$shedule_for_minus ... $shedule_for\n");
 
                 $exists_metrics = DB::table("vk_groups_metrics")
                     ->where("group_id", $id_group)
                     ->whereBetween("timestamp", [$shedule_for_minus, $shedule_for_plus])
                     ->exists();
+                
                 echo "$id_group: $exists_metrics\n";
+                log::info("$id_group: $exists_metrics\n");
+
                 // прошло времени более чем 10 минут, а метрик нет
                 if(! $exists_metrics && now()->diffInMinutes($shedule_for) > 10) {
                     $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+                    
                     echo "ставлю опаздавшую задачу\n";
+                    log::info("ставлю опаздавшую задачу\n");
+
                 }
                 
                 $exists_metrics_posts = DB::table("vk_posts_metrics")
                     ->where("group_id", $id_group)
                     ->whereBetween("datetime_recording", [$shedule_for_minus, $shedule_for_plus])
                     ->exists();
+    
                 echo "$id_group: $exists_metrics_posts\n";
+                log::info("$id_group: $exists_metrics_posts\n");
+
                 // прошло времени более чем 10 минут, а метрик нет
                 if(! $exists_metrics_posts && now()->diffInMinutes($shedule_for) > 10) {
                     $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
+
                     echo "ставлю опаздавшую задачу\n";
+                    log::info("ставлю опаздавшую задачу\n");
+
                 }
             }
         }

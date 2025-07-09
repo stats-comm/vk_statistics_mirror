@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 use App\Jobs\DispatchMetricsCollection;
@@ -10,10 +11,22 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->job(new DispatchMetricsCollection)->everyFiveMinutes();
-        // генерация заданий на следующие сутки, время выполнения по МСК 
-        $schedule->command("schedule:generate_next_day")->dailyAt('23:00');  
+        log::info("Начало работы кернела");
         
+        $schedule->job(new DispatchMetricsCollection)->everyFiveMinutes();
+        // генерация заданий на следующие сутки, время выполнения по МСК 23:00
+        $schedule->command("schedule:generate_next_day")->dailyAt('23:00');  
+
+        // проверкa поставленности задачи
+        $schedule->command("app:checking-tasks-on-update")->everySixHours($minutes = 0);  
+        
+        // Удаление старых задач (более недели)
+        
+
+        log::info("Конец работы кернела");
+        
+
+
         // $shedule->command("metrics:collect_vk")->hourly();
         // $schedule->command('queue:work --timeout=50 --queue=metrics --max-time=36000')
         //     ->everyMinute()
