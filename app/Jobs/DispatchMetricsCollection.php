@@ -137,7 +137,11 @@ class DispatchMetricsCollection implements ShouldQueue
             echo "возникла ошибка выполнения задачи . $msg_error\n";
             log::info("возникла ошибка выполнения задачи . $msg_error\n");
             
+        } catch (ErroreExceptions $error) {
+            $msg_error = $error->getMessage();
+            echo "возникла ошибка выполнения задачи . $msg_error\n";
+            log::info("возникла ошибка выполнения задачи . $msg_error\n");
+            
         }
-
     }
 }
