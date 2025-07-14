@@ -516,3 +516,29 @@ svg {
     color: var(--text-color);
 }
 
+
+/* время */
+.flatpickr-calendar {
+    border-radius: 12px;
+    font-family: 'Jost', sans-serif;
+    background-color: var(--second-bg-color) !important;
+}
+
+/* Стили времени */
+.flatpickr-time input {
+    font-size: 1rem;
+    color: #333;
+    background-color: var(--second-bg-color) !important;
+}
+
+/* Цвет кнопки вверх/вниз */
+.flatpickr-time .flatpickr-time-separator,
+.flatpickr-time .flatpickr-am-pm {
+    color: #888;
+}
+
+.flatpickr-day.selected {
+  background-color: var(--second-bg-color) !important;
+  
+  color: white !important;
+}

@@ -33,12 +33,14 @@ class TasksSheduleController extends Controller
         foreach ($user_shedule as $group) {
             $name_group = $group->name;
             $time_shedules = (json_decode($group->update_shedule));
+            
+            $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
             foreach ($time_shedules as $time) {
 
-                $list_shedule[$name_group][$time] = $time;
+                $list_shedule[$name_group]['times'][$time] = $time;
             }
         }
-
+        // dd($list_shedule);
         // получаем поставленные задачи
 
         return view('tasks', [

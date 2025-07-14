@@ -27,6 +27,11 @@
         src="https://vk.com/js/api/openapi.js?168"
         charset="windows-1251"
     ></script>
+
+    <!-- flatpickr настройка полей времени -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 </head>
 
 
@@ -37,7 +42,16 @@
             @yield('content')
         </div>
     </div>
-    
+    <script type="text/javascript">
+        document.addEventListener("DOMContentLoaded", function() {
+            flatpickr(".timepicker", {
+                enableTime: true,
+                noCalendar: true,
+                dateFormat: "H:i",
+                time_24hr: true,
+            });
+        });
+    </script>
 </body>
 
 </html>

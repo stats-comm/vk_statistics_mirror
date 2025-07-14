@@ -37,15 +37,19 @@ if (! function_exists("get_user_shedule")) {
         $user_shedule = DB::select("
         SELECT 
             `groups`.name,
-            `users_groups`.`update_shedule`
+            `users_groups`.`update_shedule`,
+            `users_roles`.`allowed_refresh_rate`
         FROM `users`
             LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `users`.`id` 
             LEFT JOIN `groups` ON `users_groups`.group_id = `groups`.id
+            LEFT JOIN `users_roles` ON `users`.`role_id` = `users_roles`.id
         WHERE `users`.id = ?
             
         GROUP BY 
             `groups`.name,
-            `users_groups`.`update_shedule`
+            `users_groups`.`update_shedule`,
+            `users_roles`.`allowed_refresh_rate`
+        
         ", [$user_id]);
         return $user_shedule;
     }
