@@ -86,21 +86,42 @@
                             if (isAdd) {
                                 const newTimeInputRow = document.createElement('div');
                                 newTimeInputRow.className = 'row time-row';
-                                newTimeInputRow.innerHTML = `
-                                    <div class="col-sm-10 p-0 m-0">
-                                        <input name="schedule[${groupKey}][]" type="text" class="form-control mb-1 d-block mx-auto timepicker" >
-                                    </div>
 
-                                    <div class="col-sm-2 p-0 m-0">
-                                        <div class="d-flex gap-1 m-1">
-                                            <button type="button" class="btn btn_add_time btn-sm">+</button>
-                                            <button type="button" class="btn btn_remove_time btn-sm">−</button>
-                                        </div>
-                                    </div>
-                                `;
+                                const inputCol = document.createElement('div');
+                                inputCol.className = 'col-sm-10 p-0 m-0';
+
+                                const input = document.createElement('input');
+                                input.type = 'text';
+                                input.className = 'form-control mb-1 d-block mx-auto timepicker';
+                                input.setAttribute('name', `schedule[${groupKey}][]`);
+
+                                inputCol.appendChild(input);
+
+                                const buttonCol = document.createElement('div');
+                                buttonCol.className = 'col-sm-2 p-0 m-0';
+
+                                const buttonGroup = document.createElement('div');
+                                buttonGroup.className = 'd-flex gap-1 m-1';
+
+                                const addButton = document.createElement('button');
+                                addButton.type = 'button';
+                                addButton.className = 'btn btn_add_time btn-sm';
+                                addButton.textContent = '+';
+
+                                const removeButton = document.createElement('button');
+                                removeButton.type = 'button';
+                                removeButton.className = 'btn btn_remove_time btn-sm';
+                                removeButton.textContent = '−';
+
+                                buttonGroup.appendChild(addButton);
+                                buttonGroup.appendChild(removeButton);
+                                buttonCol.appendChild(buttonGroup);
+
+                                newTimeInputRow.appendChild(inputCol);
+                                newTimeInputRow.appendChild(buttonCol);
                                 timeInputsContainer.appendChild(newTimeInputRow);
 
-                                flatpickr(newTimeInputRow.querySelector('.timepicker'), {
+                                flatpickr(input, {
                                     enableTime: true,
                                     noCalendar: true,
                                     dateFormat: "H:i",

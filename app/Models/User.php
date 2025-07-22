@@ -26,9 +26,6 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         'email',
         'password',
         'role_id',
-        // 'vk_access_token',
-        // 'bdate', 
-        // 'vk_user_id',
     ];
 
     /**

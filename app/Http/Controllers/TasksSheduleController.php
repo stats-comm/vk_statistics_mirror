@@ -50,7 +50,19 @@ class TasksSheduleController extends Controller
     }
 
     public function tasks_update (Request $request) {
-        dd($request);
+        $user = Auth::user();
+        $user_id = $user->id;
+        $groups_shed = $request->schedule;
+        foreach ($groups_shed as $group_shed) {
+            $new_array_shedule = array();
+            dd($group);
+
+            DB::table("users_groups")
+                ->where('user_id', $user_id)
+                ->where('group_id', )
+                ->first();
+            // записывать новое расписание в бд
+        }
         return $request;
     }
 }
