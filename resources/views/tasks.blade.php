@@ -17,7 +17,7 @@
         @else 
         
             <!-- <div class="table-responsive " style="min-height: 700px;"> -->
-                <form method="post" action=" {{ route('user.update_info') }} " style="min-width: 22rem;">
+                <form method="post" action=" {{ route('tasks.update') }} " style="min-width: 22rem;">
                     
                     @csrf
 
@@ -31,23 +31,29 @@
                             </tr>
                         </thead>
                         <tbody> 
-                            <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
-
                             @foreach($list_shedule as $key=>$list_time)
-                                <tr>
+                                <tr data-allowed="{{ $list_time['allowed_refresh_rate'] }}">
                                     <td>{{ $key }}</td>
                                     <td style="text-align: center;">{{ $list_time['allowed_refresh_rate'] }}</td>
                                     
                                     <td style="text-align: center;">
-                                        @foreach($list_time['times'] as $time)
-                                            
-                                            <input type="text" class="form-control mb-1 d-block mx-auto timepicker" value="{{ $time }}">
-                                            <!-- <input  class="form-control mb-1 d-block mx-auto" 
-                                                    style="margin-right: 3%; max-width: 21rem;" 
-                                                    type="time" 
-                                                    name="time[]" 
-                                                    value="{{ $time }}"> -->
-                                        @endforeach
+                                        <div class="time-inputs" data-group="{{ $key }}">
+                                            @foreach($list_time['times'] as $time)
+                                                <div class="row time-row">
+                                                
+                                                    <div class="col-sm-10 p-0 m-0">
+                                                        <input name="schedule[{{ $key }}][]" value="{{ $time }}" type="text" class="form-control mb-1 d-block mx-auto timepicker" >
+                                                    </div>
+
+                                                    <div class="col-sm-2 p-0 m-0">
+                                                        <div class="d-flex gap-1 m-1">
+                                                            <button type="button" class="btn btn_add_time btn-sm">+</button>
+                                                            <button type="button" class="btn btn_remove_time btn-sm">−</button>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            @endforeach
+                                        </div>    
                                     </td>
                                             
                                 </tr>
@@ -61,6 +67,63 @@
                     </div>
 
                 </form>
+
+                <script>
+                    document.addEventListener('DOMContentLoaded', function () {
+                        document.querySelector('tbody').addEventListener('click', function (event) {
+                            const isAdd = event.target.classList.contains('btn_add_time');
+                            const isRemove = event.target.classList.contains('btn_remove_time');
+
+                            if (!isAdd && !isRemove) return;
+
+                            event.preventDefault();
+                            const currentRow = event.target.closest('.time-row');
+                            const timeInputsContainer = currentRow.closest('.time-inputs');
+                            const allowedCount = parseInt(currentRow.closest('tr').dataset.allowed);
+
+                            const groupKey = timeInputsContainer.getAttribute('data-group'); 
+
+                            if (isAdd) {
+                                const newTimeInputRow = document.createElement('div');
+                                newTimeInputRow.className = 'row time-row';
+                                newTimeInputRow.innerHTML = `
+                                    <div class="col-sm-10 p-0 m-0">
+                                        <input name="schedule[${groupKey}][]" type="text" class="form-control mb-1 d-block mx-auto timepicker" >
+                                    </div>
+
+                                    <div class="col-sm-2 p-0 m-0">
+                                        <div class="d-flex gap-1 m-1">
+                                            <button type="button" class="btn btn_add_time btn-sm">+</button>
+                                            <button type="button" class="btn btn_remove_time btn-sm">−</button>
+                                        </div>
+                                    </div>
+                                `;
+                                timeInputsContainer.appendChild(newTimeInputRow);
+
+                                flatpickr(newTimeInputRow.querySelector('.timepicker'), {
+                                    enableTime: true,
+                                    noCalendar: true,
+                                    dateFormat: "H:i",
+                                    time_24hr: true,
+                                });
+                            }
+
+                            if (isRemove) {
+                                currentRow.remove();
+                            }
+
+                            // Проверка лимита и отключение кнопок добавления, если достигнут предел
+                            const currentCount = timeInputsContainer.querySelectorAll('.timepicker').length;
+                            const addButtons = timeInputsContainer.querySelectorAll('.btn_add_time');
+
+                            addButtons.forEach(btn => {
+                                btn.disabled = currentCount >= allowedCount;
+                            });
+                        });
+                    });
+                </script>
+
+
                 
             <!-- </div> -->
         @endif

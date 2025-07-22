@@ -542,3 +542,14 @@ svg {
   
   color: white !important;
 }
+
+
+.time-inputs button {
+    color: var(--text-color);
+    border-radius: 90%;
+}
+
+.time-inputs button:hover {   
+    border-color: var(--text-color);
+    transition-delay: 0.1s;
+}

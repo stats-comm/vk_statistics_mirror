@@ -48,4 +48,9 @@ class TasksSheduleController extends Controller
             'list_shedule' => $list_shedule
         ]);
     }
+
+    public function tasks_update (Request $request) {
+        dd($request);
+        return $request;
+    }
 }

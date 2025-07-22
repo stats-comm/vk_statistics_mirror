@@ -34,6 +34,7 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('job/{id_job}/delete', [jobController::class, 'delete']) -> name('job.delete');
 
     Route::get('tasks', [TasksSheduleController::class, 'index']) -> name('tasks.index');
+    Route::post('tasks', [TasksSheduleController::class, 'tasks_update']) -> name('tasks.update');
 
 
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
