@@ -3,10 +3,12 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
-use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+use App\Models\User;
+use App\Models\Group;
+use App\Models\Users_Groups;
 
 class TasksSheduleController extends Controller
 {
@@ -49,20 +51,21 @@ class TasksSheduleController extends Controller
         ]);
     }
 
+
     public function tasks_update (Request $request) {
         $user = Auth::user();
         $user_id = $user->id;
+        
         $groups_shed = $request->schedule;
-        foreach ($groups_shed as $group_shed) {
-            $new_array_shedule = array();
-            dd($group);
 
-            DB::table("users_groups")
-                ->where('user_id', $user_id)
-                ->where('group_id', )
-                ->first();
-            // записывать новое расписание в бд
+        foreach ($groups_shed as $group_name => $group_shed) {
+            $group = Group::where('name', $group_name)->first();
+            $group_id = $group?->id;
+
+            $existing_record = Users_Groups::where("user_id", $user_id)->where("group_id", $group_id)->first();
+            $existing_record->update_shedule = json_encode($group_shed);
+            $existing_record->save();
         }
-        return $request;
+        return redirect("tasks");
     }
 }
