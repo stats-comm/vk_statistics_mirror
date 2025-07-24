@@ -10,7 +10,10 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Exceptions\ErrorException;
+
 use App\Notifications\UserNotification;
+use NotificationService;
+
 use Carbon\Carbon;
 use App\Models\User;
 use DateTime;
@@ -54,10 +57,10 @@ class ProcessVkPostsMetrics implements ShouldQueue
             if (isset($result_members->response)) {
                 if ($result_members->error->error_code == 9) {
                     // del_vk_token($user);
-                    $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
+                    NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: $groups_data->name не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
                 }
             } else {
-                $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены!"));
+                NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: $groups_data->name не получены!"));
             }
             $subscribers = 0;   
         }
@@ -91,7 +94,6 @@ class ProcessVkPostsMetrics implements ShouldQueue
                 if (isset($result_posts->response) && isset($result_posts->response->items)) {
                     $result_posts   = $result_posts->response->items;
                 } else {
-                    // $user->notify(new UserNotification("Ошибка получения метрик группы: $groups_data->name"));
                     throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
                 }
                 $local_metrics = [];
@@ -153,21 +155,14 @@ class ProcessVkPostsMetrics implements ShouldQueue
                     $datetime_post = Carbon::createFromFormat('Y-m-d H:i:s', $data["datetime_post"]);
 
                     DB::table("$this->databaseName.vk_posts_metrics")->insert($data);
-                }
-                // $user->notify(new UserNotification("Метрики $groups_data->name обновлены!"));
-            
+                }            
             } while( $offset != 0 );
 
         } catch (DecryptException $error) {
-            // $user->notify(new UserNotification("Возникла ошибка расшифрования токена"));
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
         } catch (ErrorException $error) {
-            // dd("error");
-            // $user->notify(new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
         } catch (Exception $error) {
-            // Обработка других исключений
-            // $user->notify(new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
         }
     }

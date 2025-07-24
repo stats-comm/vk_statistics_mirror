@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Queue;
 
 
 use App\Notifications\UserNotification;
+use NotificationService;
+
 use App\Models\User;
 use App\Models\Job;
 
@@ -41,7 +43,7 @@ class MetricsController extends Controller
     {        
         $user = Auth::user();
         $user_id = $user->id;
-
+                
         $groups = get_users_group($user_id);
 
         show_defects();
@@ -205,14 +207,15 @@ class MetricsController extends Controller
     // добавить новую группу 
     public function store(Request $request)
     {
+            
         $id_group = 0;
         $user = Auth::user();
         $user_id = $user->id;
-
+    
         $users_groups = get_users_group($user_id);
 
         if ($user->allowed_count_groups != 0 && $user->allowed_count_groups <= count($users_groups)) {
-            $user->notify(new UserNotification("Допущен лимит по количеству групп"));
+            $success = NotificationService::notifyOnce($user, new UserNotification("Допущен лимит по количеству групп"));
             return redirect('home');
         }
             
@@ -247,11 +250,9 @@ class MetricsController extends Controller
                 $vk_group_id = $url_group;
             }
             
-            // DecryptException ++
             $vk_access_token    = Crypt::decrypt($user->vk_access_token);
             $vk_access_token    = json_decode($vk_access_token, true);
-            // DecryptException --
-
+            
             // Проверим существование переданной группы в самом вк
             // было бы не плохо вынести в ххелпер
             
@@ -281,13 +282,13 @@ class MetricsController extends Controller
             } else {
                 $error_code = $info_bygroup->error->error_code; 
                 if ($error_code == 5) {
-                    $user->notify(new UserNotification("Ответ вк: токен не авторизирован. Попробуйте его сменить."));
+                    NotificationService::notifyOnce($user, new UserNotification("Ответ вк: токен не авторизирован. Попробуйте его сменить."));
                     return redirect('home');
                 } elseif ($error_code == 100) {
-                    $user->notify(new UserNotification("Группы с таким ид не существует, проверьте корректность ссылки."));
+                    NotificationService::notifyOnce($user, new UserNotification("Группы с таким ид не существует, проверьте корректность ссылки."));
                     return redirect('home');
                 } else {
-                    $user->notify(new UserNotification("Произошла нефиксирванная ошибка обмена."));
+                    NotificationService::notifyOnce($user, new UserNotification("Произошла нефиксирванная ошибка обмена."));
                     return redirect('home');
                 };
             }
@@ -319,7 +320,7 @@ class MetricsController extends Controller
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
-                $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
+                NotificationService::notifyOnce($user, new UserNotification("Задача сбора демографии подписчиков поставлена."));
             }
             // основные метрики 
             //проверяем поставлена ли задача
@@ -332,44 +333,25 @@ class MetricsController extends Controller
                 DB::table("jobs") 
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
-
-                $user->notify(new UserNotification("Задача сбора метрик поставлена"));
+                NotificationService::notifyOnce($user, new UserNotification("Задача сбора метрик поставлена"));
             } else {
-                $user->notify(new UserNotification("Задача сбора метрик уже стоит"));
+                NotificationService::notifyOnce($user, new UserNotification("Задача сбора метрик уже стоит"));
             } 
-            
-            return redirect('home');
-
         } catch (ValidationException $error) {
 
             foreach ($error->errors() as $er) {
-                $user->notify(new UserNotification($er[0]));
+                NotificationService::notifyOnce($user, new UserNotification($er[0]));
             }
-
-            return redirect('home');
-        
         } catch (DecryptException $error) {
-            // Ошибка декодирования:
             del_vk_token($user);
-
             Log::error('user_id: ' . $user_id . '; Ошиббка декодирования: ' . $error->getMessage());
+            NotificationService::notifyOnce($user, new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
 
-            $user->notify(new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
-            
-            return redirect('home');
-        
         } catch (ErrorException $error) {
-
-            // foreach ($error->errors() as $er) {
-            //     $user->notify(new UserNotification($er[0]));
-            // }
-
             Log::error('user_id: ' . $user_id . '; ' . $error->getMessage() . '; url_group: ' . $request->url_group); // Логируем ошибку
- 
-            $user->notify(new UserNotification("Ошибка при записи группы"));
-
-            return redirect('home')
-                ->withInput();
+            NotificationService::notifyOnce($user, new UserNotification("Ошибка при записи группы"));
+        } finally {
+            return redirect('home');
         }
     }
     
@@ -380,23 +362,15 @@ class MetricsController extends Controller
         
         try {
             $user_id = $user->id;
-        
             $users_groups = get_users_group($user_id);
 
             if (count($users_groups) == 0) {
-
-                $user->notify(new UserNotification("У вас нет добавленных групп."));
-
+                NotificationService::notifyOnce($user, new UserNotification("У вас нет добавленных групп."));
                 return redirect('home');
             }
 
-            // DecryptException ++ 
-            $vk_access_token    = DB::table("{$this->databaseName}.users")
-                ->where('id', $user_id)->first()->vk_access_token;
-
-            $vk_access_token    = Crypt::decrypt($vk_access_token);
+            $vk_access_token    = Crypt::decrypt($user->vk_access_token);
             $vk_access_token    = json_decode($vk_access_token, true);
-            // DecryptException --
 
             foreach ($users_groups as $group) {
                 $days = $user->get_allowed_number_days();
@@ -410,7 +384,7 @@ class MetricsController extends Controller
 
                 $queueExist = Job::exists($user_id, $id_group, "metrics");            
                 if($queueExist) {
-                    $user->notify(new UserNotification("Задача сбора метрик группы $screen_name уже стоит"));
+                    NotificationService::notifyOnce($user, new UserNotification("Задача сбора метрик группы $screen_name уже стоит"));
                     continue;
                 } 
                 // оставить в тесте
@@ -438,28 +412,17 @@ class MetricsController extends Controller
                     ->where("id", $now_job_id)
                     ->update(["user_id" => $user_id]);
             }
-
-            $user->notify(new UserNotification("Задача обновления поставлена"));
-
-            return redirect('home');
-
+            NotificationService::notifyOnce($user, new UserNotification("Задача обновления поставлена"));
         } catch (DecryptException $error) {
             // Ошибка декодирования:
             del_vk_token($user);
             Log::error('user_id: ' . $user_id . '; Ошиббка декодирования: ' . $error->getMessage());
-
-            $user->notify(new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
-            return redirect('home');
-        
+            NotificationService::notifyOnce($user, new UserNotification("Ошибка расшифровки токена. Попробуйте обновить токен доступа."));
         } catch (ErrorException $error) {
-
             Log::error('user_id: ' . $user_id . '; Неизвестная ошибка: ' . $error->getMessage()); // Логируем ошибку
-
-            $user->notify(new UserNotification("Неизвестная ошибка."));
-
-            return redirect('home')
-                ->withInput();
-        
+            NotificationService::notifyOnce($user, new UserNotification("Неизвестная ошибка."));
+        } finally {
+            return redirect('home');
         }
     }
 
@@ -472,7 +435,7 @@ class MetricsController extends Controller
             ->where('user_id', $user->id)
             ->delete();
 
-        $user->notify(new UserNotification("Метрики удалены"));
+        NotificationService::notifyOnce($user, new UserNotification("Метрики удалены"));
         return redirect('home');
     }
 }

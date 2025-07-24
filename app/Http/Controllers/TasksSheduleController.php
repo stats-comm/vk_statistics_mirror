@@ -21,15 +21,13 @@ class TasksSheduleController extends Controller
     public function index() {
         $user = Auth::user();
         $user_id = $user->id;
-        show_defects();
         $notifications = $user->unreadNotifications;
+        
+        show_defects();
         showNotifications();
 
         $allowed_refresh_rate = $user->get_allowed_refresh_rate();
-        // [$jobs_metrics, $filed_jobs_metrics] = get_users_jobs($user->id, $this->databaseName, "metrics");
-        
-            
-        // получаем расписание 
+
         $user_shedule = get_user_shedule($user->id);
         $list_shedule = [];
         foreach ($user_shedule as $group) {
@@ -42,8 +40,6 @@ class TasksSheduleController extends Controller
                 $list_shedule[$name_group]['times'][$time] = $time;
             }
         }
-        // dd($list_shedule);
-        // получаем поставленные задачи
 
         return view('tasks', [
             'notifications' => $notifications,

@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Queue\SerializesModels;
 
 use App\Notifications\UserNotification;
-
+use NotificationService;
 
 
 class ProcessVkMetrics implements ShouldQueue
@@ -88,7 +88,6 @@ class ProcessVkMetrics implements ShouldQueue
                 if (isset($result_posts->response) && isset($result_posts->response->items)) {
                     $result_posts   = $result_posts->response->items;
                 } else {
-                    // $user->notify(new UserNotification("Ошибка получения метрик группы: $groups_data->name"));
                     throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
                 }
                 $local_metrics = [];
@@ -197,18 +196,17 @@ class ProcessVkMetrics implements ShouldQueue
                 
                 write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
             }
-            $user->notify(new UserNotification("Метрики $groups_data->name обновлены!"));
+            NotificationService::notifyOnce($user, new UserNotification("Метрики $groups_data->name обновлены!"));
                 
         } catch (DecryptException $error) {
-            $user->notify(new UserNotification("Возникла ошибка расшифрования токена"));
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
+            NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка расшифрования токена"));
         } catch (ErrorException $error) {
-            // dd("error");
-            $user->notify(new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
+            NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
         } catch (Exception $error) {
             // Обработка других исключений
-            $user->notify(new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
+            NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
         }
 
@@ -227,10 +225,10 @@ class ProcessVkMetrics implements ShouldQueue
             if (isset($result_members->response)) {
                 if ($result_members->error->error_code == 9) {
                     // del_vk_token($user);
-                    $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
+                    NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: $groups_data->name не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
                 }
             } else {
-                $user->notify(new UserNotification("Подписчики группы: $groups_data->name не получены!"));
+                NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: $groups_data->name не получены!"));
             }
             $subscribers = 0;   
         }
