@@ -11,7 +11,21 @@
     @include('layouts.notifications.errors')
     @include('layouts.notifications.messages')
     @include('layouts.notifications.notification')
+    
+    <div class="tab-content" id="myTabContent">
+        <h2>Лендинг</h2>
+        <h2>РКН</h2>
+        <h2>Ю касса</h2>
 
+        <h5>История обновлений</h5>
+        <h5>Очистка метрик постов через 1 мес</h5>
+        <h5>Уведомления не ставить > 1 ТЕСТИРОВАНИЕ </h5>
+        <h5>Уведомления удалять старые прочитанные сообщения</h5>
+        <h5>Часовой пояс тянуть с вк, добавить настроку</h5>
+        <h5>График постов</h5>
+
+    </div>
+    
     <div class="mt-3">
         <ul class="nav nav-tabs" id="myTab" role="tablist">
             <li class="nav-item" role="presentation">
