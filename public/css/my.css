@@ -553,3 +553,18 @@ svg {
     border-color: var(--text-color);
     transition-delay: 0.1s;
 }
+
+
+/* контейнер с прокруткой (scrollbar) */
+.scrollable-table::-webkit-scrollbar {
+    width: 8px;
+}
+
+.scrollable-table::-webkit-scrollbar-thumb {
+    background-color: var(--text-color); /* цвет ползунка */
+    border-radius: 4px;
+}
+
+.scrollable-table::-webkit-scrollbar-track {
+    background: var(--main-bg-color); /* цвет дорожки */
+}

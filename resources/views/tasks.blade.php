@@ -141,26 +141,28 @@
     </div>
 
     <div class="mb-5">
-        <h5 class="text-center mb-3">история сообщений</h5>    
+        <h5 class="text-center mb-3">история сообщений</h5>
 
-        <table class="table table-striped table-hover transparent-table">
-            <thead class="table-sm">
-                <tr>
-                    <th class="text-center">#</th>
-                    <th class="text-center">Текст</th>
-                    <th class="text-center">Дата</th>
-                </tr>
-            </thead>
-            <tbody> 
-                @foreach ($notifications as $key => $notif) 
+        <div class="scrollable-table" style="max-height: 300px; overflow-y: auto;">
+            <table class="table table-striped table-hover transparent-table">
+                <thead class="table-sm">
                     <tr>
-                        <td class="text-center">{{ $key + 1 }}</td>
-                        <td class="text-center">{{ $notif->data["message"] }}</td>            
-                        <td class="text-center">{{ $notif->created_at }}</td>
+                        <th class="text-center">#</th>
+                        <th class="text-center">Текст</th>
+                        <th class="text-center">Дата</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody> 
+                    @foreach ($notifications as $key => $notif) 
+                        <tr>
+                            <td class="text-center">{{ $key + 1 }}</td>
+                            <td class="text-center">{{ $notif->data["message"] }}</td>            
+                            <td class="text-center">{{ $notif->created_at }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>           
 
 </div>
