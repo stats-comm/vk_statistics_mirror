@@ -20,13 +20,13 @@ class Kernel extends ConsoleKernel
         // проверкa поставленности задачи
         $schedule->command("app:checking-tasks-on-update")->hourly();  
         
+        // подчистка старых непрочитанных уведомлений
+        $schedule->command("app:checking-tasks-on-update")->dailyAt('00:00');  
+        
         // Удаление старых задач (более недели)
         
-
         log::info("Конец работы кернела");
         
-
-
         // $shedule->command("metrics:collect_vk")->hourly();
         // $schedule->command('queue:work --timeout=50 --queue=metrics --max-time=36000')
         //     ->everyMinute()

@@ -38,6 +38,7 @@ class TasksSheduleController extends Controller
                 $list_shedule[$name_group]['times'][$time] = $time;
             }
         }
+        
         $notifications = $user->notifications()
             ->whereBetween('created_at', [now()->subDays(7), now()])
             ->get();
