@@ -7,68 +7,62 @@
 @section('nav_link') Задачи @endsection
 
 @section('content')
-    
-    @include('layouts.notifications.notification') 
 
+<div class="container mt-4">
+  
+    <!-- @include('layouts.notifications.notification')  -->
     <div class="overflow-auto col-sm" > 
         <h5 class="text-center mt-1 mb-3">расписание обновлений</h5>    
         @if ((count($list_shedule) == 0)) 
             ошибка 
         @else 
         
-            <!-- <div class="table-responsive " style="min-height: 700px;"> -->
-                <form method="post" action=" {{ route('tasks.update') }} " style="min-width: 22rem;">
-                    
-                    @csrf
+            <form method="post" action="{{ route('tasks.update') }}" style="min-width: 22rem;">
+                @csrf
 
-                    <table class="table table-striped table-hover transparent-table">
-                        <thead class="table-sm">
-                            <tr>
-                                <th scope="col" class="text-center align-middle">группы</th>
-                                <th scope="col" class="text-center align-middle">разрешено</th>
-
-                                <th scope="col" class="text-center align-middle">время</th>
-                            </tr>
-                        </thead>
-                        <tbody> 
-                            @foreach($list_shedule as $key=>$list_time)
-                                <tr data-allowed="{{ $list_time['allowed_refresh_rate'] }}">
-                                    <td>{{ $key }}</td>
-                                    <td style="text-align: center;">{{ $list_time['allowed_refresh_rate'] }}</td>
-                                    
-                                    <td style="text-align: center;">
-                                        <div class="time-inputs" data-group="{{ $key }}">
-                                            @foreach($list_time['times'] as $time)
-                                                <div class="row time-row">
-                                                
-                                                    <div class="col-sm-10 p-0 m-0">
-                                                        <input name="schedule[{{ $key }}][]" value="{{ $time }}" type="text" class="form-control mb-1 d-block mx-auto timepicker" >
-                                                    </div>
-
-                                                    <div class="col-sm-2 p-0 m-0">
-                                                        <div class="d-flex gap-1 m-1">
-                                                            <button type="button" class="btn btn_add_time btn-sm">+</button>
-                                                            <button type="button" class="btn btn_remove_time btn-sm">−</button>
-                                                        </div>
+                <table class="table table-striped table-hover transparent-table">
+                    <thead class="table-sm">
+                        <tr>
+                            <th class="text-center">Группы</th>
+                            <th class="text-center">Разрешено</th>
+                            <th class="text-center">Время</th>
+                        </tr>
+                    </thead>
+                    <tbody> 
+                        @foreach($list_shedule as $key => $list_time)
+                            <tr data-allowed="{{ $list_time['allowed_refresh_rate'] }}">
+                                <td>{{ $key }}</td>
+                                <td class="text-center">{{ $list_time['allowed_refresh_rate'] }}</td>
+                                <td class="text-center">
+                                    <div class="time-inputs" data-group="{{ $key }}">
+                                        @foreach($list_time['times'] as $time)
+                                            <div class="row time-row">
+                                                <div class="col-sm-10 p-0 m-0">
+                                                    <input name="schedule[{{ $key }}][]" value="{{ $time }}" type="text" class="form-control mb-1 d-block mx-auto timepicker">
+                                                </div>
+                                                <div class="col-sm-2 p-0 m-0">
+                                                    <div class="d-flex gap-1 m-1">
+                                                        <button type="button" class="btn btn_add_time btn-sm">+</button>
+                                                        <button type="button" class="btn btn_remove_time btn-sm">−</button>
                                                     </div>
                                                 </div>
-                                            @endforeach
-                                        </div>    
-                                    </td>
-                                            
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                    <div class="row justify-content-center">
-                        <div class="col-6">
-                            <button class="btn btn-outline-info w-100 mb-3" type="submit" name="update">сохранить изменения</button>        
-                        </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-6">
+                        <button class="btn btn-outline-info w-100 mb-3" type="submit" name="update">Сохранить изменения</button>
                     </div>
+                </div>
+            </form>
 
-                </form>
-
-                <script>
+            <script>
                     document.addEventListener('DOMContentLoaded', function () {
                         document.querySelector('tbody').addEventListener('click', function (event) {
                             const isAdd = event.target.classList.contains('btn_add_time');
@@ -142,13 +136,32 @@
                             });
                         });
                     });
-                </script>
-
-
-                
-            <!-- </div> -->
+            </script>  
         @endif
-</div>
-    
+    </div>
 
+    <div class="mb-5">
+        <h5 class="text-center mb-3">история сообщений</h5>    
+
+        <table class="table table-striped table-hover transparent-table">
+            <thead class="table-sm">
+                <tr>
+                    <th class="text-center">#</th>
+                    <th class="text-center">Текст</th>
+                    <th class="text-center">Дата</th>
+                </tr>
+            </thead>
+            <tbody> 
+                @foreach ($notifications as $key => $notif) 
+                    <tr>
+                        <td class="text-center">{{ $key + 1 }}</td>
+                        <td class="text-center">{{ $notif->data["message"] }}</td>            
+                        <td class="text-center">{{ $notif->created_at }}</td>
+                    </tr>
+                @endforeach
+            </tbody>
+        </table>
+    </div>           
+
+</div>
 @endsection

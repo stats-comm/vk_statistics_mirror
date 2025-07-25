@@ -21,11 +21,9 @@ class TasksSheduleController extends Controller
     public function index() {
         $user = Auth::user();
         $user_id = $user->id;
-        $notifications = $user->unreadNotifications;
-        
-        show_defects();
-        showNotifications();
 
+        show_defects();
+        
         $allowed_refresh_rate = $user->get_allowed_refresh_rate();
 
         $user_shedule = get_user_shedule($user->id);
@@ -40,7 +38,10 @@ class TasksSheduleController extends Controller
                 $list_shedule[$name_group]['times'][$time] = $time;
             }
         }
-
+        $notifications = $user->notifications()
+            ->whereBetween('created_at', [now()->subDays(14), now()])
+            ->get();
+        
         return view('tasks', [
             'notifications' => $notifications,
             'list_shedule' => $list_shedule
