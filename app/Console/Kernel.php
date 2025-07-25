@@ -18,7 +18,7 @@ class Kernel extends ConsoleKernel
         $schedule->command("schedule:generate_next_day")->dailyAt('23:00');  
 
         // проверкa поставленности задачи
-        $schedule->command("app:checking-tasks-on-update")->everySixHours($minutes = 0);  
+        $schedule->command("app:checking-tasks-on-update")->hourly();  
         
         // Удаление старых задач (более недели)
         
