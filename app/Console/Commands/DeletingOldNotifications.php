@@ -22,7 +22,7 @@ class DeletingOldNotifications extends Command
             ->delete();
 
         $this->info("Удалено уведомлений: $deleted");
-
+        Log::info("Удалено уведомлений: $deleted");
         
     }
 

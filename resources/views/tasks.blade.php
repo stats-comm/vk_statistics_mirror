@@ -13,13 +13,13 @@
     <!-- @include('layouts.notifications.notification')  -->
     <div class="overflow-auto col-sm" > 
         <h5 class="text-center mt-1 mb-3">расписание обновлений</h5>    
+
         @if ((count($list_shedule) == 0)) 
             ошибка 
         @else 
         
-            <form method="post" action="{{ route('tasks.update') }}" style="min-width: 22rem;">
+            <form method="post" action="{{ route('tasks.update') }}" >
                 @csrf
-
                 <table class="table table-striped table-hover transparent-table">
                     <thead class="table-sm">
                         <tr>
@@ -55,6 +55,30 @@
                     </tbody>
                 </table>
 
+                <div class="container mb-3">
+                    <div class="row justify-content-center">
+                        <div class="col-md-6">
+                            <div class="d-flex justify-content-between align-items-center">                                
+                                <div class="col-md-7"> 
+                                    <select name="timezone" id="timezone" class="form-select" >                        
+                                        @php
+                                            $asiaTimezones = DateTimeZone::listIdentifiers(DateTimeZone::ASIA);
+                                            $europeTimezones = DateTimeZone::listIdentifiers(DateTimeZone::EUROPE);
+                                            $timezones = array_merge($asiaTimezones, $europeTimezones);
+                                        @endphp
+
+                                        @foreach($timezones as $timezone)
+                                            <option value="{{ $timezone }}" {{ $selected_timezone == $timezone ? 'selected' : '' }}>{{ $timezone }}</option>
+                                        @endforeach
+                                    </select>
+                                </div> 
+                                <p class="col-md-6 mb-0">Укажите ваш часовой пояс</p>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
                 <div class="row justify-content-center">
                     <div class="col-md-6">
                         <button class="btn btn-outline-info w-100 mb-3" type="submit" name="update">Сохранить изменения</button>

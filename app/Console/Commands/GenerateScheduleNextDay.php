@@ -25,7 +25,9 @@ class GenerateScheduleNextDay extends Command
 
         foreach ( $users_groups as $user_group ) {
             $schedule = json_decode($user_group->update_shedule, true);
-
+            $user_id = $user_group->user_id;
+            $group_id = $user_group->group_id;
+            
             foreach ($schedule as $time) {
                 $scheduledAt = Carbon::createFromFormat('H:i', $time)
                     ->setDateFrom($tomorrow);

@@ -110,7 +110,7 @@ class UserController extends Controller
             $access_token = $request->access_token;
 
             $vk_user_id   = $request->user_id;
-
+            
             Log::info('user_id: ' . $user_id . ' получены следующие параметры: ' . $access_token . "  " . $vk_user_id); 
 
             $parametrs = "fields=first_name,last_name,bdate,city,country&v=5.199";

@@ -298,6 +298,7 @@ class MetricsController extends Controller
 
             $date_end = date('Y-m-d');
             $date_start = date('Y-m-d', strtotime($date_end . " - $days days"));
+            
             // присвоение пользователю группы
             $date_for_users_groups = [
                 "group_id" => $id_group,

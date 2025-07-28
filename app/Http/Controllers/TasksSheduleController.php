@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\DB;
 use App\Models\User;
 use App\Models\Group;
 use App\Models\Users_Groups;
+use Illuminate\Support\Carbon;
+
 
 class TasksSheduleController extends Controller
 {
@@ -34,18 +36,20 @@ class TasksSheduleController extends Controller
             
             $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
             foreach ($time_shedules as $time) {
+                $db_time = Carbon::createFromFormat('H:i', $time);
+                $user_time = $db_time->copy()->setTimezone($user->timezone)->format('H:i');
 
-                $list_shedule[$name_group]['times'][$time] = $time;
+                $list_shedule[$name_group]['times'][$time] = $user_time;
             }
         }
-        
         $notifications = $user->notifications()
             ->whereBetween('created_at', [now()->subDays(7), now()])
             ->get();
         
         return view('tasks', [
             'notifications' => $notifications,
-            'list_shedule' => $list_shedule
+            'list_shedule' => $list_shedule,
+            'selected_timezone' => $user->timezone
         ]);
     }
 
@@ -55,8 +59,20 @@ class TasksSheduleController extends Controller
         $user_id = $user->id;
         
         $groups_shed = $request->schedule;
-
+        
+        
+        if ($request->timezone != $user->timezone) {
+            $user->timezone = $request->timezone;
+            $user->save();
+        }
+        
         foreach ($groups_shed as $group_name => $group_shed) {
+
+            foreach ($group_shed as $key=>$once_time) {
+                $userTime = Carbon::createFromFormat('H:i', $once_time, $user->timezone);
+                $moscowTime = $userTime->copy()->setTimezone('Europe/Moscow');
+                $group_shed[$key] = $moscowTime->format('H:i');
+            }
             $group = Group::where('name', $group_name)->first();
             $group_id = $group?->id;
 

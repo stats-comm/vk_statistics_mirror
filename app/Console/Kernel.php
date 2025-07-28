@@ -21,9 +21,10 @@ class Kernel extends ConsoleKernel
         $schedule->command("app:checking-tasks-on-update")->hourly();  
         
         // подчистка старых непрочитанных уведомлений
-        $schedule->command("app:checking-tasks-on-update")->dailyAt('00:00');  
+        $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');  
         
-        // Удаление старых задач (более недели)
+        // подчистка старых метрик постов
+        $schedule->command('schedule:deleting_old_metrics_posts')->dailyAt('00:00');
         
         log::info("Конец работы кернела");
         

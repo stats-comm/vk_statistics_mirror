@@ -436,6 +436,19 @@ line{
 
 }
 
+#timezone {
+    background-color: var(--second-bg-color);
+    color: var(--text-color);
+
+    border-color: var(--text-color);
+
+    max-width: 21rem;
+}
+
+#timezone option:hover {
+    background-color: var(--text-color);
+    color: var(--main-bg-color);
+}
 
 /* аналитика ++ */
 #myTabContent aside{
@@ -568,3 +581,5 @@ svg {
 .scrollable-table::-webkit-scrollbar-track {
     background: var(--main-bg-color); /* цвет дорожки */
 }
+
+
