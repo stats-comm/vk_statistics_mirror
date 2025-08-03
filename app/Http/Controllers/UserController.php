@@ -154,7 +154,7 @@ class UserController extends Controller
 
     public function delete_user (Request $request, $user_id) {
         $user = Auth::user();
-        if ($user->id != $user_id && Auth::user()->role != 'admin') {
+        if ($user->id != $user_id && Auth::user()->role != '2') {
             $referer = $request->headers->get('referer');
             return redirect()->to($referer);
         }
