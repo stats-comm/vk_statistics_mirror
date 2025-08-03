@@ -43,8 +43,15 @@ class TasksSheduleController extends Controller
             }
         }
         $notifications = $user->notifications()
-            ->whereBetween('created_at', [now()->subDays(7), now()])
+            ->whereBetween('created_at', [now()->subDays(14), now()])
             ->get();
+
+        foreach ($notifications as $key=>$notif) {
+            $MSCTime = $notif->created_at;
+            $UserTime = $MSCTime->copy()->setTimezone($user->timezone);
+        
+            $notifications[$key]->created_at = $UserTime;
+        }
         
         return view('tasks', [
             'notifications' => $notifications,
