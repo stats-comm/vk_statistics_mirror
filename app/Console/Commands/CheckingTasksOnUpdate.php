@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Log;
 
 class CheckingTasksOnUpdate extends Command
 {
-    protected $signature = 'app:checking-tasks-on-update';
+    protected $signature = 'schedule:checking-tasks-on-update';
     protected $description = 'Command description';
 
     public function handle()

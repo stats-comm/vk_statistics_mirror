@@ -13,16 +13,20 @@ class Kernel extends ConsoleKernel
     {
         log::info("Начало работы кернела");
         
-        $schedule->job(new DispatchMetricsCollection)->everyFiveMinutes();
-        // генерация заданий на следующие сутки, время выполнения по МСК 23:00
-        $schedule->command("schedule:generate_next_day")->dailyAt('23:00');  
+        // вывести в независимый демон
+        $schedule->job(new DispatchMetricsCollection)->everyMinute();
 
-        // проверкa поставленности задачи
-        $schedule->command("app:checking-tasks-on-update")->hourly();  
-        
+        // // генерация заданий на следующие сутки, время выполнения по МСК 23:00
+        // $schedule->command("schedule:generate-shedule-next-day")->dailyAt('23:00');  
+        // // проверкa поставленности задачи
+        // $schedule->command("schedule:checking-tasks-on-update")->hourly();  
+        // меняю на 
+        $schedule->command("schedule:generate-shedule-next-day")->everyThirtyMinutes();  
+
+
         // подчистка старых непрочитанных уведомлений
-        $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');  
-        
+        $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');
+
         // подчистка старых метрик постов
         $schedule->command('schedule:deleting_old_metrics_posts')->dailyAt('00:00');
         
