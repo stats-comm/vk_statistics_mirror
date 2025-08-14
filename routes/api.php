@@ -8,11 +8,11 @@ use App\Http\Controllers\API\APIAuthController;
 Route::post('/login', [APIAuthController::class, 'login']);
 Route::post('/register', [APIAuthController::class, 'register']);
 
-// Route::middleware(['auth:sanctum'])->group(function () {
+Route::middleware(['auth:sanctum'])->group(function () {
 
-//     Route::get()->name("");
+    Route::post('/logout', [APIAuthController::class, 'logout']);
 
-// });
+});
 
 // Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
 //     return $request->user();
