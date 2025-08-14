@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 
 use App\Models\User;
 use App\Models\Group;
-use App\Models\Users_Groups;
+use App\Models\UsersGroups;
 use Illuminate\Support\Carbon;
 
 
@@ -83,7 +83,7 @@ class TasksSheduleController extends Controller
             $group = Group::where('name', $group_name)->first();
             $group_id = $group?->id;
 
-            $existing_record = Users_Groups::where("user_id", $user_id)->where("group_id", $group_id)->first();
+            $existing_record = UsersGroups::where("user_id", $user_id)->where("group_id", $group_id)->first();
             $existing_record->update_shedule = json_encode($group_shed);
             $existing_record->save();
         }

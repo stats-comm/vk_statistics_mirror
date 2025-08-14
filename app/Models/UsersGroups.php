@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class users_Groups extends Model
+class UsersGroups extends Model
 {
     use HasFactory;
     
