@@ -85,7 +85,7 @@ class APIAuthController extends BaseController
 
     public function logout(Request $request)
     {
-        $request->user()->currentAccessToken()->delete();
+        auth('sanctum')->user()->currentAccessToken()->delete();
 
         return $this->sendResponse([], 'Вы успешно вышли из системы.');
     }

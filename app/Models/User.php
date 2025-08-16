@@ -72,6 +72,48 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         return $allowed_refresh_rate;
     }
 
+    public function get_users_groups() {
+        $users_groups = DB::select("SELECT * FROM `users_groups` LEFT JOIN `groups` ON `users_groups`.`group_id` = `groups`.id WHERE `user_id` = ?", [$this->id]);
+        return $users_groups;
+    }
+
+    public function get_metrics_users_groups() {
+        $users_groups = DB::select("
+            SELECT 
+                users_groups.group_id as group_id,
+                users_groups.user_id as user_id,
+                DATE_SUB(CURDATE(), INTERVAL `users_groups`.`given_number_days` DAY) as date_start,
+                CURDATE() as date_end,
+                groups.name as name, 
+                MAX(vk_groups_metrics.timestamp) as timestamp,
+                MAX(vk_groups_metrics.subscribers) as subscribers,
+                SUM(vk_groups_metrics.likes) as likes,
+                SUM(vk_groups_metrics.reposts) as reposts,
+                SUM(vk_groups_metrics.views) as views,
+                SUM(vk_groups_metrics.cnt_comments) as cnt_comments,
+                SUM(vk_groups_metrics.cnt_posts) as cnt_posts
+  
+            FROM `users` as `user`
+                LEFT JOIN `users_roles` ON `users_roles`.id = `user`.`role_id` 
+            	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
+                LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
+                    AND vk_groups_metrics.date_day_metrics >= users_groups.date_start
+                    AND vk_groups_metrics.date_day_metrics <= users_groups.date_end
+                LEFT JOIN `VK_subscribers_metrics` ON `VK_subscribers_metrics`.group_id = `users_groups`.group_id
+                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id    
+                
+                WHERE `user`.id = ?
+                    
+            GROUP BY 
+                `users_groups`.group_id,
+                `groups`.name,
+                `users_groups`.user_id,
+                `users_groups`.date_start,
+                `users_groups`.date_end,
+                `users_groups`.`given_number_days`", [$this->id]);
+        return $users_groups;
+    }
+
     public function get_id()
     {
         return $this->id;

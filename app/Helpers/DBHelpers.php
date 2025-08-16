@@ -67,7 +67,6 @@ if (! function_exists("get_users_group")) {
                 DATE_SUB(CURDATE(), INTERVAL `users_groups`.`given_number_days` DAY) as date_start,
                 CURDATE() as date_end,
                 groups.name as name, 
-                VK_subscribers_metrics.demography as demography, 
                 MAX(vk_groups_metrics.timestamp) as timestamp,
                 MAX(vk_groups_metrics.subscribers) as subscribers,
                 SUM(vk_groups_metrics.likes) as likes,
@@ -93,7 +92,6 @@ if (! function_exists("get_users_group")) {
                 `users_groups`.user_id,
                 `users_groups`.date_start,
                 `users_groups`.date_end,
-                `VK_subscribers_metrics`.demography,
                 `users_groups`.`given_number_days`", [$user_id]);
                 
         return $users_groups; 
