@@ -5,7 +5,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\APIAuthController; 
 use App\Http\Controllers\API\APIMetricsController; 
 
-Route::get('/login', [APIAuthController::class, 'login']);
+Route::post('/login', [APIAuthController::class, 'login']);
 Route::post('/register', [APIAuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
