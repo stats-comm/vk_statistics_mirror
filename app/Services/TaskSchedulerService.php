@@ -49,7 +49,7 @@ class TaskSchedulerService
                         'user_id'  => $group->user_id,
                         'shedule_for' => $shedule_for,
                         'executed_at' => now(),
-                        'status' => "pending",
+                        'status' => "delivered",
                         'comment' => "поставлена задача",
                         'updated_at' => now(),                        
                     ]);

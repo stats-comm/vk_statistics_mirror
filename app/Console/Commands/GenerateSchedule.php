@@ -6,10 +6,10 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Carbon;
 
 
-class GenerateScheduleNextDay extends Command
+class GenerateSchedule extends Command
 {
 
-    protected $signature = 'schedule:generate-shedule-next-day';
+    protected $signature = 'schedule:generate-shedule';
 
     protected $description = 'Command description';
 
