@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\Crypt;
 use App\Jobs\ProcessVkMetrics;
 use App\Jobs\ProcessVkPostsMetrics;
 
+use App\Exceptions\ErrorException;
+
 
 class DispatchMetricsCollection implements ShouldQueue
 {
@@ -66,7 +68,7 @@ class DispatchMetricsCollection implements ShouldQueue
             dump("возникла ошибка выполнения задачи . $msg_error");
             logger("возникла ошибка выполнения задачи . $msg_error");
 
-        } catch (ErroreExceptions $error) {
+        } catch (ErrorException $error) {
             $msg_error = $error->getMessage();
             dump("возникла ошибка выполнения задачи . $msg_error");
             logger("возникла ошибка выполнения задачи . $msg_error");

@@ -11,6 +11,7 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
+        $schedule->command("schedule:send-queue-for-collection")->everyMinute();  
         $schedule->command("schedule:generate-shedule")->everyThirtyMinutes();  
 
         $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');
