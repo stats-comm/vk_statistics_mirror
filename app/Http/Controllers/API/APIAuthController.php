@@ -46,7 +46,7 @@ class APIAuthController extends BaseController
             'name' => $user->name
         ];
 
-        $success[$user->name] = json_encode([$data]);
+        $success['user'] = json_encode([$data]);
         // $success['token'] = $user->createToken('MyApp')->plainTextToken;
         // $success['name'] = $user->name;
         return $this->sendResponse($success, 'Аутентификация прошла успешно.');
