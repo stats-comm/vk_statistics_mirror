@@ -41,8 +41,14 @@ class APIAuthController extends BaseController
             return $this->sendError('Аутентификация не выполнена.', ['error' => "Неверно указан логин или пароль."], 401);
         }
 
-        $success['token'] = $user->createToken('MyApp')->plainTextToken;
-        $success['name'] = $user->name;
+        $data = [
+            'token' => $user->createToken('MyApp')->plainTextToken,
+            'name' => $user->name
+        ];
+
+        $success[$user->name] = json_encode([$data]);
+        // $success['token'] = $user->createToken('MyApp')->plainTextToken;
+        // $success['name'] = $user->name;
         return $this->sendResponse($success, 'Аутентификация прошла успешно.');
     }
 
