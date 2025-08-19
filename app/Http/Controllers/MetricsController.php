@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Carbon;
 
 use Symfony\Component\Routing\Matcher\RedirectableUrlMatcherInterface;
 
@@ -55,11 +56,29 @@ class MetricsController extends Controller
                 unset($groups[0]);    
             }    
         }
+        
+        $user_shedule = get_user_shedule($user->id);
+        $list_shedule = [];
+        foreach ($user_shedule as $group) {
+            $name_group = $group->name;
+            $time_shedules = (json_decode($group->update_shedule));
+            
+            $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
+            foreach ($time_shedules as $time) {
+                $db_time = Carbon::createFromFormat('H:i', $time);
+                $user_time = $db_time->copy()->setTimezone($user->timezone)->format('H:i');
 
+                $list_shedule[$name_group]['times'][$time] = $user_time;
+            }
+        }
+        
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
             "allowed_number_days" => $user->get_allowed_number_days(),
+            
+            'list_shedule' => $list_shedule,
+            'selected_timezone' => $user->timezone
         ]);
     }
 

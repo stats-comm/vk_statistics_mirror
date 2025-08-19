@@ -53,6 +53,7 @@ class SendQueueForCollection extends Command
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
 
             $task->status = "pending";
+            $task->updated_at = now();
             $task->save();
 
             $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
