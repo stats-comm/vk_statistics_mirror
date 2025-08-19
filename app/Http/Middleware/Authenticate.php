@@ -17,11 +17,15 @@ class Authenticate
      */
     
     public function handle(Request $request, Closure $next, $guard = null) {
-        
-
         if (Auth::guard($guard)->guest()) {            
             if (Str::startsWith($request->path(), 'api')) {
-                return response()->json(['error' => 'Unauthorized'], 401);
+                return response()->json(
+                    [
+                        'success' => False,
+                        'data'    => [],
+                        'message' => 'Unauthorized'
+                        ]
+                    , 401);
             }
             return $request->expectsJson() ? null : redirect()->route('login');
         }
