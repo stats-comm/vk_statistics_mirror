@@ -74,17 +74,18 @@ class TasksSheduleController extends Controller
         }
         
         foreach ($groups_shed as $group_name => $group_shed) {
-
             foreach ($group_shed as $key=>$once_time) {
                 $userTime = Carbon::createFromFormat('H:i', $once_time, $user->timezone);
                 $moscowTime = $userTime->copy()->setTimezone('Europe/Moscow');
                 $group_shed[$key] = $moscowTime->format('H:i');
             }
+            asort($group_shed);
+            $new_array = array_values($group_shed);
             $group = Group::where('name', $group_name)->first();
-            $group_id = $group?->id;
+            $group_id = $group->id;
 
             $existing_record = UsersGroups::where("user_id", $user_id)->where("group_id", $group_id)->first();
-            $existing_record->update_shedule = json_encode($group_shed);
+            $existing_record->update_shedule = json_encode($new_array);
             $existing_record->save();
         }
         return redirect("tasks");
