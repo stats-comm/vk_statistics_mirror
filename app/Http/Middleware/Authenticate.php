@@ -7,6 +7,7 @@ use Closure;
 use Illuminate\Auth\Middleware\Authenticate as Middleware;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class Authenticate 
 // extends Middleware
@@ -17,12 +18,16 @@ class Authenticate
     
     public function handle(Request $request, Closure $next, $guard = null) {
         
-        if (Auth::guard($guard)->guest()) {
+
+        if (Auth::guard($guard)->guest()) {            
+            if (Str::startsWith($request->path(), 'api')) {
+                return response()->json(['error' => 'Unauthorized'], 401);
+            }
             return $request->expectsJson() ? null : redirect()->route('login');
         }
 
         if (Auth::user() && !Auth::user()->is_active) {
-            Auth::logout(); // Выход пользователя
+            Auth::logout(); 
             return redirect()->route('login')->with('message', 'Доступ запрещен!');
         }
         return $next($request);
