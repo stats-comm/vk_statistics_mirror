@@ -16,16 +16,13 @@ class APIMetricsController extends BaseController
     {
         $user = auth('sanctum')->user();
 
-        $success["UsersGroups"] = $user->get_users_groups();
+        // $success["UsersGroups"] = $user->get_users_groups();
 
-        return $this->sendResponse($success, 'успех');
+        return $this->sendResponse($user->get_users_groups(), 'успех');
     }
     public function GetMetricsUsersGroups(Request $request)
     {
         $user = auth('sanctum')->user();
-
-        $success["UsersMetricsGroups"] = $user->get_metrics_users_groups();
-
-        return $this->sendResponse($success, 'успех');
+        return $this->sendResponse($user->get_metrics_users_groups(), 'успех');
     }
 }
