@@ -21,6 +21,8 @@ use Illuminate\Queue\SerializesModels;
 use App\Notifications\UserNotification;
 use NotificationService;
 
+use App\Models\ScheduledJobsLog;
+
 
 class ProcessVkMetrics implements ShouldQueue
 {
@@ -34,14 +36,18 @@ class ProcessVkMetrics implements ShouldQueue
     protected $interval_days;
     protected $databaseName; 
 
+    protected $shedule_log_id; 
 
-    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days)
+
+
+    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days, $shedule_log_id = null)
     {
         $this->screen_name      = $screen_name;
         $this->vk_access_token  = $vk_access_token;
         $this->id_group         = $id_group;
         $this->user_id          = $user_id;
         $this->interval_days    = $interval_days;
+        $this->shedule_log_id   = $shedule_log_id; 
 
         $this->databaseName    = env("DB_DATABASE");
     }
@@ -61,6 +67,9 @@ class ProcessVkMetrics implements ShouldQueue
     {   
         sleep(0.4);
         try {
+            $status = "failed";
+            $comment = "";
+
             $cnt_post = 0;
 
             $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
@@ -197,7 +206,10 @@ class ProcessVkMetrics implements ShouldQueue
                 write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
             }
             NotificationService::notifyOnce($user, new UserNotification("Метрики $groups_data->name обновлены!"));
-                
+
+            $status = "completed";
+            $comment = "выполнено 👍🏼";
+
         } catch (DecryptException $error) {
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка расшифрования токена"));
@@ -208,6 +220,15 @@ class ProcessVkMetrics implements ShouldQueue
             // Обработка других исключений
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
+        } finally {
+            
+            if (!is_null($this->shedule_log_id)) {
+                $shed_log = ScheduledJobsLog::find($this->shedule_log_id);
+                $shed_log->status = $status;
+                $shed_log->comment = $comment;
+                $shed_log->save();
+            }
+        
         }
 
     }

@@ -55,7 +55,8 @@ class DispatchMetricsCollection implements ShouldQueue
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
                 $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
 
-                $task->status = "pending";
+                $task->status = "awaitingUpdate";
+                $task->comment = "создана задача к обновлению, ожидаю";
                 $task->save();
 
                 dump("ставлю задачу по расписанию");

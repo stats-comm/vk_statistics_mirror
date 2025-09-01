@@ -23,12 +23,13 @@ class SendQueueForCollection extends Command
 
     protected $description = 'Command description';
 
+    // берем заявку к обновлению и ставим задачу к обновлению
     public function handle()
     {
         $start_now_day = Carbon::now()->startOfDay();
         $now = Carbon::now();
         $shedule_tasks = ScheduledJobsLog::where("shedule_for", ">", $start_now_day)
-                                        ->where("status", "delivered")->get();
+                                        ->where("status", "new")->get();
         foreach ($shedule_tasks as $task) {
             $time_start_task = $task->shedule_for;
             $shedule_for = Carbon::parse($time_start_task);
@@ -51,8 +52,12 @@ class SendQueueForCollection extends Command
 
             $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-
-            $task->status = "pending";
+            
+            DB::table("jobs") 
+                    ->where("id", $now_job_id)
+                    ->update(["user_id" => $task->id]);
+            
+            $task->status = "awaitingUpdate";
             $task->updated_at = now();
             $task->save();
 

@@ -49,8 +49,8 @@ class TaskSchedulerService
                         'user_id'  => $group->user_id,
                         'shedule_for' => $shedule_for,
                         'executed_at' => now(),
-                        'status' => "delivered",
-                        'comment' => "поставлена задача",
+                        'status' => "new",
+                        'comment' => "создана",
                         'updated_at' => now(),                        
                     ]);
                     logger("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
