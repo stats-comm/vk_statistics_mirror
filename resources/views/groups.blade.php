@@ -104,8 +104,6 @@
 
         <div class="tab-pane fade" id="schedule" role="tabpanel" aria-labelledby="schedule-tab">
             <section class="overflow-auto col-sm" > 
-                <h5 class="text-center mt-1 mb-3">расписание обновлений</h5>    
-
                 @if ((count($list_shedule) == 0)) 
                     ошибка 
                 @else 
