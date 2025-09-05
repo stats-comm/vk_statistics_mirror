@@ -88,6 +88,6 @@ class TasksSheduleController extends Controller
             $existing_record->update_shedule = json_encode($new_array);
             $existing_record->save();
         }
-        return redirect("tasks");
+        return redirect("home");
     }
 }
