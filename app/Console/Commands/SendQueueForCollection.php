@@ -50,12 +50,8 @@ class SendQueueForCollection extends Command
             
             $days = DB::table("users_groups")->where("group_id", $id_group)->where("user_id", $id_user)->first()->given_number_days;
 
-            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days);
+            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-            
-            DB::table("jobs") 
-                    ->where("id", $now_job_id)
-                    ->update(["user_id" => $task->id]);
             
             $task->status = "awaitingUpdate";
             $task->updated_at = now();

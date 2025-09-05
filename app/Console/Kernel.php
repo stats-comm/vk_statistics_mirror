@@ -11,8 +11,8 @@ class Kernel extends ConsoleKernel
 {
     protected function schedule(Schedule $schedule): void
     {
-        $schedule->command("schedule:send-queue-for-collection")->everyMinute();  
-        $schedule->command("schedule:generate-shedule")->everyThirtyMinutes();  
+        $schedule->command("schedule:send-queue-for-collection")->everyMinute();  // отправка задачи (на основе заявки) к обновлению
+        $schedule->command("schedule:generate-shedule")->everyThirtyMinutes();    // генерируем, а также проверяем наличие заявок к обновлению на сегодня - завтра
 
         $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');
         $schedule->command('schedule:deleting_old_metrics_posts')->dailyAt('00:00');
