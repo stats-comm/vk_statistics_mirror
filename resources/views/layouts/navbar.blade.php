@@ -8,7 +8,7 @@
                     'admin.index' => 'админ панель',
                     'analytics_index' => 'аналитика',
                     'groups.index' => 'группы',
-                    'tasks.index' => 'расписание обновлений',
+                    // 'tasks.index' => 'расписание обновлений',
                     'user.index' => 'настройки',
                     'logout' => 'выйти',
                 ];
