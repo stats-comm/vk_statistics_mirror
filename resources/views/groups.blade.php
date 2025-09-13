@@ -260,7 +260,7 @@
                                     @foreach($ScheduledJobsLog as $Schedule)
                                         <tr>
                                             <th scope="row">{{ $Schedule['id'] }}</th>
-                                            <td class="group-name-cell"> <a href="{{ $Schedule['link'] }}">{{ $Schedule['name'] }}</a> </td>
+                                            <td class="group-name-cell"> <a target="_blank"  href="{{ $Schedule['link'] }}">{{ $Schedule['name'] }}</a> </td>
                                             <td class="text-center">{{ $Schedule['shedule_for'] }}</td>
                                             <td class="text-center">{{ $Schedule['updated_at'] }}</td>
                                             <td class="text-center">{{ $Schedule['comment'] }}</td>
