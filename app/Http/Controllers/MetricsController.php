@@ -77,6 +77,7 @@ class MetricsController extends Controller
                 ->where("user_id", $user_id)
                 ->whereNotIn('status', ['pending'])
                 ->select('scheduled_jobs_log.*', 'groups.name', 'groups.link')
+                ->orderByRaw('shedule_for DESC')
                 ->get()
                 ->toArray();
                 
