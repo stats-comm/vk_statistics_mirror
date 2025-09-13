@@ -7,8 +7,10 @@
 @section('nav_link') Группы @endsection
 
 @section('content')
+    
 
-<section> 
+
+    <section> 
 
     <ul class="nav nav-tabs" id="myTab" role="tablist">
         <li class="nav-item" role="presentation">
@@ -16,6 +18,9 @@
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button" role="tab" aria-controls="schedule" aria-selected="false"><span>Расписание</span></button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false"><span>История обновления</span></button>
         </li>
     </ul>
 
@@ -118,7 +123,7 @@
                                     <th class="text-center">Время</th>
                                 </tr>
                             </thead>
-                            <tbody> 
+                            <tbody id="time_for_shed"> 
                                 @foreach($list_shedule as $key => $list_time)
                                     <tr data-allowed="{{ $list_time['allowed_refresh_rate'] }}">
                                         <td>{{ $key }}</td>
@@ -145,30 +150,6 @@
                             </tbody>
                         </table>
 
-                        <div class="container mb-3">
-                            <div class="row justify-content-center">
-                                <div class="col-md-6">
-                                    <div class="d-flex justify-content-between align-items-center">                                
-                                        <div class="col-md-7"> 
-                                            <select name="timezone" id="timezone" class="form-select" >                        
-                                                @php
-                                                    $asiaTimezones = DateTimeZone::listIdentifiers(DateTimeZone::ASIA);
-                                                    $europeTimezones = DateTimeZone::listIdentifiers(DateTimeZone::EUROPE);
-                                                    $timezones = array_merge($asiaTimezones, $europeTimezones);
-                                                @endphp
-
-                                                @foreach($timezones as $timezone)
-                                                    <option value="{{ $timezone }}" {{ $selected_timezone == $timezone ? 'selected' : '' }}>{{ $timezone }}</option>
-                                                @endforeach
-                                            </select>
-                                        </div> 
-                                        <p class="col-md-6 mb-0">Укажите ваш часовой пояс</p>
-
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
                         <div class="row justify-content-center">
                             <div class="col-md-6">
                                 <button class="btn btn-outline-info w-100 mb-3" type="submit" name="update">Сохранить изменения</button>
@@ -178,7 +159,7 @@
 
                     <script>
                             document.addEventListener('DOMContentLoaded', function () {
-                                document.querySelector('tbody').addEventListener('click', function (event) {
+                                document.querySelector('#time_for_shed').addEventListener('click', function (event) {
                                     const isAdd = event.target.classList.contains('btn_add_time');
                                     const isRemove = event.target.classList.contains('btn_remove_time');
 
@@ -252,6 +233,44 @@
                             });
                     </script>  
                 @endif
+            </section>
+        </div>
+
+        <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+            <section class="row mt-4">   
+                    @if ((count($ScheduledJobsLog) == 0)) 
+                        <div class="alert alert-info">
+                            Обновлений не было
+                        </div>
+                    @else 
+                        
+                        <div class="table-responsive" style="min-height: 700px;">
+                            <table class="table table-striped table-hover transparent-table">
+                                <thead class="table-sm">
+                                    <tr>
+                                        <th scope="col" class="text-center align-middle" style="border-left: hidden;">ид</th>
+                                        <th scope="col" class="text-center align-middle group-name">группа</th>
+                                        <th scope="col" class="text-center align-middle">обновление к</th>
+                                        <th scope="col" class="text-center align-middle">запись задания обновлена</th>
+                                        <th scope="col" class="text-center align-middle">комментарий фонового обработчика</th>
+
+                                    </tr>
+                                </thead>
+                                <tbody> 
+                                    @foreach($ScheduledJobsLog as $Schedule)
+                                        <tr>
+                                            <th scope="row">{{ $Schedule['id'] }}</th>
+                                            <td class="group-name-cell"> <a href="{{ $Schedule['link'] }}">{{ $Schedule['name'] }}</a> </td>
+                                            <td class="text-center">{{ $Schedule['shedule_for'] }}</td>
+                                            <td class="text-center">{{ $Schedule['updated_at'] }}</td>
+                                            <td class="text-center">{{ $Schedule['comment'] }}</td>
+
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
             </section>
         </div>
     </div>

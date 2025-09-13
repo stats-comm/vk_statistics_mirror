@@ -27,6 +27,7 @@ use NotificationService;
 
 use App\Models\User;
 use App\Models\Job;
+use App\Models\ScheduledJobsLog;
 
 use function Laravel\Prompts\error;
 
@@ -44,7 +45,7 @@ class MetricsController extends Controller
     {        
         $user = Auth::user();
         $user_id = $user->id;
-                
+            
         $groups = get_users_group($user_id);
 
         show_defects();
@@ -71,15 +72,24 @@ class MetricsController extends Controller
                 $list_shedule[$name_group]['times'][$time] = $user_time;
             }
         }
-        
+        $ScheduledJobsLog = ScheduledJobsLog::query()
+                ->leftJoin('groups', 'groups.id', '=', 'scheduled_jobs_log.group_id')
+                ->where("user_id", $user_id)
+                ->whereNotIn('status', ['pending'])
+                ->select('scheduled_jobs_log.*', 'groups.name', 'groups.link')
+                ->get()
+                ->toArray();
+                
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
             "allowed_number_days" => $user->get_allowed_number_days(),
             
             'list_shedule' => $list_shedule,
-            'selected_timezone' => $user->timezone
-        ]);
+            'selected_timezone' => $user->timezone,
+
+            "ScheduledJobsLog" => $ScheduledJobsLog,
+        ]); 
     }
 
     // перейти на страницу аналитики
@@ -242,15 +252,12 @@ class MetricsController extends Controller
             $validation_response = Validator::make($request->all(), [
                 'url_group' => 'required|url|max:2083',
                 'date' => 'required|integer|min:1',
-                // 'time' => 'required',
             ], [
                 'url_group.required'    => "Поле 'URL группы' обязательно для заполнения.",
                 'url_group.url'         => "Поле 'URL группы' должно содержать корректную ссылку.",
                 'url_group.max'         => "Поле 'URL группы' не должно превышать 2083 символов.",
                 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
-                // 'time.required'         => "Поле 'Время' обязательно к заполнению.",
-                // 'time.time'             => "Поле 'Время' должно быть в формате времени.",
             ]);
             if ($request->take_demographics == "No" || !$request->has("take_demographics")) {
                 $takeDemographics = false;
@@ -271,9 +278,6 @@ class MetricsController extends Controller
             
             $vk_access_token    = Crypt::decrypt($user->vk_access_token);
             $vk_access_token    = json_decode($vk_access_token, true);
-            
-            // Проверим существование переданной группы в самом вк
-            // было бы не плохо вынести в ххелпер
             
             $parametrs          = "group_id=$vk_group_id&v=5.199";
             $info_bygroup       = connect_to_vk_api("groups.getById", $parametrs, $vk_access_token);
@@ -407,23 +411,6 @@ class MetricsController extends Controller
                     NotificationService::notifyOnce($user, new UserNotification("Задача сбора метрик группы $screen_name уже стоит"));
                     continue;
                 } 
-                // оставить в тесте
-                //                          $screen_name, $vk_access_token, $id_group, $user_id, $interval_days
-                // ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_group, $user_id, $interval_days);
-                //$jobId = ProcessVkMetrics::dispatch($screen_name, $vk_access_token, $id_group, $user_id, $interval_days);
-                
-                // if ($group->demography == null)
-                // {
-                //     $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_group, $user_id);
-                //     $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
-                //     // dispatch_sync($job);
-                    
-                //     DB::table("jobs") 
-                //         ->where("id", $now_job_id)
-                //         ->update(["user_id" => $user_id]);
-                    
-                //     $user->notify(new UserNotification("Задача сбора демографии подписчиков поставлена."));
-                // }
 
                 $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
                 $now_job_id = Queue::connection(config('queue.default'))->pushOn("metrics",$job);

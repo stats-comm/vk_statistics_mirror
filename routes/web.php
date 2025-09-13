@@ -37,6 +37,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('tasks', [TasksSheduleController::class, 'tasks_update']) -> name('tasks.update');
 
 
+    Route::post('user/add_timezone', [UserController::class, 'add_timezone']) -> name('user.add_timezone');
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');
     Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');

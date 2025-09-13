@@ -337,7 +337,7 @@ line{
 }
 
 .active {
-    background-color: var(--main-bg-color); 
+    /* background-color: var(--main-bg-color);  */
     color: var(--main-bg-color);
 }
 
@@ -441,8 +441,6 @@ line{
     color: var(--text-color);
 
     border-color: var(--text-color);
-
-    max-width: 21rem;
 }
 
 #timezone option:hover {

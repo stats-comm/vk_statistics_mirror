@@ -8,24 +8,27 @@
 
 @section('content')
 
-@include('layouts.notifications.errors')
-@include('layouts.notifications.messages')
-@include('layouts.notifications.notification')
+    @include('layouts.notifications.errors')
+    @include('layouts.notifications.messages')
+    @include('layouts.notifications.notification')
 
-<section class="row user-section">
-    
+    <section class="row user-section">
+
         <!-- Подтверждение почты -->
         <h5 class="text-center mb-3">Контактные данные</h5>
         <article class="row">
-            <div class="col-sm-6" >
-                <form method="post" action=" {{ route('verification.send') }} " style="min-width: 22rem; display: flex; align-items: center;">
+            <div class="col-sm-6">
+                <form method="post" action=" {{ route('verification.send') }} "
+                    style="min-width: 22rem; display: flex; align-items: center;">
                     @csrf
-                    <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="email" name="email" id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}" >
-                    <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Отправить</button>        
+                    <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="email" name="email"
+                        id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}">
+                    <button class="btn btn-outline-info w-100" type="submit" name="register"
+                        value="register">Отправить</button>
                 </form>
             </div>
             <div class="col-sm-6">
-                @if (Auth::user()->email_verified_at == null) 
+                @if (Auth::user()->email_verified_at == null)
                     <p id="fail"> Подтвердите вашу электронную почту, указанную при регистрации</p>
                 @else
                     <p id="great">Почта подтверждена!</p>
@@ -33,91 +36,139 @@
             </div>
         </article>
         <!-- Подключение VK -->
-        <artic  le class="row">
+        <article class="row">
             <div class="col-sm-6">
-                <a style="margin-right: 3%; max-width: 22rem;" href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199" target="_self">
-                    <button class="w-100 pt-2 pb-2 mb-2" style="background-color: #0077FF; border: none; border-radius: 5px; cursor: pointer;">    
+                <a style="margin-right: 3%; max-width: 22rem;"
+                    href="https://oauth.vk.com/authorize?client_id=52702289&display=page&redirect_uri=https://vkstatistics.ru/user/processing_info&scope=wall,users,groups,offline&response_type=token&v=5.199"
+                    target="_self">
+                    <button class="w-100 pt-2 pb-2 mb-2"
+                        style="background-color: #0077FF; border: none; border-radius: 5px; cursor: pointer;">
                         <img src="/imgs/vk_text_logo_white.png" alt="" class="my_vk_btn_auth">
                     </button>
                 </a>
 
-                @if (Auth::user()->vk_access_token == null) 
-                    <form method="post" action=" {{ route('user.update_info') }} " style="min-width: 22rem; display: flex; align-items: center;">
+                @if (Auth::user()->vk_access_token == null)
+                    <form method="post" action=" {{ route('user.update_info') }} "
+                        style="min-width: 22rem; display: flex; align-items: center;">
                         @csrf
-                        <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="text" name="access_token" id="access_token" placeholder="Вставьте токен">
-                        <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Подтвердить</button>        
+                        <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="text" name="access_token"
+                            id="access_token" placeholder="Вставьте токен">
+                        <button class="btn btn-outline-info w-100" type="submit" name="register"
+                            value="register">Подтвердить</button>
                     </form>
                 @endif
             </div>
 
             <div class="col-sm-6">
-                @if (Auth::user()->vk_access_token == null) 
-                    <p id="fail">Подключите свой профиль ВКонтакте, чтобы получить доступ к основным функциям системы. 
-                    Просто нажмите кнопку и следуйте инструкциям!</p>
+                @if (Auth::user()->vk_access_token == null)
+                    <p id="fail">Подключите свой профиль ВКонтакте, чтобы получить доступ к основным функциям системы.
+                        Просто нажмите кнопку и следуйте инструкциям!</p>
                     <p id="fail">Либо можете вставить токен самостоятельно в поле ниже.</p>
                 @else
                     <p id="great">ВКонтакте привязан!</p>
                 @endif
                 <p></p>
             </div>
+            </article>
+    </section>
+
+    <section class="row user-section">
+
+        <h5 class="text-center mb-3">Смена часового пояса</h5>
+        <article class="row">
+
+            <div class="col-sm-6">
+
+                <form method="post" action=" {{ route('user.upd_password') }}" style="min-width: 22rem; display: flex; align-items: center;">
+                    @csrf
+                    <div class="form-outline w-100" data-mdb-input-initialized="true">
+                        <select class="form-select w-100" name="timezone" id="timezone" >
+                            @php
+                                $asiaTimezones = DateTimeZone::listIdentifiers(DateTimeZone::ASIA);
+                                $europeTimezones = DateTimeZone::listIdentifiers(DateTimeZone::EUROPE);
+                                $timezones = array_merge($asiaTimezones, $europeTimezones);
+                            @endphp
+
+                            @foreach($timezones as $timezone)
+                                <option value="{{ $timezone }}" {{ $selected_timezone == $timezone ? 'selected' : '' }}>
+                                    {{ $timezone }}
+                                </option>
+                            @endforeach
+                        </select>
+
+                        <div class="col-12 mt-3">
+                            <button class="btn btn-outline-info w-100" type="submit" name="update">Сменить</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="col-sm-6 d-flex justify-content-start align-items-center">
+                <p>Укажите ваш часовой пояс</p>
+            </div>
         </article>
+    </section>
 
-</section>
+    <!-- Смена пароля -->
+    <section class="row user-section">
 
-<!-- Смена пароля -->
-<section class="row user-section">
-    
-    <h5 class="text-center mb-3">Смена пароля</h5>
-    <article class="row">
+        <h5 class="text-center mb-3">Смена пароля</h5>
+        <article class="row">
 
-        <div class="col-sm-6">
-            <form  method="post" action=" {{ route('user.upd_password') }} ">
-                @csrf
-                {{-- @method('PUT') --}}
-                <div class="form-outline" data-mdb-input-initialized="true">
-                    <input class="form-control" type="password" name="password" id="password" placeholder="Введите новый пароль" >
-                    <input class="form-control mt-3" class="form-control" type="password" name="password_confirmation" id="password_confirmation" placeholder="Повторите новый пароль" >
-                    
-                    <div class="col-12 mt-3">
-                        <button class="btn btn-outline-info w-100" type="submit" name="register" value="register">Обновить</button>        
+            <div class="col-sm-6">
+                <form method="post" action=" {{ route('user.upd_password') }} ">
+                    @csrf
+                    {{-- @method('PUT') --}}
+                    <div class="form-outline" data-mdb-input-initialized="true">
+                        <input class="form-control" type="password" name="password" id="password"
+                            placeholder="Введите новый пароль">
+                        <input class="form-control mt-3" class="form-control" type="password" name="password_confirmation"
+                            id="password_confirmation" placeholder="Повторите новый пароль">
+
+                        <div class="col-12 mt-3">
+                            <button class="btn btn-outline-info w-100" type="submit" name="register"
+                                value="register">Обновить</button>
+                        </div>
                     </div>
-                </div>
 
-            </form>
-        </div>
+                </form>
+            </div>
 
-        <div class="col-sm-6 d-flex justify-content-evenly align-items-center">
-            <p>Пароль должен содержать не менее 6 символов, не должен содержать символы пробела и другие спецсимволы, такие как: @, #, $, %, &, и др.</p>
-        </div>
-    </article>
-</section>
+            <div class="col-sm-6 d-flex justify-content-evenly align-items-center">
+                <p>Пароль должен содержать не менее 6 символов, не должен содержать символы пробела и другие спецсимволы,
+                    такие как: @, #, $, %, &, и др.</p>
+            </div>
+        </article>
+    </section>
 
-<section class="row user-section">
+    <section class="row user-section">
 
-    <h5 class="text-center mb-3">Удалить аккаунт</h5>
-    <article class="row">
-        <div class="col-sm-6" >   
-            <form method="post" action="{{ route('user.delete', auth()->user()->id) }}" onsubmit="return confirmAction();">
-                @csrf
-                @method('DELETE')
+        <h5 class="text-center mb-3">Удалить аккаунт</h5>
+        <article class="row">
+            <div class="col-sm-6">
+                <form method="post" action="{{ route('user.delete', auth()->user()->id) }}"
+                    onsubmit="return confirmAction();">
+                    @csrf
+                    @method('DELETE')
                     <div class="col-12">
-                        <button class="btn btn-outline-danger w-100 " type="submit" name="delete_user" value="delete_user">Удалить учетную запись</button>        
+                        <button class="btn btn-outline-danger w-100 " type="submit" name="delete_user"
+                            value="delete_user">Удалить учетную запись</button>
                     </div>
-            </form>      
-        </div>
+                </form>
+            </div>
 
-        <div class="col-sm-6">
-            <p>Вы действительно хотите удалить свой аккаунт? 
-            <br>Это действие необратимо. Все связанные с аккаунтом данные будут потеряны.</p>
-        </div>
-        
-        <script>
-            function confirmAction() {
-                return confirm("Вы уверены, что хотите выполнить это действие?");
-            }
-        </script>
-    </article>
-</section>
+            <div class="col-sm-6">
+                <p>Вы действительно хотите удалить свой аккаунт?
+                    <br>Это действие необратимо. Все связанные с аккаунтом данные будут потеряны.
+                </p>
+            </div>
+
+            <script>
+                function confirmAction() {
+                    return confirm("Вы уверены, что хотите выполнить это действие?");
+                }
+            </script>
+        </article>
+    </section>
 
 @endsection
-

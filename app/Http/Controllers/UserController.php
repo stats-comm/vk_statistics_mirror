@@ -40,6 +40,7 @@ class UserController extends Controller
 
         return view('user', [
             'notifications' => $notifications,
+            'selected_timezone' => $user->timezone,
         ]);
     }
 
@@ -152,6 +153,14 @@ class UserController extends Controller
 
     }
 
+    public function add_timezone(Request $request) {
+        $user = Auth::user();
+        if ($request->timezone != $user->timezone) {
+            $user->timezone = $request->timezone;
+            $user->save();
+        }
+        return redirect()->route('user.index'); 
+    }
     public function delete_user (Request $request, $user_id) {
         $user = Auth::user();
         if ($user->id != $user_id && Auth::user()->role != '2') {

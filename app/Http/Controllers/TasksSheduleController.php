@@ -26,8 +26,6 @@ class TasksSheduleController extends Controller
 
         show_defects();
         
-        $allowed_refresh_rate = $user->get_allowed_refresh_rate();
-
         $user_shedule = get_user_shedule($user->id);
         $list_shedule = [];
         foreach ($user_shedule as $group) {
@@ -66,12 +64,6 @@ class TasksSheduleController extends Controller
         $user_id = $user->id;
         
         $groups_shed = $request->schedule;
-        
-        
-        if ($request->timezone != $user->timezone) {
-            $user->timezone = $request->timezone;
-            $user->save();
-        }
         
         foreach ($groups_shed as $group_name => $group_shed) {
             foreach ($group_shed as $key=>$once_time) {
