@@ -82,11 +82,11 @@ class MetricsController extends Controller
                 ->toArray();
 
         foreach ($ScheduledJobsLog as $key=>$once_shedule) {
-            $ScheduledJobsLog[$key]['user_updated_at'] = Carbon::parse($once_shedule["updated_at"])->setTimezone($user->timezone);
+            $ScheduledJobsLog[$key]['user_updated_at'] = Carbon::createFromTimestamp($once_shedule["updated_at"])->setTimezone($user->timezone);
             $ScheduledJobsLog[$key]['user_shedule_for'] = Carbon::parse($once_shedule["shedule_for"])->setTimezone($user->timezone);
         
         }
-                
+        dd($ScheduledJobsLog);        
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
