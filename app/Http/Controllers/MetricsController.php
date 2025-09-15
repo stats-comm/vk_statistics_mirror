@@ -80,6 +80,10 @@ class MetricsController extends Controller
                 ->orderByRaw('shedule_for DESC')
                 ->get()
                 ->toArray();
+
+        foreach ($ScheduledJobsLog as $key=>$once_shedule) {
+            $ScheduledJobsLog[$key]['updated_at'] = Carbon::parse($once_shedule["updated_at"]);
+        }
                 
         return view('groups', [
             'groups'        => $groups,
