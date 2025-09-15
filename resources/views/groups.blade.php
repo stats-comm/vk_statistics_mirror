@@ -261,7 +261,7 @@
                                         <tr>
                                             <th scope="row">{{ $Schedule['id'] }}</th>
                                             <td class="group-name-cell"> <a target="_blank"  href="{{ $Schedule['link'] }}">{{ $Schedule['name'] }}</a> </td>
-                                            <td class="text-center">{{ $Schedule['shedule_for'] }}</td>
+                                            <td class="text-center">{{ $Schedule['user_shedule_for'] }}</td>
                                             <td class="text-center">{{ $Schedule['user_updated_at'] }}</td>
                                             <td class="text-center">{{ $Schedule['comment'] }}</td>
 
