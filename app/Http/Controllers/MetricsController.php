@@ -86,7 +86,6 @@ class MetricsController extends Controller
             $ScheduledJobsLog[$key]['user_shedule_for'] = Carbon::parse($once_shedule["shedule_for"])->setTimezone($user->timezone);
         
         }
-        dd($ScheduledJobsLog);        
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
