@@ -46,7 +46,7 @@
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="action" value="update"> 
-                        <button type="submit" class="btn btn-outline-info w-100">обновить все</button>
+                        <button type="submit" class="btn btn-outline-info w-100">обновить все сейчас</button>
                     </form>
 
                     @include('layouts.notifications.errors')

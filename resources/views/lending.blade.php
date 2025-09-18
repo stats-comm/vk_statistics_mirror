@@ -4,12 +4,12 @@
 @section('content')
 <section class="container-fluid d-flex flex-column justify-content-center align-items-center min-vh-100 p-4" >
     <div class="row w-100 align-items-center">
-        <div class="col-sm-3 d-flex flex-column justify-content-center" style="height: 5vh;">
-            <h1 class="m-0 p-0 display-4">VKStats</h1>
-            <span style="font-size: 14px">comunity</span>
+        <div class="d-flex flex-column justify-content-center" style="height: 5vh;">
+            <h1 class="m-0 p-0 display-4">STATS.COMM</h1>
+            <span style="mt-20 font-size: 20px">Следи за метриками групп без головняка</span>
         </div>
 
-        <div class="col-sm-8 d-flex align-items-center justify-content-center" style="height: 5vh">
+        {{-- <div class="col-sm-8 d-flex align-items-center justify-content-center" style="height: 5vh">
             
             <div class="d-flex flex-column align-items-center mx-3"> 
                 <h4 class="mb-0">анализируй</h4>
@@ -26,10 +26,24 @@
             <div class="d-flex flex-column align-items-center mx-3">
                 <h4 class="mb-0">улучшай</h4>
             </div>
-        </div>
+        </div> --}}
     </div>
 </section>
 
+<section>
+    <div class="row w-100 align-items-center justify-content-center">
+        <div class="w-auto">
+            
+            <ul class="list-unstyled">
+                <li class="pt-3" style="font-size: 25px">    —   надоело гадать, когда постить, чтобы их хоть кто-то видел?</li>
+                <li class="pt-3" style="font-size: 25px">    —   хочешь знать, когда твоя аудитория живая, а не спит?</li>
+                <li class="pt-3" style="font-size: 25px">    —   хочешь сравнить свою группу с конкурентом?</li>
+            </ul>
+            <span class="pt-7" style="font-size: 25px">p.s... просто добавь группу...</span>
+        </div>   
+    </div>    
+</section> 
+{{-- 
 <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4">
     <h2 class="mb-3">тарифы</h2>
     <div class="d-flex flex-wrap justify-content-around gap-3">
@@ -93,10 +107,11 @@
             </ul>
         </article>
     </div>
-</section>
+</section> --}}
 
 
 
+{{-- 
 <section class="d-flex justify-content-center align-items-center min-vh-100">
     <div class="row w-100">
 
@@ -151,7 +166,7 @@
 
     </div>
 
-</section>
+</section> --}}
 
 @endsection
 
