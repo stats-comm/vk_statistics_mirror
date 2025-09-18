@@ -43,37 +43,33 @@
         </div>   
     </div>    
 </section> 
-{{-- 
+
+
+
 <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4">
-    <h2 class="mb-3">тарифы</h2>
+    {{-- <h2 class="mb-3">тарифы</h2> --}}
     <div class="d-flex flex-wrap justify-content-around gap-3">
 
-        <article class="col-sm-5 m-2 subscription_card"  style="width: 22rem;">
-            <h3>demo</h3>
-            <ul class="list-unstyled">
-                <li>возможность добавлять до 2 групп</li>
-                <li>доступно 6 запросов за месяц</li>
-                <li>доступ к графикам метрик сообществ</li>
-            </ul>
+        <article class="col-sm-5 m-2"  style="width: 22rem;">
+            <h3>Добавляешь ссылку</h3> 
+            <img src="{{ asset('imgs/l_1.png') }}" alt="">           
         </article>
 
-        <article class="col-sm-5 m-2 subscription_card subscription_card_disable"  style="width: 22rem;">
-            <div class="ribbon-container">
-                <div class="ribbon">
-                    <span>скоро будет доступно</span>
-                    <span>скоро будет доступно</span>
-                    <span>скоро будет доступно</span>
-                </div>
-            </div>
-            <h3>baza</h3>
-            <ul class="list-unstyled">
-                <li>возможность добавлять до 2 групп</li>
-                <li>доступно 6 запросов за месяц</li>
-                <li>доступ к графикам метрик сообществ</li>
-            </ul>
+        <article class="col-sm-5 m-2"  style="width: 22rem;">
+            <h3>Настраиваешь частоту</h3>
+            <img src="{{ asset('imgs/l_2.png') }}" alt=""> 
         </article>
 
-        <article class="col-sm-5 m-2 subscription_card subscription_card_disable"  style="width: 22rem;">
+
+        <article class="col-sm-5 m-2"  style="width: 22rem;">
+            <h3>Ждешь</h3>
+        </article>
+        
+        <article class="col-sm-5 m-2"  style="width: 22rem;">
+            <h3>Смотришь графики, понимаешь, работает/нет → принимаешь решения</h3>
+        </article>
+
+        {{-- <article class="col-sm-5 m-2 subscription_card subscription_card_disable"  style="width: 22rem;">
             <div class="ribbon-container">
                 <div class="ribbon">
                     <span>скоро будет доступно</span>
@@ -87,9 +83,9 @@
                 <li>доступно 6 запросов за месяц</li>
                 <li>доступ к графикам метрик сообществ</li>
             </ul>
-        </article>
+        </article> --}}
 
-        <article class="col-sm-5 m-2 subscription_card subscription_card_disable"  style="width: 22rem;">
+        {{-- <article class="col-sm-5 m-2 subscription_card subscription_card_disable"  style="width: 22rem;">
             
             <div class="ribbon-container">
                 <div class="ribbon">
@@ -105,9 +101,9 @@
                 <li>доступно 6 запросов за месяц</li>
                 <li>доступ к графикам метрик сообществ</li>
             </ul>
-        </article>
+        </article> --}}
     </div>
-</section> --}}
+</section>
 
 
 
