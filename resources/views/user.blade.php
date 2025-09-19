@@ -13,9 +13,66 @@
     @include('layouts.notifications.notification')
 
     <section class="row user-section">
+        <h5 class="text-center mb-3">выбор темы</h5>
+        <article class="row">
+            <button type="button" class="SetThemeColor" value="coffee">coffee</button>
+            <button type="button" class="SetThemeColor" value="neon">neon</button>
+        </article>
+    </section>
+    
+    
+    <script type="text/javascript"> 
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // Обработчики для кнопок метрик
+            document.querySelectorAll('.SetThemeColor').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    SetThemeColor(this);
+                });
+            });
+
+            function SetThemeColor(button) {
+                let theme = button.value;
+                let themeColors = {}; 
+
+                switch (theme) {
+                    case "coffee" :  
+                        themeColors = {
+                            '--main-bg-color': '#E5E0D8', 
+                            '--second-bg-color': '#E5E0D8', 
+                            '--text-color': '#725C3A'};
+                        break;
+                    case "neon" :    
+                        themeColors = {
+                            '--main-bg-color': '#333333', 
+                            '--second-bg-color': '#2A4041', 
+                            '--text-color': '#7FE7EB'};
+                        break;
+                    case "light" :   
+                        themeColors = {
+                            '--main-bg-color': '#E5E0D8', 
+                            '--second-bg-color': '#E5E0D8', 
+                            '--text-color': '#725C3A'};
+                        break;
+                    default: 
+                        console.warn("Неизвестная тема" + theme);
+                        return;
+                };
+                
+                Object.entries(themeColors).forEach(([key, value]) => {
+                    document.documentElement.style.setProperty(key, value);
+                });
+
+                localStorage.setItem('themeColors', JSON.stringify(themeColors));
+
+            }
+        })
+        </script>   
+    
+    <section class="row user-section">
 
         <!-- Подтверждение почты -->
-        <h5 class="text-center mb-3">Контактные данные</h5>
+        <h5 class="text-center mb-3">контактные данные</h5>
         <article class="row">
             <div class="col-sm-6">
                 <form method="post" action=" {{ route('verification.send') }} "
@@ -24,14 +81,14 @@
                     <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="email" name="email"
                         id="email" placeholder="Адрес эл. почты" value="{{Auth::user()->email}}">
                     <button class="btn btn-outline-info w-100" type="submit" name="register"
-                        value="register">Отправить</button>
+                        value="register">отправить</button>
                 </form>
             </div>
             <div class="col-sm-6">
                 @if (Auth::user()->email_verified_at == null)
-                    <p id="fail"> Подтвердите вашу электронную почту, указанную при регистрации</p>
+                    <p id="fail"> подтвердите вашу электронную почту, указанную при регистрации</p>
                 @else
-                    <p id="great">Почта подтверждена!</p>
+                    <p id="great">почта подтверждена!</p>
                 @endif
             </div>
         </article>
@@ -54,7 +111,7 @@
                         <input class="form-control" style="margin-right: 3%; max-width: 21rem;" type="text" name="access_token"
                             id="access_token" placeholder="Вставьте токен">
                         <button class="btn btn-outline-info w-100" type="submit" name="register"
-                            value="register">Подтвердить</button>
+                            value="register">подтвердить</button>
                     </form>
                 @endif
             </div>
@@ -74,7 +131,7 @@
 
     <section class="row user-section">
 
-        <h5 class="text-center mb-3">Смена часового пояса</h5>
+        <h5 class="text-center mb-3">смена часового пояса</h5>
         <article class="row">
 
             <div class="col-sm-6">
@@ -97,14 +154,14 @@
                         </select>
 
                         <div class="col-12 mt-3">
-                            <button class="btn btn-outline-info w-100" type="submit" name="update">Сменить</button>
+                            <button class="btn btn-outline-info w-100" type="submit" name="update">сменить</button>
                         </div>
                     </div>
                 </form>
             </div>
 
             <div class="col-sm-6 d-flex justify-content-start align-items-center">
-                <p>Укажите ваш часовой пояс</p>
+                <p>укажите ваш часовой пояс</p>
             </div>
         </article>
     </section>
@@ -112,7 +169,7 @@
     <!-- Смена пароля -->
     <section class="row user-section">
 
-        <h5 class="text-center mb-3">Смена пароля</h5>
+        <h5 class="text-center mb-3">смена пароля</h5>
         <article class="row">
 
             <div class="col-sm-6">
@@ -127,7 +184,7 @@
 
                         <div class="col-12 mt-3">
                             <button class="btn btn-outline-info w-100" type="submit" name="register"
-                                value="register">Обновить</button>
+                                value="register">обновить</button>
                         </div>
                     </div>
 
@@ -143,7 +200,7 @@
 
     <section class="row user-section">
 
-        <h5 class="text-center mb-3">Удалить аккаунт</h5>
+        <h5 class="text-center mb-3">удалить аккаунт</h5>
         <article class="row">
             <div class="col-sm-6">
                 <form method="post" action="{{ route('user.delete', auth()->user()->id) }}"
@@ -152,7 +209,7 @@
                     @method('DELETE')
                     <div class="col-12">
                         <button class="btn btn-outline-danger w-100 " type="submit" name="delete_user"
-                            value="delete_user">Удалить учетную запись</button>
+                            value="delete_user">удалить учетную запись</button>
                     </div>
                 </form>
             </div>

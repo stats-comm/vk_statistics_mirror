@@ -45,6 +45,17 @@
         </div>
     </div>
     <script type="text/javascript">
+        const savedThemeColors = localStorage.getItem('themeColors');
+        if (savedThemeColors) {
+            try {
+                const parsedColors = JSON.parse(savedThemeColors);
+                Object.entries(parsedColors).forEach(([key, value]) => {
+                    document.documentElement.style.setProperty(key, value);
+                });
+            } catch (e) {
+                console.warn("Ошибка при чтении сохранённой темы:", e);
+            }
+        }
         document.addEventListener("DOMContentLoaded", function() {
             flatpickr(".timepicker", {
                 enableTime: true,

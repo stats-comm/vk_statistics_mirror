@@ -13,6 +13,22 @@
     --fail-color:  #FF4D00 /*#dc3545*/;
 }
 
+[data-theme="coffee"] {
+    /* Carob  - #725C3A */
+    /* Almond - #E5E0D8 */
+    --main-bg-color: #E5E0D8;   
+    --second-bg-color: #E5E0D8;
+
+    --text-color: #725C3A;
+}
+
+[data-theme="neon"] {
+    --main-bg-color: #333333;
+    --second-bg-color: #2A4041;
+    --text-color: #7FE7EB;
+}
+
+
 html, body {
     min-height: 100%;
     position: relative;
@@ -283,11 +299,12 @@ line{
 
 .btn-outline-info {
     color: var(--text-color);
-    /* border-color: var(--text-color); */
+    border-color: var(--text-color);
 }
 .btn-outline-info:hover {
     color: var(--main-bg-color);
     background-color: var(--text-color);
+    border-color: var(--text-color);
     /* border-color: var(--text-color);  */
     
     /* color: var(--second-bg-color); 
@@ -467,12 +484,14 @@ svg {
 .axis path,
 .axis line {
     fill: none;
-    stroke: #7FE7EB;
+    stroke: var(--text-color);
+    /* stroke: #7FE7EB; */
     shape-rendering: crispEdges;
 }
 
 .axis text {
-    fill: #7FE7EB;
+    /* fill: #7FE7EB; */
+    fill: var(--text-color);
     font-size: 12px;
 }
 
