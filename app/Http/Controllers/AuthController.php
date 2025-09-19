@@ -18,7 +18,7 @@ use App\Notifications\UserNotification;
 class AuthController extends Controller
 {
     public function ShowLending () {
-        return view('lending');
+        return view('guest.lending');
     }
 
     // remove to login controller 
@@ -65,6 +65,10 @@ class AuthController extends Controller
 
     public function ShowRegisterForm () {
         return view('auth.register');
+    }
+
+    public function ShowregisterFormWithCatalog () {
+        return view('guest.register');
     }
 
     public function register (Request $request) {

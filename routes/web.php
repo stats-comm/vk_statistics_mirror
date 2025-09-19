@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
+Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
 
 
 Route::middleware(['auth'])->group(function () {
