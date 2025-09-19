@@ -14,9 +14,20 @@
 
     <section class="row user-section">
         <h5 class="text-center mb-3">выбор темы</h5>
-        <article class="row">
-            <button type="button" class="SetThemeColor" value="coffee">coffee</button>
-            <button type="button" class="SetThemeColor" value="neon">neon</button>
+        <article class="d-flex flex-wrap justify-content-start gap-3">
+            <div class="col-sm-2 m-2 text-center">
+                <button hidden type="button" class="SetThemeColor" value="coffee" id="btn_coffee">coffee</button>
+                <label for="btn_coffee">
+                    <img class="img-fluid" style="height:50%; border-radius: 20%" src="{{ asset('imgs/java.jpg') }}">
+                </label>
+            </div>
+            
+            <div class="col-sm-2 m-2 text-center">
+                <button type="hidden" class="SetThemeColor" value="neon" id="btn_neon">neon</button>
+                <label for="btn_coffee">
+                    <img class="img-fluid" src="" alt="">
+                </label>
+            </div>
         </article>
     </section>
     
