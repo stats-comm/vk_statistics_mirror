@@ -65,6 +65,7 @@ class MetricsController extends Controller
             $time_shedules = (json_decode($group->update_shedule));
             
             $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
+            $list_shedule[$name_group]['link'] = $group->link;
             foreach ($time_shedules as $time) {
                 $db_time = Carbon::createFromFormat('H:i', $time);
                 $user_time = $db_time->copy()->setTimezone($user->timezone)->format('H:i');
@@ -75,7 +76,7 @@ class MetricsController extends Controller
         $ScheduledJobsLog = ScheduledJobsLog::query()
                 ->leftJoin('groups', 'groups.id', '=', 'scheduled_jobs_log.group_id')
                 ->where("user_id", $user_id)
-                ->whereNotIn('status', ['pending'])
+                ->whereNotIn('status', ['pending', "new"])
                 ->select('scheduled_jobs_log.*', 'groups.name', 'groups.link')
                 ->orderByRaw('shedule_for DESC')
                 ->get()

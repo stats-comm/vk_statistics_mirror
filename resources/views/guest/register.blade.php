@@ -65,8 +65,9 @@
 
         <div class="row">
             <div class="col-12">
+                <span>уже есть аккаунт?</span>
                 <a href="{{ route('login') }}" class="w-100"> 
-                    <button type="button" name="register" value="register" class="btn btn-outline-info w-100">назад</button>
+                    <button type="button" name="register" value="register" class="btn btn-outline-info w-100">войти</button>
                 </a>    
             </div>
         </div>

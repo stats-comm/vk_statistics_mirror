@@ -44,6 +44,8 @@
             @yield('content')
         </div>
     </div>
+
+    
     <script type="text/javascript">
         const savedThemeColors = localStorage.getItem('themeColors');
         if (savedThemeColors) {

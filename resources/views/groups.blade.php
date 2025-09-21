@@ -79,8 +79,11 @@
                                 <tbody> 
                                     @foreach($groups as $key=>$group)
                                         <tr>
+                                            
                                             <th scope="row">{{ $key + 1 }}</th>
-                                            <td class="group-name-cell">{{ $group->name                 }}</td>
+
+                                            <td class="group-name-cell"> <a target="_blank"  href="{{ $group->link }}">{{ $group->name }}</a> </td>
+                                            {{-- <td class="group-name-cell">{{ $group->name                 }}</td> --}}
                                             <td class="text-center">{{ $group->likes                }}</td>
                                             <td class="text-center">{{ $group->views                }}</td>
                                             <td class="text-center"> {{ $group->cnt_comments         }}</td>
@@ -126,7 +129,7 @@
                             <tbody id="time_for_shed"> 
                                 @foreach($list_shedule as $key => $list_time)
                                     <tr data-allowed="{{ $list_time['allowed_refresh_rate'] }}">
-                                        <td>{{ $key }}</td>
+                                        <td class="group-name-cell"> <a target="_blank"  href="{{ $list_time['link'] }}">{{ $key }}</a> </td>
                                         <td class="text-center">{{ $list_time['allowed_refresh_rate'] }}</td>
                                         <td class="text-center">
                                             <div class="time-inputs" data-group="{{ $key }}">

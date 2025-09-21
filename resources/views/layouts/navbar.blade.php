@@ -3,7 +3,7 @@
         <div class="container" style="padding-left: 45">
             <!-- 'jobs.index' => 'Задачи', -->
 
-            `@php
+            @php
                 $links = [
                     'admin.index' => 'админ панель',
                     'analytics_index' => 'аналитика',

@@ -15,25 +15,39 @@
     <section class="row user-section">
         <h5 class="text-center mb-3">выбор темы</h5>
         <article class="d-flex flex-wrap justify-content-start gap-3">
-            <div class="col-sm-2 m-2 text-center">
-                <button hidden type="button" class="SetThemeColor" value="coffee" id="btn_coffee">coffee</button>
-                <label for="btn_coffee">
-                    <img class="img-fluid" style="height:50%; border-radius: 20%" src="{{ asset('imgs/java.jpg') }}">
+
+            <!-- Тема coffee -->
+            <div class="theme-option">
+                <input type="radio" name="theme" class="SetThemeColor" value="coffee" id="btn_coffee" hidden>
+                <label for="btn_coffee" class="theme-card" style="background-color: #E5E0D8">
+                    <img class="img-fluid theme-img" src="{{ asset('imgs/java.jpg') }}" alt="coffee theme">
+                    <span style="color: #725C3A">coffee</span>
                 </label>
             </div>
-            
-            <div class="col-sm-2 m-2 text-center">
-                <button type="hidden" class="SetThemeColor" value="neon" id="btn_neon">neon</button>
-                <label for="btn_coffee">
-                    <img class="img-fluid" src="" alt="">
+
+            <!-- Тема neon -->
+            <div class="theme-option">
+                <input type="radio" name="theme" class="SetThemeColor" value="neon" id="btn_neon" hidden>
+                <label for="btn_neon" class="theme-card" style="background-color: #333333">
+                    <img class="img-fluid theme-img" src="{{ asset('imgs/neon.png') }}" alt="neon theme">
+                    <span style="color: #7FE7EB">neon</span>
                 </label>
             </div>
+
         </article>
     </section>
-    
-    
+
     <script type="text/javascript"> 
         document.addEventListener('DOMContentLoaded', function() {
+            if (savedThemeColors) {
+                const themeColors = JSON.parse(savedThemeColors);
+
+                if (themeColors['--main-bg-color'] === '#E5E0D8') {
+                    document.querySelector('input[value="coffee"]').checked = true;
+                } else if (themeColors['--main-bg-color'] === '#333333') {
+                    document.querySelector('input[value="neon"]').checked = true;
+                }
+            };
 
             // Обработчики для кнопок метрик
             document.querySelectorAll('.SetThemeColor').forEach(btn => {
@@ -76,6 +90,7 @@
 
                 localStorage.setItem('themeColors', JSON.stringify(themeColors));
 
+                if (button.type === "radio") button.checked = true;
             }
         })
         </script>   

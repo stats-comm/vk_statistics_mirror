@@ -1,22 +1,24 @@
 :root {
-    --main-bg-color: #333333; 
+    --main-bg-color: #333333;
     --second-bg-color: #2A4041;
-    --thrid-bg-color-rgb: rgb(255,255, 255);
+    --thrid-bg-color-rgb: rgb(255, 255, 255);
     /* --second-bg-color: #333333; */
     /* --second-bg-color: #DADADA;   */
-    
+
     --text-color: #7FE7EB;
     /* --text-color: #7fe7eb; */
     /* --text-color: #13988a; */
-    
+
     --great-color: #02b82c;
-    --fail-color:  #FF4D00 /*#dc3545*/;
+    --fail-color: #FF4D00
+        /*#dc3545*/
+    ;
 }
 
 [data-theme="coffee"] {
     /* Carob  - #725C3A */
     /* Almond - #E5E0D8 */
-    --main-bg-color: #E5E0D8;   
+    --main-bg-color: #E5E0D8;
     --second-bg-color: #E5E0D8;
 
     --text-color: #725C3A;
@@ -29,27 +31,26 @@
 }
 
 
-html, body {
+html,
+body {
     min-height: 100%;
     position: relative;
 }
 
 .row {
-    margin:0;
+    margin: 0;
 }
 
 body {
     /* background: url(imgs/bg.PNG) right bottom no-repeat; */
     /* background-size: 50% auto; */
-    background: linear-gradient(
-        180deg,
-        var(--main-bg-color) 100px,
-        var(--second-bg-color) 300px,
-        var(--main-bg-color) 700px,
-        var(--main-bg-color) 1000px,
-        var(--second-bg-color) 1500px,
-        var(--main-bg-color) 2000px
-    );
+    background: linear-gradient(180deg,
+            var(--main-bg-color) 100px,
+            var(--second-bg-color) 300px,
+            var(--main-bg-color) 700px,
+            var(--main-bg-color) 1000px,
+            var(--second-bg-color) 1500px,
+            var(--main-bg-color) 2000px);
 
     font-family: "Jost", sans-serif;
 }
@@ -60,14 +61,20 @@ footer {
 
     background-color: var(--main-bg-color);
 }
+
 nav {
     /* background-color: #0DCAF0;   */
     background-color: var(--main-bg-color);
 }
 
-h1, h2, h3, h4, h5, h6 {
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
     color: var(--text-color);
-    font-weight:300;
+    font-weight: 300;
 }
 
 
@@ -82,7 +89,7 @@ h1, h2, h3, h4, h5, h6 {
 
 .table-sm th,
 .table-striped td {
-    border-width: 1; 
+    border-width: 1;
     border-color: var(--text-color);
 }
 
@@ -104,9 +111,9 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Стили для колонки с именем группы */
 .group-name {
-    max-width: 200px; 
-    word-wrap: break-word; 
-    white-space: normal; 
+    max-width: 200px;
+    word-wrap: break-word;
+    white-space: normal;
 }
 
 /* Для ячеек */
@@ -116,10 +123,10 @@ h1, h2, h3, h4, h5, h6 {
 
 /* Стили для ячеек с именем группы */
 .group-name-cell {
-    max-width: 200px; 
-    word-wrap: break-word; 
-    white-space: normal; 
-    overflow-wrap: break-word; 
+    max-width: 200px;
+    word-wrap: break-word;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
 
 /* Для строк */
@@ -184,7 +191,8 @@ td form {
 
 /* Стили для ячеек */
 
-.transparent-table td, .transparent-table th {
+.transparent-table td,
+.transparent-table th {
     vertical-align: middle;
 }
 
@@ -199,6 +207,7 @@ td form {
     padding: 20px;
     margin-bottom: 20px;
 }
+
 .user-section h5 {
     border-bottom: 1px solid var(--text-color);
 }
@@ -244,31 +253,39 @@ td form {
     width: 100%;
     height: auto;
 }
+
 /* Настрйоки -- */
 
 
 p {
     color: var(--text-color);
 }
-a, li {
+
+a,
+li {
     color: var(--text-color);
 }
+
 label {
     color: var(--text-color);
 }
+
 span {
     /* color: var(--second-bg-color); */
     color: var(--text-color);
 }
+
 text {
     color: var(--text-color);
 
 }
-path{
+
+path {
     color: var(--text-color);
 
-} 
-line{
+}
+
+line {
     color: var(--text-color);
 
 }
@@ -279,6 +296,7 @@ line{
 #fail {
     color: var(--fail-color);
 }
+
 .navbar-toggler {
     background-color: var(--main-bg-color);
     border: none;
@@ -286,7 +304,8 @@ line{
 
 #navbarToggleExternalContent {
     background-color: var(--main-bg-color);
-    }
+}
+
 .border-bottom {
     border-bottom: 0.5px solid var(--text-color);
 
@@ -295,26 +314,29 @@ line{
 #nav_bar_container {
     border-bottom: 1px solid var(--text-color);
 }
+
 /* кнопки */
 
 .btn-outline-info {
     color: var(--text-color);
     border-color: var(--text-color);
 }
+
 .btn-outline-info:hover {
     color: var(--main-bg-color);
     background-color: var(--text-color);
     border-color: var(--text-color);
     /* border-color: var(--text-color);  */
-    
+
     /* color: var(--second-bg-color); 
     background-color: var(--main-bg-color);
     border-color: var(--main-bg-color); */
 }
+
 .btn-outline-info.active {
     background-color: var(--main-bg-color);
     color: var(--text-color);
-    border-color: var(--text-color);    
+    border-color: var(--text-color);
 }
 
 .list-group h5 {
@@ -325,11 +347,11 @@ line{
 .list-group-item.list-group-item-action {
     color: var(--text-color);
     background-color: rgba(var(--thrid-bg-color-rgb), 0);
-    border:none;
+    border: none;
 }
 
 .list-group-item.list-group-item-action.active {
-    background-color:  rgba(255,255,255, 0.2);
+    background-color: rgba(255, 255, 255, 0.2);
     color: var(--text-color);
 
     border-color: var(--text-color);
@@ -349,7 +371,7 @@ line{
 }
 
 .my_vk_btn_auth {
-    max-width:22rem;
+    max-width: 22rem;
     max-height: 1.5rem;
 }
 
@@ -372,6 +394,7 @@ line{
     overflow: hidden;
     transition: all 0.3s ease;
 }
+
 .subscription_card:hover {
     border: 0px solid var(--text-color);
 }
@@ -429,6 +452,7 @@ line{
     background-color: rgba(0, 0, 0, 0.3);
     z-index: 5;
 }
+
 .subscription_card_disable:hover h3,
 .subscription_card_disable:hover li {
     position: relative;
@@ -436,11 +460,14 @@ line{
     color: var(--text-color);
     opacity: 0.2;
 }
+
 /* карточки прайса --*/
 
 
 /*forms*/
-.form-control, .form-control::placeholder, .form-control:focus {
+.form-control,
+.form-control::placeholder,
+.form-control:focus {
     color: var(--text-color);
     background-color: transparent;
     border-color: var(--text-color);
@@ -448,7 +475,7 @@ line{
 
 .form-control option {
     color: var(--text-color);
-    background-color: rgba(255,255,255, 0);
+    background-color: rgba(255, 255, 255, 0);
     border-color: var(--text-color);
 
 }
@@ -466,7 +493,7 @@ line{
 }
 
 /* аналитика ++ */
-#myTabContent aside{
+#myTabContent aside {
     background-color: transparent !important;
 }
 
@@ -512,17 +539,21 @@ svg {
     background-color: transparent !important;
     border: 1px solid var(--text-color);
 }
+
 /* уведомлениея */
 
 /* область графиков */
-.axis--x path, .axis--y path {
+.axis--x path,
+.axis--y path {
     stroke: var(--second-bg-color);
 }
+
 .line {
     fill: none;
     stroke: var(--main-bg-color);
     stroke-width: 2px;
 }
+
 .dot {
     /* fill: steelblue; */
     fill: var(--text-color);
@@ -568,9 +599,9 @@ svg {
 }
 
 .flatpickr-day.selected {
-  background-color: var(--second-bg-color) !important;
-  
-  color: white !important;
+    background-color: var(--second-bg-color) !important;
+
+    color: white !important;
 }
 
 
@@ -579,7 +610,7 @@ svg {
     border-radius: 90%;
 }
 
-.time-inputs button:hover {   
+.time-inputs button:hover {
     border-color: var(--text-color);
     transition-delay: 0.1s;
 }
@@ -591,12 +622,47 @@ svg {
 }
 
 .scrollable-table::-webkit-scrollbar-thumb {
-    background-color: var(--text-color); /* цвет ползунка */
+    background-color: var(--text-color);
+    /* цвет ползунка */
     border-radius: 4px;
 }
 
 .scrollable-table::-webkit-scrollbar-track {
-    background: var(--main-bg-color); /* цвет дорожки */
+    background: var(--main-bg-color);
+    /* цвет дорожки */
 }
 
 
+/* иконки смены тем */
+
+.theme-option {
+    text-align: center;
+}
+
+.theme-card {
+    display: inline-block;
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 15px;
+    transition: all 0.2s ease-in-out;
+}
+
+.theme-card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.2);
+}
+
+input[type="radio"]:checked+.theme-card {
+    outline: 3px solid var(--text-color, #333);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.4);
+}
+
+.theme-img {
+    border-radius: 10px;
+    width: 100px;
+    height: 100px;
+    object-fit: cover;
+    display: block;
+    margin: 0 auto;
+}
+/*  */

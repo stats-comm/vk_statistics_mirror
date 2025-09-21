@@ -37,6 +37,7 @@ if (! function_exists("get_user_shedule")) {
         $user_shedule = DB::select("
         SELECT 
             `groups`.name,
+            `groups`.link,
             `users_groups`.`update_shedule`,
             `users_roles`.`allowed_refresh_rate`
         FROM `users`
@@ -47,6 +48,7 @@ if (! function_exists("get_user_shedule")) {
             
         GROUP BY 
             `groups`.name,
+            `groups`.link,
             `users_groups`.`update_shedule`,
             `users_roles`.`allowed_refresh_rate`
         
@@ -66,7 +68,8 @@ if (! function_exists("get_users_group")) {
                 users_groups.user_id as user_id,
                 DATE_SUB(CURDATE(), INTERVAL `users_groups`.`given_number_days` DAY) as date_start,
                 CURDATE() as date_end,
-                groups.name as name, 
+                groups.name as name,
+                groups.link as link, 
                 MAX(vk_groups_metrics.timestamp) as timestamp,
                 MAX(vk_groups_metrics.subscribers) as subscribers,
                 SUM(vk_groups_metrics.likes) as likes,
@@ -89,6 +92,7 @@ if (! function_exists("get_users_group")) {
             GROUP BY 
                 `users_groups`.group_id,
                 `groups`.name,
+                `groups`.link,
                 `users_groups`.user_id,
                 `users_groups`.date_start,
                 `users_groups`.date_end,
