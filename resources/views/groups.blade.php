@@ -10,7 +10,7 @@
     
 
 
-    <section> 
+<section> 
 
     <ul class="nav nav-tabs" id="myTab" role="tablist">
         <li class="nav-item" role="presentation">
@@ -57,7 +57,7 @@
                 <div class="col-sm-8" >
                     @if ((count($groups) == 0)) 
                         <div class="alert alert-info">
-                            Группы еще не добавлены, добавьте в форме слева
+                            группы еще не добавлены, добавьте в форме слева
                         </div>
                     @else 
                         
@@ -113,7 +113,10 @@
         <div class="tab-pane fade" id="schedule" role="tabpanel" aria-labelledby="schedule-tab">
             <section class="overflow-auto col-sm" > 
                 @if ((count($list_shedule) == 0)) 
-                    ошибка 
+                     
+                    <div class="alert alert-info">
+                        задач нет
+                    </div>
                 @else 
                 
                     <form method="post" action="{{ route('tasks.update') }}" >
@@ -128,9 +131,9 @@
                             </thead>
                             <tbody id="time_for_shed"> 
                                 @foreach($list_shedule as $key => $list_time)
-                                    <tr data-allowed="{{ $list_time['allowed_refresh_rate'] }}">
+                                    <tr data-allowed="{{ $allowed_refresh_rate }}">
                                         <td class="group-name-cell"> <a target="_blank"  href="{{ $list_time['link'] }}">{{ $key }}</a> </td>
-                                        <td class="text-center">{{ $list_time['allowed_refresh_rate'] }}</td>
+                                        <td class="text-center">{{ $allowed_refresh_rate }}</td>
                                         <td class="text-center">
                                             <div class="time-inputs" data-group="{{ $key }}">
                                                 @foreach($list_time['times'] as $time)
@@ -243,7 +246,7 @@
             <section class="row mt-4">   
                     @if ((count($ScheduledJobsLog) == 0)) 
                         <div class="alert alert-info">
-                            Обновлений не было
+                            обновлений еще не было
                         </div>
                     @else 
                         

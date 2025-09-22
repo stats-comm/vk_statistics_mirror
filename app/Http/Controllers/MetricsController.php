@@ -57,14 +57,14 @@ class MetricsController extends Controller
                 unset($groups[0]);    
             }    
         }
-        
         $user_shedule = get_user_shedule($user->id);
         $list_shedule = [];
+
         foreach ($user_shedule as $group) {
             $name_group = $group->name;
             $time_shedules = (json_decode($group->update_shedule));
             
-            $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
+            // $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
             $list_shedule[$name_group]['link'] = $group->link;
             foreach ($time_shedules as $time) {
                 $db_time = Carbon::createFromFormat('H:i', $time);
@@ -87,7 +87,6 @@ class MetricsController extends Controller
             $ScheduledJobsLog[$key]['user_shedule_for'] = Carbon::parse($once_shedule["shedule_for"])->setTimezone($user->timezone);
         
         }
-
         return view('groups', [
             'groups'        => $groups,
             'notifications' => $notifications,
@@ -95,7 +94,7 @@ class MetricsController extends Controller
             
             'list_shedule' => $list_shedule,
             'selected_timezone' => $user->timezone,
-
+            'allowed_refresh_rate' => $user->get_allowed_refresh_rate(),
             "ScheduledJobsLog" => $ScheduledJobsLog,
         ]); 
     }
