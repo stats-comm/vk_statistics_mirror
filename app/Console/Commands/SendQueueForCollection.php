@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Log;
 
 use App\Jobs\ProcessVkMetrics;
+use App\Jobs\ProcessVkPostsMetrics;
 
 use App\Models\ScheduledJobsLog;
 
@@ -52,6 +53,9 @@ class SendQueueForCollection extends Command
 
             $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
+            
+            $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
+            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
             
             $task->status = "awaitingUpdate";
             $task->updated_at = now();
