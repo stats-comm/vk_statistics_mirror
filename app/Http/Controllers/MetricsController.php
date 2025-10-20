@@ -100,145 +100,145 @@ class MetricsController extends Controller
     }
 
     // перейти на страницу аналитики
-    public function analytics_index () {
-        $user = Auth::user();
-        $user_id = $user->id;
-        $groups_metrics = DB::select("
-            select 
-                groups.name as name,
-                DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) as allowed_date_start,
-                `users_roles`.`allowed_number_days` as allowed_number_days,
+    // public function analytics_index () {
+    //     $user = Auth::user();
+    //     $user_id = $user->id;
+    //     $groups_metrics = DB::select("
+    //         select 
+    //             groups.name as name,
+    //             DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) as allowed_date_start,
+    //             `users_roles`.`allowed_number_days` as allowed_number_days,
 
-                vk_groups_metrics.time_interval_days as time_interval_days,
-				vk_groups_metrics.date_day_metrics as date_day_metrics,
-                vk_groups_metrics.timestamp as timestamp,
-                vk_groups_metrics.subscribers as subscribers,
-                vk_groups_metrics.likes as likes,
-                vk_groups_metrics.reposts as reposts,
-                vk_groups_metrics.views as views,
-                vk_groups_metrics.cnt_comments as cnt_comments,
-                vk_groups_metrics.cnt_posts as cnt_posts,
-                vk_groups_metrics.audience_engagement as audience_engagement,
-                vk_groups_metrics.audience_response as audience_response
+    //             vk_groups_metrics.time_interval_days as time_interval_days,
+	// 			vk_groups_metrics.date_day_metrics as date_day_metrics,
+    //             vk_groups_metrics.timestamp as timestamp,
+    //             vk_groups_metrics.subscribers as subscribers,
+    //             vk_groups_metrics.likes as likes,
+    //             vk_groups_metrics.reposts as reposts,
+    //             vk_groups_metrics.views as views,
+    //             vk_groups_metrics.cnt_comments as cnt_comments,
+    //             vk_groups_metrics.cnt_posts as cnt_posts,
+    //             vk_groups_metrics.audience_engagement as audience_engagement,
+    //             vk_groups_metrics.audience_response as audience_response
 
-            FROM `users` as `user`
-                LEFT JOIN `users_roles` ON `users_roles`.id = `user`.role_id
-            	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
-                LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
-                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
-            WHERE 
-                `user`.id = ?
-            	and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= vk_groups_metrics.date_day_metrics", [$user_id]);
+    //         FROM `users` as `user`
+    //             LEFT JOIN `users_roles` ON `users_roles`.id = `user`.role_id
+    //         	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
+    //             LEFT JOIN `vk_groups_metrics` ON `vk_groups_metrics`.group_id = `users_groups`.group_id
+    //             LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
+    //         WHERE 
+    //             `user`.id = ?
+    //         	and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= vk_groups_metrics.date_day_metrics", [$user_id]);
 
-        $groups_subscribers = DB::select("
-            SELECT * 
-            FROM users_groups 
-                LEFT join `VK_subscribers_metrics` ON `users_groups`.`group_id` = `VK_subscribers_metrics`.`group_id`
-                LEFT JOIN `groups` ON `users_groups`.`group_id` = `groups`.`id`
-            WHERE users_groups.user_id = ?;", [$user_id]);
+    //     $groups_subscribers = DB::select("
+    //         SELECT * 
+    //         FROM users_groups 
+    //             LEFT join `VK_subscribers_metrics` ON `users_groups`.`group_id` = `VK_subscribers_metrics`.`group_id`
+    //             LEFT JOIN `groups` ON `users_groups`.`group_id` = `groups`.`id`
+    //         WHERE users_groups.user_id = ?;", [$user_id]);
 
-        $valid_groups = [];
-        foreach ($groups_metrics as $group) {
-            if (!in_array(null, (array)$group, true)) {
-                $valid_groups[] = (array) $group; 
-            };
-        } 
+    //     $valid_groups = [];
+    //     foreach ($groups_metrics as $group) {
+    //         if (!in_array(null, (array)$group, true)) {
+    //             $valid_groups[] = (array) $group; 
+    //         };
+    //     } 
         
-        $sorted_groups = [];        
-        foreach ($valid_groups as $metrics) {
-            if (array_key_exists($metrics['name'], $sorted_groups)) {
-                if (!array_key_exists($metrics['date_day_metrics'], $sorted_groups[$metrics['name']])) {
-                    $sorted_groups[$metrics['name']][$metrics['date_day_metrics']] = $metrics;
-                }
-                ksort($sorted_groups[$metrics['name']]);
-            } else {
-                $sorted_groups[$metrics['name']] = [$metrics['date_day_metrics'] => $metrics];
-            }
-        }
+    //     $sorted_groups = [];        
+    //     foreach ($valid_groups as $metrics) {
+    //         if (array_key_exists($metrics['name'], $sorted_groups)) {
+    //             if (!array_key_exists($metrics['date_day_metrics'], $sorted_groups[$metrics['name']])) {
+    //                 $sorted_groups[$metrics['name']][$metrics['date_day_metrics']] = $metrics;
+    //             }
+    //             ksort($sorted_groups[$metrics['name']]);
+    //         } else {
+    //             $sorted_groups[$metrics['name']] = [$metrics['date_day_metrics'] => $metrics];
+    //         }
+    //     }
 
-        $groups_most_posts = DB::select("
-            select 
-				`users_roles`.`allowed_number_days`,
-                DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) as allowed_date_start,
+    //     $groups_most_posts = DB::select("
+    //         select 
+	// 			`users_roles`.`allowed_number_days`,
+    //             DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) as allowed_date_start,
 
-                most_popular_posts.date_post,
-				groups.name as name,
-                most_popular_posts.vk_post,
-                most_popular_posts.hash,
-                most_popular_posts.name_metric
-            FROM `users` as `user`                
-                LEFT JOIN `users_roles` ON `users_roles`.id = `user`.role_id
-            	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
-                LEFT JOIN `most_popular_posts` ON `most_popular_posts`.group_id = `users_groups`.group_id
-                LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
-            WHERE `user`.id = ?
-                and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= most_popular_posts.date_post", [$user_id]);
+    //             most_popular_posts.date_post,
+	// 			groups.name as name,
+    //             most_popular_posts.vk_post,
+    //             most_popular_posts.hash,
+    //             most_popular_posts.name_metric
+    //         FROM `users` as `user`                
+    //             LEFT JOIN `users_roles` ON `users_roles`.id = `user`.role_id
+    //         	LEFT JOIN `users_groups` ON `users_groups`.`user_id` = `user`.id
+    //             LEFT JOIN `most_popular_posts` ON `most_popular_posts`.group_id = `users_groups`.group_id
+    //             LEFT JOIN `groups` ON `groups`.id = `users_groups`.group_id   
+    //         WHERE `user`.id = ?
+    //             and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= most_popular_posts.date_post", [$user_id]);
         
-        $valid_groups_most_posts = [];
+    //     $valid_groups_most_posts = [];
         
-        foreach ($groups_most_posts as $group) {
-            if (!in_array(null, (array)$group, true)) {
-                $valid_groups_most_posts[] = (array) $group; 
-            };
-        }
+    //     foreach ($groups_most_posts as $group) {
+    //         if (!in_array(null, (array)$group, true)) {
+    //             $valid_groups_most_posts[] = (array) $group; 
+    //         };
+    //     }
 
-        $sorted_valid_groups_most_posts = [];        
+    //     $sorted_valid_groups_most_posts = [];        
 
-        foreach ($valid_groups_most_posts as $metrics) {
+    //     foreach ($valid_groups_most_posts as $metrics) {
 
-            $name = $metrics['name'];
-            $date = $metrics['date_post'];
-            $metric = $metrics['name_metric'];
+    //         $name = $metrics['name'];
+    //         $date = $metrics['date_post'];
+    //         $metric = $metrics['name_metric'];
 
-            if (!isset($sorted_valid_groups_most_posts[$name])) {
-                $sorted_valid_groups_most_posts[$name] = [];
-            }
+    //         if (!isset($sorted_valid_groups_most_posts[$name])) {
+    //             $sorted_valid_groups_most_posts[$name] = [];
+    //         }
 
-            if (!isset($sorted_valid_groups_most_posts[$name][$date])) {
-                $sorted_valid_groups_most_posts[$name][$date] = [];
-            }
+    //         if (!isset($sorted_valid_groups_most_posts[$name][$date])) {
+    //             $sorted_valid_groups_most_posts[$name][$date] = [];
+    //         }
 
-            if (!isset($sorted_valid_groups_most_posts[$name][$date][$metric])) {
-                $sorted_valid_groups_most_posts[$name][$date][$metric] = [];
-            }
-            $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
-            ksort($sorted_valid_groups_most_posts[$name]);
-        }
+    //         if (!isset($sorted_valid_groups_most_posts[$name][$date][$metric])) {
+    //             $sorted_valid_groups_most_posts[$name][$date][$metric] = [];
+    //         }
+    //         $sorted_valid_groups_most_posts[$name][$date][$metric][] = $metrics;
+    //         ksort($sorted_valid_groups_most_posts[$name]);
+    //     }
 
-        $groups_subscribers_data = DB::select("
-            SELECT 
-                `users_groups`.`group_id`,
-                `VK_subscribers_metrics`.`percent_womens`,
-                `VK_subscribers_metrics`.`percent_mens`,
-                `VK_subscribers_metrics`.`percent_inspecified`,
-                `VK_subscribers_metrics`.`demography`,
-                `VK_subscribers_metrics`.`age_distribution`,
-                `groups`.`screen_name`,
-                `groups`.`name`
+    //     $groups_subscribers_data = DB::select("
+    //         SELECT 
+    //             `users_groups`.`group_id`,
+    //             `VK_subscribers_metrics`.`percent_womens`,
+    //             `VK_subscribers_metrics`.`percent_mens`,
+    //             `VK_subscribers_metrics`.`percent_inspecified`,
+    //             `VK_subscribers_metrics`.`demography`,
+    //             `VK_subscribers_metrics`.`age_distribution`,
+    //             `groups`.`screen_name`,
+    //             `groups`.`name`
 
-            FROM `users_groups`
-                LEFT JOIN `VK_subscribers_metrics` ON `VK_subscribers_metrics`.`group_id` = `users_groups`.`group_id`
-                LEFT JOIN `groups` ON `groups`.`id` = `users_groups`.`group_id`
-            WHERE 
-                `user_id` = ?", [$user_id]);
+    //         FROM `users_groups`
+    //             LEFT JOIN `VK_subscribers_metrics` ON `VK_subscribers_metrics`.`group_id` = `users_groups`.`group_id`
+    //             LEFT JOIN `groups` ON `groups`.`id` = `users_groups`.`group_id`
+    //         WHERE 
+    //             `user_id` = ?", [$user_id]);
         
-        $sorted_groups_subscribers_data = [];
+    //     $sorted_groups_subscribers_data = [];
 
-        foreach ($groups_subscribers_data as $data) {
-            $name = $data->name;
-            if (!isset($sorted_groups_subscribers_data[$name])) {
-                $sorted_groups_subscribers_data[$name] = $data;
-            }
-        }
+    //     foreach ($groups_subscribers_data as $data) {
+    //         $name = $data->name;
+    //         if (!isset($sorted_groups_subscribers_data[$name])) {
+    //             $sorted_groups_subscribers_data[$name] = $data;
+    //         }
+    //     }
         
-        return view('analytics', [
-            'groups'        => $sorted_groups,
-            'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
-            'allowed_number_days' => $user->get_allowed_number_days(),
-            'groups_subscribers' => $groups_subscribers,
-            'groups_subscribers_data' => $sorted_groups_subscribers_data,
-        ]);
-    }
+    //     return view('analytics', [
+    //         'groups'        => $sorted_groups,
+    //         'valid_groups_most_posts' => $sorted_valid_groups_most_posts,
+    //         'allowed_number_days' => $user->get_allowed_number_days(),
+    //         'groups_subscribers' => $groups_subscribers,
+    //         'groups_subscribers_data' => $sorted_groups_subscribers_data,
+    //     ]);
+    // }
 
     // добавить новую группу 
     public function store(Request $request)

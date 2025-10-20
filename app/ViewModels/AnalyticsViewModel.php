@@ -1,0 +1,28 @@
+<?php
+
+namespace App\ViewModels;
+
+use App\Services\Analytics\GroupsMetricsService;
+
+use App\Models\User;
+
+class AnalyticsViewModel
+{
+    protected int $userId;
+
+    public function __construct(User $user)
+    {
+        $this->user = $user;
+    }
+
+    public function toArray(): array
+    {
+        return [
+            'allowed_number_days' => $this->user->allowed_number_days,
+            'groups' => app(GroupsMetricsService::class)->getSortedGroups($this->user->id),
+            'valid_groups_most_posts' => app(GroupsMetricsService::class)->GetMostPosts($this->user->id),
+            'groups_subscribers' => [],
+            'groups_subscribers_data' => [],
+        ];
+    }
+}

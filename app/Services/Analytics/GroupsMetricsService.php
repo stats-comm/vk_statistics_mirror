@@ -1,0 +1,44 @@
+<?php 
+
+namespace App\Services\Analytics;
+
+use Illuminate\Support\Facades\DB;
+
+use App\Repositories\GroupsRepository;
+
+
+class GroupsMetricsService
+{
+    public function __construct(protected GroupsRepository $repository) {}
+
+    public function getSortedGroups(int $userId): array
+    {
+        return $this->convertResultDBRequest(
+            $this->repository->getMetrics($userId)
+        );
+    }
+
+    public function getMostPosts (int $userId) {
+        return $this->convertResultDBRequest(
+            $this->repository->GetMostPostsMetrics($userId)
+        );
+    } 
+
+    private function convertResultDBRequest ($request) {
+        $validMetrics = array_values(
+            array_filter($request, fn($pM) => !in_array(null, (array)$pM, true))
+        );
+
+        $sortedMetrics = [];
+        foreach ($validMetrics as $metrics) {
+            $sortedMetrics[$metrics['name']][$metrics['date_day_metrics']] = $metrics;
+        }
+
+        foreach ($sortedMetrics as &$group) {
+           ksort($group);
+        }
+        unset($group);
+
+        return $sortedMetrics;
+    }
+}

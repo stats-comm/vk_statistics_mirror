@@ -1,9 +1,10 @@
 <?php
 
+use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\MetricsController; 
 use App\Http\Controllers\AuthController; 
-use App\Http\Controllers\ForgotPasswordController; 
-
+use App\Http\Controllers\ForgotPasswordController;
+ 
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\EmailController;
 use App\Http\Controllers\Admin\AdminController; 
@@ -26,7 +27,9 @@ Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) 
 Route::middleware(['auth'])->group(function () {
     Route::redirect('/', '/home', 301);
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
-    Route::get('analytics', [MetricsController::class, 'analytics_index']) -> name('analytics_index');    
+    
+    // Route::get('analytics', [MetricsController::class, 'analytics_index']) -> name('analytics_index');    
+    Route::get('analytics', [AnalyticsController::class, 'index']) -> name('analytics_index');    
     
     Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');    
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
