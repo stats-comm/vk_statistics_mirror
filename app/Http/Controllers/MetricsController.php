@@ -129,7 +129,6 @@ class MetricsController extends Controller
     //         WHERE 
     //             `user`.id = ?
     //         	and DATE_SUB(CURDATE(), INTERVAL `users_roles`.`allowed_number_days` DAY) <= vk_groups_metrics.date_day_metrics", [$user_id]);
-
     //     $groups_subscribers = DB::select("
     //         SELECT * 
     //         FROM users_groups 
@@ -230,7 +229,6 @@ class MetricsController extends Controller
     //             $sorted_groups_subscribers_data[$name] = $data;
     //         }
     //     }
-        
     //     return view('analytics', [
     //         'groups'        => $sorted_groups,
     //         'valid_groups_most_posts' => $sorted_valid_groups_most_posts,

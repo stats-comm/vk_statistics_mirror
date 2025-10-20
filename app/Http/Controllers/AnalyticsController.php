@@ -15,7 +15,6 @@ class AnalyticsController extends Controller
 
         $ViewModel =  new AnalyticsViewModel(auth()->user());
 
-        dd($ViewModel->toArray());
         return view('analytics', $ViewModel->toArray());
 
     }

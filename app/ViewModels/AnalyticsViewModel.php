@@ -21,7 +21,6 @@ class AnalyticsViewModel
             'allowed_number_days' => $this->user->allowed_number_days,
             'groups' => app(GroupsMetricsService::class)->getSortedGroups($this->user->id),
             'valid_groups_most_posts' => app(GroupsMetricsService::class)->GetMostPosts($this->user->id),
-            'groups_subscribers' => [],
             'groups_subscribers_data' => [],
         ];
     }

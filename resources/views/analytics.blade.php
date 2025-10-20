@@ -91,7 +91,7 @@
         window.groups = @json($groups);
         window.valid_groups_most_posts = @json($valid_groups_most_posts);
         
-        window.groups_subscribers = @json($groups_subscribers);
+        // window.groups_subscribers = @json($groups_subscribers);
         window.groups_subscribers_data = @json($groups_subscribers_data);
 
         document.getElementById('dateRange').addEventListener('input', function() {

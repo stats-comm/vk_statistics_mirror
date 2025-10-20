@@ -24,6 +24,10 @@ class GroupsMetricsService
         );
     } 
 
+    public function getSubscribers (int $userId) {
+        return array_filter($this->repository->getSubscribersMetrics($userId), fn($pM) => !in_array(null, (array)$pM, true)); 
+    }
+
     private function convertResultDBRequest ($request) {
         $validMetrics = array_values(
             array_filter($request, fn($pM) => !in_array(null, (array)$pM, true))
