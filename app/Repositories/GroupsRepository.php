@@ -42,7 +42,7 @@ class GroupsRepository
             select 
                 ur.allowed_number_days,
                 DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) as allowed_date_start,
-                mpp.date_post,
+                mpp.date_post as date_day_metrics,
                 g.name,
                 mpp.vk_post,
                 mpp.hash,
