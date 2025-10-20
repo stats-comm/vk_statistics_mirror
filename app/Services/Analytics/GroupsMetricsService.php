@@ -35,7 +35,7 @@ class GroupsMetricsService
 
         $sortedMetrics = [];
         foreach ($validMetrics as $metrics) {
-            $sortedMetrics[$metrics['name']][$metrics['date_day_metrics']] = $metrics;
+            $sortedMetrics[$metrics->name][$metrics->date_day_metrics] = $metrics;
         }
 
         foreach ($sortedMetrics as &$group) {
