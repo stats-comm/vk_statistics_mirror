@@ -28,7 +28,6 @@ Route::middleware(['auth'])->group(function () {
     Route::redirect('/', '/home', 301);
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
     
-    // Route::get('analytics', [MetricsController::class, 'analytics_index']) -> name('analytics_index');    
     Route::get('analytics', [AnalyticsController::class, 'index']) -> name('analytics_index');    
     
     Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');    

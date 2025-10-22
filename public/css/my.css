@@ -334,9 +334,13 @@ line {
 }
 
 .btn-outline-info.active {
-    background-color: var(--main-bg-color);
+    /* background-color: var(--main-bg-color);
     color: var(--text-color);
+    border-color: var(--text-color); */
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
     border-color: var(--text-color);
+
 }
 
 .list-group h5 {
