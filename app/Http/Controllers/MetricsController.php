@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\ErrorException;
+use App\ViewModels\GroupsViewModel;
 use DateTime;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
@@ -43,60 +44,71 @@ class MetricsController extends Controller
     // перейти на страницу управления группами 
     public function index()
     {        
-        $user = Auth::user();
-        $user_id = $user->id;
+        // $user = Auth::user();
+        // $user_id = $user->id;
             
-        $groups = get_users_group($user_id);
+        // // 1 смысловая нагрузка
+        // show_defects();
+        // $notifications = $user->unreadNotifications;
+        // showNotifications();
+
+        // // 2 смысловая нагрузка
+        // $groups = get_users_group($user_id);
+        // foreach ($groups as $group) {
+        //     if ($group->group_id == null) {
+        //         unset($groups[0]);    
+        //     }    
+        // }
+
+        // // 3 смысловая нагрузка
+        // $user_shedule = get_user_shedule($user->id);
+        // $list_shedule = [];
+        // foreach ($user_shedule as $group) {
+        //     $name_group = $group->name;
+        //     $time_shedules = (json_decode($group->update_shedule));
+            
+        //     // $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
+        //     $list_shedule[$name_group]['link'] = $group->link;
+        //     foreach ($time_shedules as $time) {
+        //         $db_time = Carbon::createFromFormat('H:i', $time);
+        //         $user_time = $db_time->copy()->setTimezone($user->timezone)->format('H:i');
+
+        //         $list_shedule[$name_group]['times'][$time] = $user_time;
+        //     }
+        // }
+
+        // // 4 смысловая нагрузка
+        // $ScheduledJobsLog = ScheduledJobsLog::query()
+        //         ->leftJoin('groups', 'groups.id', '=', 'scheduled_jobs_log.group_id')
+        //         ->where("user_id", $user_id)
+        //         ->whereNotIn('status', ['pending', "new"])
+        //         ->select('scheduled_jobs_log.*', 'groups.name', 'groups.link')
+        //         ->orderByRaw('shedule_for DESC')
+        //         ->get()
+        //         ->toArray();
+        // foreach ($ScheduledJobsLog as $key=>$once_shedule) {
+        //     $ScheduledJobsLog[$key]['user_updated_at'] = Carbon::parse($once_shedule["updated_at"])->setTimezone($user->timezone);
+        //     $ScheduledJobsLog[$key]['user_shedule_for'] = Carbon::parse($once_shedule["shedule_for"])->setTimezone($user->timezone);
+        
+        // }
+
+        // // ВьюМодель
+        // return view('groups', [
+        //     'groups'        => $groups,
+        //     'notifications' => $notifications,
+        //     "allowed_number_days" => $user->get_allowed_number_days(),
+            
+        //     'list_shedule' => $list_shedule,
+        //     'selected_timezone' => $user->timezone,
+        //     'allowed_refresh_rate' => $user->get_allowed_refresh_rate(),
+        //     "ScheduledJobsLog" => $ScheduledJobsLog,
+        // ]);
 
         show_defects();
-        $notifications = $user->unreadNotifications;
-        showNotifications();
 
-        foreach ($groups as $group) {
-            if ($group->group_id == null) {
-                unset($groups[0]);    
-            }    
-        }
-        $user_shedule = get_user_shedule($user->id);
-        $list_shedule = [];
+        $ViewModel =  new GroupsViewModel(auth()->user());
 
-        foreach ($user_shedule as $group) {
-            $name_group = $group->name;
-            $time_shedules = (json_decode($group->update_shedule));
-            
-            // $list_shedule[$name_group]['allowed_refresh_rate'] = $group->allowed_refresh_rate;
-            $list_shedule[$name_group]['link'] = $group->link;
-            foreach ($time_shedules as $time) {
-                $db_time = Carbon::createFromFormat('H:i', $time);
-                $user_time = $db_time->copy()->setTimezone($user->timezone)->format('H:i');
-
-                $list_shedule[$name_group]['times'][$time] = $user_time;
-            }
-        }
-        $ScheduledJobsLog = ScheduledJobsLog::query()
-                ->leftJoin('groups', 'groups.id', '=', 'scheduled_jobs_log.group_id')
-                ->where("user_id", $user_id)
-                ->whereNotIn('status', ['pending', "new"])
-                ->select('scheduled_jobs_log.*', 'groups.name', 'groups.link')
-                ->orderByRaw('shedule_for DESC')
-                ->get()
-                ->toArray();
-
-        foreach ($ScheduledJobsLog as $key=>$once_shedule) {
-            $ScheduledJobsLog[$key]['user_updated_at'] = Carbon::parse($once_shedule["updated_at"])->setTimezone($user->timezone);
-            $ScheduledJobsLog[$key]['user_shedule_for'] = Carbon::parse($once_shedule["shedule_for"])->setTimezone($user->timezone);
-        
-        }
-        return view('groups', [
-            'groups'        => $groups,
-            'notifications' => $notifications,
-            "allowed_number_days" => $user->get_allowed_number_days(),
-            
-            'list_shedule' => $list_shedule,
-            'selected_timezone' => $user->timezone,
-            'allowed_refresh_rate' => $user->get_allowed_refresh_rate(),
-            "ScheduledJobsLog" => $ScheduledJobsLog,
-        ]); 
+        return view('groups', $ViewModel->toArray());
     }
 
     // добавить новую группу 

@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Repositories;
+
+use Illuminate\Support\Facades\DB;
+
+class VKMetricsRepository
+{
+    public function getMetrics(int $userId): array
+    {
+        return DB::select("
+            SELECT 
+                g.name,
+                DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) AS allowed_date_start,
+                ur.allowed_number_days,
+                vgm.time_interval_days,
+                vgm.date_day_metrics,
+                vgm.timestamp,
+                vgm.subscribers,
+                vgm.likes,
+                vgm.reposts,
+                vgm.views,
+                vgm.cnt_comments,
+                vgm.cnt_posts,
+                vgm.audience_engagement,
+                vgm.audience_response
+            FROM users AS u
+                LEFT JOIN users_roles AS ur ON ur.id = u.role_id
+                LEFT JOIN users_groups AS ug ON ug.user_id = u.id
+                LEFT JOIN vk_groups_metrics AS vgm ON vgm.group_id = ug.group_id
+                LEFT JOIN `groups` AS g ON g.id = ug.group_id
+            WHERE 
+                u.id = ?
+                AND vgm.date_day_metrics IS NOT NULL
+                AND DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) <= vgm.date_day_metrics
+            ", [$userId]);
+    }
+
+    public function getMostPostsMetrics (int $userId) {
+
+        return DB::select("
+            select 
+                ur.allowed_number_days,
+                DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) as allowed_date_start,
+                mpp.date_post as date_day_metrics,
+                g.name,
+                mpp.vk_post,
+                mpp.hash,
+                mpp.name_metric
+            FROM `users` as u                
+                LEFT JOIN users_roles ur ON ur.id = u.role_id
+                LEFT JOIN users_groups ug ON ug.user_id = u.id
+                LEFT JOIN most_popular_posts mpp ON mpp.group_id = ug.group_id
+                LEFT JOIN `groups` g ON g.id = ug.group_id   
+            WHERE u.id = ?
+                and DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) <= mpp.date_post
+            ", [$userId]);
+    }
+
+    public function getSubscribersMetrics (int $userId) {
+        return DB::select("
+            SELECT 
+                    ug.group_id,
+                    sm.percent_womens,
+                    sm.percent_mens,
+                    sm.percent_inspecified,
+                    sm.demography,
+                    sm.age_distribution,
+                    g.screen_name,
+                    g.name
+
+                FROM users_groups ug
+                    LEFT JOIN `VK_subscribers_metrics` sm ON sm.group_id = ug.group_id
+                    LEFT JOIN `groups` g ON g.id = ug.group_id
+                WHERE 
+                    user_id = ?
+            ", [$userId]);
+    }
+}

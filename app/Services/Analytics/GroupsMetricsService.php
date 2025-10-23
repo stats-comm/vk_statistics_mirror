@@ -2,6 +2,7 @@
 
 namespace App\Services\Analytics;
 
+use App\Repositories\VKMetricsRepository;
 use Illuminate\Support\Facades\DB;
 
 use App\Repositories\GroupsRepository;
@@ -9,7 +10,7 @@ use App\Repositories\GroupsRepository;
 
 class GroupsMetricsService
 {
-    public function __construct(protected GroupsRepository $repository) {}
+    public function __construct(protected VKMetricsRepository $repository) {}
 
     public function getSortedGroups(int $userId): array
     {

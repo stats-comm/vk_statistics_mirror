@@ -79,7 +79,6 @@
                                 <tbody> 
                                     @foreach($groups as $key=>$group)
                                         <tr>
-                                            
                                             <th scope="row">{{ $key + 1 }}</th>
 
                                             <td class="group-name-cell"> <a target="_blank"  href="{{ $group->link }}">{{ $group->name }}</a> </td>
