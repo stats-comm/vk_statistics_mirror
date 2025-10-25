@@ -3,7 +3,7 @@
 namespace App\ViewModels;
 
 use App\Services\Groups\GroupsService;
-use App\Services\Sсhedules\UserSchedulesService;
+use App\Services\Schedules\UserSchedulesService;
 use App\Services\NotificationService;
 
 use App\Models\User;

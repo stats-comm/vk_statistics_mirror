@@ -1,6 +1,6 @@
 <?php 
 
-namespace App\Services\Sсhedules;
+namespace App\Services\Schedules;
 
 use App\Models\ScheduledJobsLog;
 use Illuminate\Support\Carbon;
