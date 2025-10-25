@@ -55,13 +55,14 @@
                             </div>
                             
                             <!-- График стены -->
-                            <div class="d-flex flex-wrap justify-content-center mb-4">
+                            {{-- <div class="d-flex flex-wrap justify-content-center mb-4">
                                 <label for="dateRange">Выберите диапазон дней:</label>
                                 <input type="range" id="dateRange" min="1" max="{{ $allowed_number_days }}" value="{{ $allowed_number_days }}"> 
                                 <span id="rangeValue">{{ $allowed_number_days }} </span>
-                            </div>
+                            </div> --}}
                             <div class="chart-container"  style="width: 100%; height: 400px;">
-                                <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg>
+                                {{-- <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg> --}}
+                                <div id="staked_linear_chart"></div>
                                 <div id="tooltip"></div>
                             </div>
 
@@ -80,7 +81,8 @@
 
 
     {{-- <script src=" {{ asset('js/analytiks.js') }} "></script> --}}
-    <script src=" {{ asset('js/analytytics.js') }} "></script>
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    <script src=" {{ asset('js/analytics.js') }} "></script>
     
     <script type="text/javascript">
         window.groups = @json($groups);
@@ -92,10 +94,6 @@
             document.getElementById('rangeValue').textContent = `${days} дней`;
             updateChart(days);
         });
-    </script>
-
-    <script type="text/javascript">
-        
     </script>
 
 @endsection

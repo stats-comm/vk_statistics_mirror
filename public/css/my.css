@@ -619,6 +619,24 @@ svg {
     transition-delay: 0.1s;
 }
 
+/* риски на  графике #staked_linear_chart*/
+#staked_linear_chart .apexcharts-xaxis text,
+#staked_linear_chart .apexcharts-yaxis text {
+  fill: var(--text-color); /* Цвет текста на осях */
+}
+
+#staked_linear_chart .apexcharts-xaxis line,
+#staked_linear_chart .apexcharts-yaxis line,
+#staked_linear_chart .apexcharts-grid line {
+  stroke: var(--text-color); /* Цвет линий сетки и осей */
+  opacity: 0.2; /* (по желанию) сделать линии мягче */
+}
+
+#staked_linear_chart .apexcharts-legend-text {
+  fill: var(--text-color); /* Цвет подписей в легенде */
+}
+/* риски на  графике #staked_linear_chart*/
+
 
 /* контейнер с прокруткой (scrollbar) */
 .scrollable-table::-webkit-scrollbar {
