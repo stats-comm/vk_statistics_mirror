@@ -1,6 +1,8 @@
 
 var SelectedGroups = new Map();
-let chart = null; 
+var mostPostSelectedGroups = new Map();
+var filtered_mostPostSelectedGroups = Array();
+var chart = null; 
 
 
 function getDistinctColors(count) {
@@ -32,12 +34,14 @@ function toggleActive(button) {
     if (button.classList.contains("active")) {
         button.classList.remove('active');
         SelectedGroups.delete(value);
+        mostPostSelectedGroups.delete(value);
     } else {
         button.classList.add('active');
         SelectedGroups.set(value, groups[value]);
+        mostPostSelectedGroups.set(value, valid_groups_most_posts[value]);
     }
     
-    console.log([...SelectedGroups.entries()]);
+    // console.log([...SelectedGroups.entries()]);
     if (SelectedGroups.size === 0 && chart) {
         chart.destroy();
         chart = null;
@@ -62,9 +66,16 @@ window.get_metrics = function get_metrics(button) {
         chart = null;
         return;
     }
+
+    filtered_mostPostSelectedGroups = [...mostPostSelectedGroups.entries()].map(([groupName, metrics]) => ({
+        name: groupName,
+        data: Object.fromEntries(
+            Object.entries(metrics[typeMetric]).map(([date, metrics]) => [date, metrics])
+        )
+    }));
+
     const colors = getDistinctColors(series.length);    
     CreateStaked_linear_chart(series, colors);
-    console.log(series);
 }
 
 
@@ -82,8 +93,15 @@ function CreateStaked_linear_chart (series, colors) {
                 enabled: true,
                 type: 'x', // масштабирование по оси X
                 autoScaleYaxis: true
+            },
+            events: {
+                zoomed: function(chartContext, { xaxis, yaxis }) {
+                    const minDate = new Date(xaxis.min);
+                    const maxDate = new Date(xaxis.max);
+                    console.log(yaxis);
+                    createMostPopularPosts(minDate, maxDate)
+                }
             }
-            
         },
         xaxis: {
             type: 'datetime',
@@ -143,4 +161,22 @@ function CreateStaked_linear_chart (series, colors) {
         chart = new ApexCharts(document.querySelector("#staked_linear_chart"), options);
         chart.render();
     }
+}
+
+function createMostPopularPosts (minDate, maxDate) {
+    const allPoints = chart.w.config.series.flatMap(serie =>
+        serie.data
+            .filter(p => {
+                const date = new Date(p.x);
+                return date >= minDate && date <= maxDate;
+            })
+            .map(p => ({ ...p, group: serie.name }))
+    );
+
+    const sorted = allPoints.sort((a, b) => b.y - a.y);
+
+    const top5 = sorted.slice(0, 5);
+
+    console.log("Топ-5 точек за выбранный диапазон:", top5);
+
 }

@@ -57,6 +57,26 @@ class VKMetricsRepository
             ", [$userId]);
     }
 
+    public function getMostPostsMetrics_HourContext (int $userId) {
+        return DB::select("
+            SELECT 
+                vpm.group_id,
+                DATE_FORMAT(MIN(vpm.datetime_recording), '%Y-%m-%d %H:00:00') AS hour_start,
+                DATE_FORMAT(DATE_ADD(MIN(vpm.datetime_recording), INTERVAL 1 HOUR), '%Y-%m-%d %H:00:00') AS hour_end,
+                COUNT(*) AS posts_count,                            
+                SUM(vpm.likes) AS total_likes,
+                SUM(vpm.views) AS total_views,
+                SUM(vpm.comments) AS total_comments,
+                SUM(vpm.reposts) AS total_reposts   
+            FROM users_groups ug 
+                LEFT JOIN vk_posts_metrics vpm 
+                    ON ug.group_id = vpm.group_id
+            WHERE ug.user_id = ?
+            GROUP BY vpm.group_id, DATE_FORMAT(vpm.datetime_recording, '%Y-%m-%d %H')
+            ORDER BY hour_start;
+        ", [$userId]);
+    }
+
     public function getSubscribersMetrics (int $userId) {
         return DB::select("
             SELECT 

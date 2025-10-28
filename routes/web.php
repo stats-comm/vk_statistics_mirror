@@ -13,6 +13,8 @@ use App\Http\Controllers\TasksSheduleController;
 
 use App\Http\Middleware\DefineRoleMiddleware;
 use App\Http\Middleware\NotVerifyed;
+use App\Http\Middleware\RestrictDemoUser;
+
 
 use Illuminate\Support\Facades\Route;
 use PHPUnit\Framework\Attributes\Group;
@@ -24,26 +26,20 @@ Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending'
 Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
 
 
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'restrict.demo'])->group(function () {
     Route::redirect('/', '/home', 301);
+    
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
-    
     Route::get('analytics', [AnalyticsController::class, 'index']) -> name('analytics_index');    
-    
-    Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');    
     Route::get('user', [UserController::class, 'index']) -> name('user.index');
+    
+    Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');     // Обновление данных учетки через ВК апи
+    Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');              // Обновление данных учетки через ВК апи. Запись токена уже из вк  
+    Route::post('user/add_timezone', [UserController::class, 'add_timezone']) -> name('user.add_timezone');             // Обновление временной зоны аккаунта 
+    Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');          // Обновление пароля юзера
+    Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');              // Удаление аккаунта
 
-    Route::get('jobs', [jobController::class, 'index']) -> name('jobs.index');
-    Route::delete('job/{id_job}/delete', [jobController::class, 'delete']) -> name('job.delete');
-
-    // Route::get('tasks', [TasksSheduleController::class, 'index']) -> name('tasks.index');
-    Route::post('tasks', [TasksSheduleController::class, 'tasks_update']) -> name('tasks.update');
-
-
-    Route::post('user/add_timezone', [UserController::class, 'add_timezone']) -> name('user.add_timezone');
-    Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');    
-    Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');
-    Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');
+    Route::post('tasks', [TasksSheduleController::class, 'tasks_update']) -> name('tasks.update');                      // Обновление расписания задач 
 
     Route::get('logout', [AuthController::class, 'logout']) -> name('logout');
 

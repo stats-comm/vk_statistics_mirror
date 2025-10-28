@@ -20,10 +20,22 @@ class GroupsMetricsService
     }
 
     public function getMostPosts (int $userId) {
-        return $this->convertResultDBRequest(
-            $this->repository->GetMostPostsMetrics($userId)
+        $request = $this->repository->GetMostPostsMetrics($userId);
+        $validMetrics = array_values(
+            array_filter($request, fn($pM) => !in_array(null, (array)$pM, true))
         );
+        
+        
+        $sortedMetrics = [];
+        foreach ($validMetrics as $metrics) {
+            $sortedMetrics[$metrics->name][$metrics->name_metric][$metrics->date_day_metrics] = $metrics;
+        }
+        return $sortedMetrics;
     } 
+
+    public function getMostPosts_HourContext (int $userId) {
+        return $this->repository->getMostPostsMetrics_HourContext($userId);
+    }
 
     public function getSubscribers (int $userId) {
         return array_filter($this->repository->getSubscribersMetrics($userId), fn($pM) => !in_array(null, (array)$pM, true)); 

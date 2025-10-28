@@ -13,6 +13,7 @@ class Kernel extends HttpKernel
      *
      * @var array<int, class-string|string>
      */
+    // глобальный мидлварь, исполлняется для всех роутов и всегда
     protected $middleware = [
         // \App\Http\Middleware\TrustHosts::class,
         \App\Http\Middleware\TrustProxies::class,
@@ -28,7 +29,8 @@ class Kernel extends HttpKernel
      * The application's route middleware groups.
      *
      * @var array<string, array<int, class-string|string>>
-     */
+     */ 
+    // глобальный мидлварь, исполлняется для всех роутов разделяется на веб и апи и др. типы маршрутов
     protected $middlewareGroups = [
         'web' => [
             \App\Http\Middleware\EncryptCookies::class,
@@ -54,6 +56,7 @@ class Kernel extends HttpKernel
      *
      * @var array<string, class-string|string>
      */
+    // глобальный мидлварь, вызываемый по использованию алиаса
     protected $middlewareAliases = [
 
         'auth' => \App\Http\Middleware\Authenticate::class,
@@ -66,7 +69,8 @@ class Kernel extends HttpKernel
         'signed' => \App\Http\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        
+
+        'restrict.demo' => \App\Http\Middleware\RestrictDemoUser::class, // for demo users. ограничения по изменению данных аккаунта
     ];
     
 

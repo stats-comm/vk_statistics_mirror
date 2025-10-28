@@ -87,13 +87,13 @@
     <script type="text/javascript">
         window.groups = @json($groups);
         window.valid_groups_most_posts = @json($valid_groups_most_posts);
-        window.groups_subscribers_data = @json($groups_subscribers_data);
-
-        document.getElementById('dateRange').addEventListener('input', function() {
-            const days = this.value;
-            document.getElementById('rangeValue').textContent = `${days} дней`;
-            updateChart(days);
-        });
+        window.postsMetrics_HourContext = @json($postsMetrics_HourContext);
+        
+        // document.getElementById('dateRange').addEventListener('input', function() {
+        //     const days = this.value;
+        //     document.getElementById('rangeValue').textContent = `${days} дней`;
+        //     updateChart(days);
+        // });
     </script>
 
 @endsection
