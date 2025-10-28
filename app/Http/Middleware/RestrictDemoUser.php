@@ -22,8 +22,8 @@ class RestrictDemoUser
         if ($user && $user->role_id == 8) {
             $restrictedRoutes = [
                 'user.upd_password',    //обновление пароля
-                'user.processing_info', //обновление данных через вк апи
-                'user.update_info',     //обновление данных через вк апи Ч2
+                // 'user.processing_info', //обновление данных через вк апи
+                // 'user.update_info',     //обновление данных через вк апи Ч2
                 'user.delete',          //удаление пользователя
 
             ];
