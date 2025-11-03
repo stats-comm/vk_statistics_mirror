@@ -44,17 +44,14 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
     Route::get('logout', [AuthController::class, 'logout']) -> name('logout');
 
     Route::middleware(['verified'])->group(function () {        
-        Route::middleware(DefineRoleMiddleware::class)->group(function () {
+        Route::middleware(DefineRoleMiddleware::class)->group(function () {   // доступ к админке только админам
             Route::get('admin', [AdminController::class, 'index']) -> name('admin.index');
             Route::post('admin/{id_user}/is_active', [AdminController::class, 'is_active']) -> name('admin.is_active');
-            
-            // позволяем удалять группы только пользователям с 
-            Route::delete('groups/{id_group}/delete', [MetricsController::class, 'delete']) -> name('group.delete');
         }); 
         
         Route::post('groups', [MetricsController::class, 'store']) -> name('groups.store');
         Route::put('groups', [MetricsController::class, 'update']) -> name('groups.update');
-
+        Route::delete('groups/{id_group}/delete', [MetricsController::class, 'delete']) -> name('group.delete');
     });
 
     Route::middleware(NotVerifyed::class)->group(function () {

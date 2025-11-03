@@ -383,18 +383,18 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
 
             // Добавляем подсказки
-            const tooltip = d3.select("#tooltip");
+            // const tooltip = d3.select("#tooltip");
 
-            dots.on("mouseover", function(event, d) {
-                tooltip
-                    .style("display", "block")
-                    .html(`<p>Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}</p>`)
-                    .style("left", `${event.pageX + 10}px`)
-                    .style("top", `${event.pageY - 20}px`);
-            })
-            .on("mouseout", function() {
-                tooltip.style("display", "none");
-            });
+            // dots.on("mouseover", function(event, d) {
+            //     tooltip
+            //         .style("display", "block")
+            //         .html(`<p>Группа: ${data.group}<br>Дата: ${d3.timeFormat("%Y-%m-%d")(d.date)}<br>Значение: ${d.value}</p>`)
+            //         .style("left", `${event.pageX + 10}px`)
+            //         .style("top", `${event.pageY - 20}px`);
+            // })
+            // .on("mouseout", function() {
+            //     tooltip.style("display", "none");
+            // });
         });
 
         // Функция для получения значений тиков

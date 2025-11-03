@@ -49,7 +49,14 @@ class GroupsMetricsService
         );
         $sortedMetrics = [];
         foreach ($validMetrics as $metrics) {
-            $sortedMetrics[$metrics->group_id][$metrics->hour_start] = $metrics;
+            $sortedMetrics[$metrics->name]['group_id']    = $metrics->group_id;
+            $sortedMetrics[$metrics->name]['likes'][$metrics->hour_start]    = $metrics->total_likes;
+            $sortedMetrics[$metrics->name]['views'][$metrics->hour_start]    = $metrics->total_views;
+            $sortedMetrics[$metrics->name]['comments'][$metrics->hour_start] = $metrics->total_comments;
+            $sortedMetrics[$metrics->name]['reposts'][$metrics->hour_start] = $metrics->total_reposts;
+            $sortedMetrics[$metrics->name]['posts_count'][$metrics->hour_start] = $metrics->posts_count;
+            $sortedMetrics[$metrics->name]['audience_engagement'][$metrics->hour_start] = $metrics->total_audience_engagement;
+            $sortedMetrics[$metrics->name]['audience_response'][$metrics->hour_start] = $metrics->total_audience_response;
         }
         return $sortedMetrics;
     }

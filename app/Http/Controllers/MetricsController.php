@@ -253,11 +253,12 @@ class MetricsController extends Controller
     public function delete($id_group)
     {
         $user = Auth::user();
+                
         DB::table("{$this->databaseName}.users_groups")
             ->where('group_id', $id_group)
             ->where('user_id', $user->id)
             ->delete();
-
+        
         NotificationService::notifyOnce($user, new UserNotification("Метрики удалены"));
         return redirect('home');
     }

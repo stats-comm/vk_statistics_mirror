@@ -54,17 +54,11 @@
                                 <button type="button" class="btn btn-outline-info mx-2 mt-2 metric-btn" onclick="get_metrics(this)" value="cnt_posts">кол-во постов</button>
                             </div>
                             
-                            <!-- График стены -->
-                            {{-- <div class="d-flex flex-wrap justify-content-center mb-4">
-                                <label for="dateRange">Выберите диапазон дней:</label>
-                                <input type="range" id="dateRange" min="1" max="{{ $allowed_number_days }}" value="{{ $allowed_number_days }}"> 
-                                <span id="rangeValue">{{ $allowed_number_days }} </span>
-                            </div> --}}
                             <div class="chart-container"  style="width: 100%; height: 400px;">
-                                {{-- <svg id="metricsChart" width="100%" height="400" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid meet"></svg> --}}
                                 <div id="staked_linear_chart"></div>
-                                <div id="tooltip"></div>
                             </div>
+
+                            <div class="table-container"></div>
 
                             <div class="for_vk_element d-flex flex-wrap justify-content-center mt-5 mb-5">
                                 <div id='vk_post_-127462529_1200'></div>

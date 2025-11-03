@@ -28,6 +28,10 @@
         charset="windows-1251"
     ></script>
 
+    {{-- табулятор - вывод таблицы с метриками --}}
+    <link href="https://unpkg.com/tabulator-tables@6.3.0/dist/css/tabulator.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/tabulator-tables@6.3.0/dist/js/tabulator.min.js"></script>
+
     <!-- flatpickr настройка полей времени -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
     <script async  src="https://cdn.jsdelivr.net/npm/flatpickr"></script>

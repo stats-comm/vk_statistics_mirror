@@ -17,17 +17,20 @@ class DefineRoleMiddleware
      */
     public function handle(Request $request, Closure $next): Response
     {
-        $user = Auth::user();
-
         if (Auth::user()->role_id === (2)) {
-            return $next($request);  
-        } elseif (Auth::user()->role_id === (3) && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
-            $user->notify(new UserNotification("Статус аккаунта: DEMO, удалять записи запрещено!"));
-            return redirect('home');
-        } elseif (Auth::user()->role === ('user') && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
             return $next($request);  
         } else {
             return redirect('home');     
-        }    
+        };
+
+        // elseif (Auth::user()->role_id === (3) && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
+        //     $user->notify(new UserNotification("Статус аккаунта: DEMO, удалять записи запрещено!"));
+        //     return redirect('home');
+        // } 
+        // elseif (Auth::user()->role === ('user') && $request->route()->getActionName() === ("App\Http\Controllers\MetricsController@delete")) {
+        //     return $next($request);  
+        // } else {
+        //     return redirect('home');     
+        // }    
     }
 }

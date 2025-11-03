@@ -60,6 +60,7 @@ class VKMetricsRepository
     public function getMostPostsMetrics_HourContext (int $userId) {
         return DB::select("
             SELECT 
+                g.name,
                 vpm.group_id,
                 DATE_FORMAT(MIN(vpm.datetime_recording), '%Y-%m-%d %H:00:00') AS hour_start,
                 DATE_FORMAT(DATE_ADD(MIN(vpm.datetime_recording), INTERVAL 1 HOUR), '%Y-%m-%d %H:00:00') AS hour_end,
@@ -67,13 +68,18 @@ class VKMetricsRepository
                 SUM(vpm.likes) AS total_likes,
                 SUM(vpm.views) AS total_views,
                 SUM(vpm.comments) AS total_comments,
-                SUM(vpm.reposts) AS total_reposts   
+                SUM(vpm.reposts) AS total_reposts,
+                SUM(vpm.audience_engagement)/COUNT(vpm.audience_engagement) as total_audience_engagement,
+				SUM(vpm.audience_response)/COUNT(vpm.audience_response) as total_audience_response
+
             FROM users_groups ug 
                 LEFT JOIN vk_posts_metrics vpm 
                     ON ug.group_id = vpm.group_id
+                LEFT JOIN `groups` g 
+                    ON vpm.group_id = g.id
             WHERE ug.user_id = ?
-            GROUP BY vpm.group_id, DATE_FORMAT(vpm.datetime_recording, '%Y-%m-%d %H')
-            ORDER BY hour_start;
+            GROUP BY g.name, vpm.group_id, DATE_FORMAT(vpm.datetime_recording, '%Y-%m-%d %H')
+            ORDER BY hour_start
         ", [$userId]);
     }
 
