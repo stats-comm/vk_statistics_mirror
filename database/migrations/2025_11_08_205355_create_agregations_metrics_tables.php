@@ -35,7 +35,7 @@ return new class extends Migration
             $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
         });
 
-        Schema::create('monthly_aggregated_metrics', function (Blueprint $table) {
+        Schema::create('monthly_aggregated_hourly_metrics', function (Blueprint $table) {
             $table->id();
             $table->timestamp('aggregated_at')->nullable()->comment('Когда выполнена агрегация');
             $table->timestamp('updated_at')->nullable()->comment('Когда обновлена агрегация');

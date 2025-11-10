@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Jobs;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Exceptions\ErrorException;
+
+use App\Notifications\UserNotification;
+use NotificationService;
+
+use Carbon\Carbon;
+use App\Models\User;
+use DateTime;
+
+class ProcessVkPostsMetrics implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    protected $screen_name;
+    protected $vk_access_token;
+    protected $id_group;
+    public     int $user_id;
+    protected $interval_days;
+    protected $databaseName; 
+
+    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days)
+    {
+        $this->screen_name      = $screen_name;
+        $this->vk_access_token  = $vk_access_token;
+        $this->id_group         = $id_group;
+        $this->user_id          = $user_id;
+        $this->interval_days    = $interval_days;
+
+        $this->databaseName    = env("DB_DATABASE");
+    }
+
+    public function get_id_group(): string{return $this->id_group;}
+
+    public function get_interval_days(): string{return $this->interval_days;}
+
+    private function get_count_subscribers($user, $groups_data) {
+        $parametrs          = "group_id=$this->screen_name&count=0&v=5.199";
+        $response_members   = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
+        $result_members     = json_decode($response_members[0]);
+
+        if (isset($result_members->response) && isset($result_members->response->count)) {
+            $subscribers   = $result_members->response->count;
+        } elseif (isset($result_members->response)) {
+            
+        } else {
+            if (isset($result_members->response)) {
+                if ($result_members->error->error_code == 9) {
+                    // del_vk_token($user);
+                    NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: $groups_data->name не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
+                }
+            } else {
+                NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: $groups_data->name не получены!"));
+            }
+            $subscribers = 0;   
+        }
+        return $subscribers;
+    }
+
+    public function handle(): void
+    {
+        try {
+            $cnt_post = 0;
+
+            $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
+            $user = User::find($this->user_id);
+
+            $result_metrics = [];
+            $subscribers = $this->get_count_subscribers($user, $groups_data);
+            
+            $now =  Carbon::now();
+            $start_date = new DateTime();
+            $start_date->setTime(0, 0, 0);
+            
+            $time_interval_days = ($this->interval_days > 0) ? $this->interval_days : 1; // Количество дней, за которое загребаем статистику 
+            $pinned_post = 0;
+            $offset=0;
+            do {
+                $parametrs          = "domain=$this->screen_name&count=100&offset=$offset&v=5.199";
+                $response_posts     = connect_to_vk_api("wall.get", $parametrs, $this->vk_access_token);            
+                $offset += 100;
+                $result_posts       = json_decode($response_posts[0]);
+
+                if (isset($result_posts->response) && isset($result_posts->response->items)) {
+                    $result_posts   = $result_posts->response->items;
+                } else {
+                    throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
+                }
+                $local_metrics = [];
+                foreach ($result_posts as $now_post) {
+                    $cnt_post ++;
+                    // $date_post = Carbon::parse($now_post->date)->setTimezone('Asia/Barnaul');
+                    $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow');
+                    $days_ago = (new DateTime())->diff($date_post)->days;
+                    $address_post = $now_post->from_id . "_" . $now_post->id;
+   
+                    if ($pinned_post > 1) {
+                        $offset = 0;
+                        break;
+                    }
+ 
+                    if ($time_interval_days < $days_ago) {
+                        $pinned_post += 1;
+                        continue;   
+                    } 
+                    $start_day_now_post = clone $date_post; 
+                    $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
+                    $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
+                    $address_post = $now_post->from_id . "_" . $now_post->id;
+
+                    if (!isset($now_post->hash)) {    
+                        // получить хэш этого поста, если не пришел;
+                        $parametrs          = "posts=$address_post&v=5.199";
+                        $response_posts     = connect_to_vk_api("wall.getById", $parametrs, $this->vk_access_token);            
+                        $result_this_post       = json_decode($response_posts[0]);
+                        $hash = $result_this_post->response->items[0]->hash;
+                    } else {
+                        $hash = $now_post->hash;    
+                    }
+                    $datetime_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow');
+                    $likes  = $now_post->likes->count ?? 0;
+                    $reposts = $now_post->reposts->count ?? 0;
+                    $views = $now_post->views->count ?? 0;
+                    $comments = $now_post->comments->count ?? 0;
+                    $audience_response=round(($likes + $comments + $reposts) / $views, 10);
+                    $audience_engagement = $subscribers == 0 ? 0 : round($views / $subscribers, 10);
+                    $text = $now_post->text;
+                    array_push($result_metrics, [
+                        "group_id" => $this->id_group,
+                        "datetime_recording" => $now,
+                        "datetime_post" => $datetime_post,
+                        "likes" => $likes, 
+                        "reposts" => $reposts, 
+                        "views" => $views, 
+                        "comments" => $comments,
+                        "subscribers" => $subscribers, 
+                        "audience_response" => $audience_response, 
+                        "audience_engagement" => $audience_engagement,
+                        "hash" => $hash,
+                        "vk_post" => "vk_post_" . $address_post,
+                        "text" => $text,
+                    ]); 
+                }
+                foreach ($result_metrics as $data) {    
+                    $datetime_post = Carbon::createFromFormat('Y-m-d H:i:s', $data["datetime_post"]);
+
+                    DB::table("$this->databaseName.vk_posts_metrics")->insert($data);
+                }            
+            } while( $offset != 0 );
+
+        } catch (DecryptException $error) {
+            Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
+        } catch (ErrorException $error) {
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
+        } catch (Exception $error) {
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
+        }
+    }
+}
