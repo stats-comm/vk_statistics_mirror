@@ -207,14 +207,95 @@ function renderAllTables(mode, minDate, maxDate) {
         tableWrapper.appendChild(title);
         tableWrapper.appendChild(tableDiv);
         container.appendChild(tableWrapper);
-       
-        // NOinitTableForGroup(`#${tableDiv.id}`, nowMetrics, mode, minDate, maxDate);
+        console.log(nowMetrics);
 
         initTableForGroup(`#${tableDiv.id}`, nowMetrics, minDate, maxDate, mode);
     }); 
 }
 
-function initTableForGroup(selector, nowMetrics, minDate, maxDate, mode) {
+
+function initTableForGroup (selector, nowMetrics, minDate, maxDate, mode) {
+    if (table) {
+        table.destroy();
+    }
+    let columns = [
+        { title: "Группа", field: "group", frozen: true, width: 180 },
+    ];
+    if (mode === 'daily') {
+        const current = new Date(minDate);
+        while (current <= maxDate) {
+            const dayName = current.toLocaleString('ru-RU', { weekday: 'short' }); 
+            const dayLabel = `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} (${current.toLocaleDateString()})`;
+
+            columns.push({
+                title: dayLabel,
+                field: current.toISOString().split('T')[0], // формат YYYY-MM-DD
+                hozAlign: "center",
+                formatter: "money",
+                formatterParams: { precision: 0 }
+        });
+
+        current.setDate(current.getDate() + 1);
+        }
+    }
+    else if (mode === 'weekly') {
+        let start = new Date(minDate);
+        let i = 1;
+        while (start < maxDate) {
+            const end = new Date(start);
+            end.setDate(end.getDate() + 6); 
+
+            const label = `Неделя ${i} (${start.toLocaleDateString()}–${end.toLocaleDateString()})`;
+
+            columns.push({
+                title: label,
+                field: `week_${i}`,
+                hozAlign: "center",
+                formatter: "money",
+                formatterParams: { precision: 0 }
+            });
+
+            start.setDate(start.getDate() + 7);
+            i++;
+        }
+    }
+    else if (mode === 'monthly') {
+        let current = new Date(minDate);
+        current.setDate(1); // начало месяца
+
+        while (current <= maxDate) {
+        const monthName = current.toLocaleString('ru-RU', { month: 'long' });
+        const monthStart = new Date(current);
+        const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
+
+        const label = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} (${monthStart.toLocaleDateString()}–${monthEnd.toLocaleDateString()})`;
+
+        columns.push({
+            title: label,
+            field: monthName.toLowerCase(),
+            hozAlign: "center",
+            formatter: "money",
+            formatterParams: { precision: 0 }
+        });
+
+        current.setMonth(current.getMonth() + 1);
+        }
+    }
+    
+    const data = Object.entries(nowMetrics).map(([date,value]) => ({
+        date,
+        value,
+    }));
+    
+    new Tabulator(selector, {
+        layout: "fitDataStretch",
+        data: data,
+        columns: columns,
+        height: "400px"
+    });    
+}
+
+function TESTinitTableForGroup(selector, nowMetrics, minDate, maxDate, mode) {
     // normalize inputs
     minDate = (minDate instanceof Date) ? new Date(minDate.getTime()) : new Date(minDate);
     maxDate = (maxDate instanceof Date) ? new Date(maxDate.getTime()) : new Date(maxDate);
@@ -333,90 +414,6 @@ function initTableForGroup(selector, nowMetrics, minDate, maxDate, mode) {
     // debug
     // console.log('initTableForGroup', selector, mode, periodKeys.map(p=>p.label), dataRows.length);
 }
-
-
-
-function NOinitTableForGroup (selector, nowMetrics, minDate, maxDate, mode) {
-    if (table) {
-        table.destroy();
-    }
-    let columns = [
-        { title: "Группа", field: "group", frozen: true, width: 180 },
-    ];
-    if (mode === 'daily') {
-        const current = new Date(minDate);
-        while (current <= maxDate) {
-            const dayName = current.toLocaleString('ru-RU', { weekday: 'short' }); 
-            const dayLabel = `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} (${current.toLocaleDateString()})`;
-
-            columns.push({
-                title: dayLabel,
-                field: current.toISOString().split('T')[0], // формат YYYY-MM-DD
-                hozAlign: "center",
-                formatter: "money",
-                formatterParams: { precision: 0 }
-        });
-
-        current.setDate(current.getDate() + 1);
-        }
-    }
-    else if (mode === 'weekly') {
-        let start = new Date(minDate);
-        let i = 1;
-        while (start < maxDate) {
-            const end = new Date(start);
-            end.setDate(end.getDate() + 6); 
-
-            const label = `Неделя ${i} (${start.toLocaleDateString()}–${end.toLocaleDateString()})`;
-
-            columns.push({
-                title: label,
-                field: `week_${i}`,
-                hozAlign: "center",
-                formatter: "money",
-                formatterParams: { precision: 0 }
-            });
-
-            start.setDate(start.getDate() + 7);
-            i++;
-        }
-    }
-    else if (mode === 'monthly') {
-        let current = new Date(minDate);
-        current.setDate(1); // начало месяца
-
-        while (current <= maxDate) {
-        const monthName = current.toLocaleString('ru-RU', { month: 'long' });
-        const monthStart = new Date(current);
-        const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
-
-        const label = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} (${monthStart.toLocaleDateString()}–${monthEnd.toLocaleDateString()})`;
-
-        columns.push({
-            title: label,
-            field: monthName.toLowerCase(),
-            hozAlign: "center",
-            formatter: "money",
-            formatterParams: { precision: 0 }
-        });
-
-        current.setMonth(current.getMonth() + 1);
-        }
-    }
-    
-    const data = Object.entries(nowMetrics).map(([date,value]) => ({
-        date,
-        value,
-    }));
-
-    new Tabulator(selector, {
-        layout: "fitDataStretch",
-        data: data,
-        columns: columns,
-        height: "400px"
-    });    
-}
-
 
 
 function createMostPopularPosts (minDate, maxDate) {

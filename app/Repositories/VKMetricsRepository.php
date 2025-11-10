@@ -57,6 +57,7 @@ class VKMetricsRepository
             ", [$userId]);
     }
 
+    // сумма метрик по часам 
     public function getMostPostsMetrics_HourContext (int $userId) {
         return DB::select("
             SELECT 

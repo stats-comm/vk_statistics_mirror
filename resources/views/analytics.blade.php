@@ -57,7 +57,7 @@
                             <div class="chart-container"  style="width: 100%; height: 400px;">
                                 <div id="staked_linear_chart"></div>
                             </div>
-
+                            {{-- суммарные метрики в разрезе часа --}}
                             <div class="table-container"></div>
 
                             <div class="for_vk_element d-flex flex-wrap justify-content-center mt-5 mb-5">
