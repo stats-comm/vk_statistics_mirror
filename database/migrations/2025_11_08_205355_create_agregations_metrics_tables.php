@@ -17,7 +17,7 @@ return new class extends Migration
 
             $table->unsignedBigInteger("group_id")->index()->comment('Внешний ключ на группу');
             $table->date("metric_date")->comment('Дата метрик');
-            $table->smallInteger("metric_hour")->comment('Час 0-23');
+            $table->smallInteger("metric_hour")->comment('Час сбора 0-23');
             
             $table->integer("subscribers")->nullable()->comment("Количество подписчиков");
             $table->integer("posts")->nullable()->comment("Количество постов");
@@ -66,7 +66,7 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('monthly_aggregated_metrics');
+        Schema::dropIfExists('monthly_aggregated_hourly_metrics');
         Schema::dropIfExists('detailed_hourly_metrics');
     }
 };
