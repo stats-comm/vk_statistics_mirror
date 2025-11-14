@@ -116,7 +116,7 @@ function CreateStaked_linear_chart (series, colors) {
                     let mode = diffDays <= 7 ? 'daily' : diffDays <= 31 ? 'weekly' : 'monthly';                    
                     // console.log(`Таблица для диапазона ${minDate.toDateString()} - ${maxDate.toDateString()} (${mode})`);
                     
-                    renderAllTables(mode, minDate, maxDate);
+                    // renderAllTables(mode, minDate, maxDate); раскомментить как будет доделано
 
                 }
             }
