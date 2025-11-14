@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Log;
 
 use App\Jobs\ProcessVkMetrics;
 use App\Jobs\ProcessVkPostsMetrics;
+use App\Jobs\getDetailedHourlyMetrics;
 
 use App\Models\ScheduledJobsLog;
 
@@ -31,10 +32,13 @@ class SendQueueForCollection extends Command
         $now = Carbon::now();
         $shedule_tasks = ScheduledJobsLog::where("shedule_for", ">", $start_now_day)
                                         ->where("status", "new")->get();
+        
         foreach ($shedule_tasks as $task) {
             $time_start_task = $task->shedule_for;
             $shedule_for = Carbon::parse($time_start_task);
-            $need_time = abs($now->diffInMinutes($shedule_for)) <= 5;
+            // $need_time = abs($now->diffInMinutes($shedule_for)) <= 5;
+            $difMin = $now->diffInMinutes($shedule_for);
+            $need_time = 1 <= $difMin && $difMin <= 20;
 
             if (!$need_time) {
                 continue;
@@ -54,8 +58,11 @@ class SendQueueForCollection extends Command
             $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
             $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
             
-            $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
-            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
+            $job = new getDetailedHourlyMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
+            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("getDetailedHourlyMetrics", $job);
+            
+            // $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
+            // $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
             
             $task->status = "awaitingUpdate";
             $task->updated_at = now();

@@ -7,6 +7,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 
+use Illuminate\Support\Facades\Crypt;
+
 use App\Notifications\UserNotification;
 
 class AdminController extends Controller
@@ -44,5 +46,10 @@ class AdminController extends Controller
         $referer = $request->headers->get('referer');
         return redirect()->to($referer); 
     }
+    public function get_token () {
+        $user = Auth::user();
+        return Crypt::decrypt($user->vk_access_token);
+    }
+
 
 }

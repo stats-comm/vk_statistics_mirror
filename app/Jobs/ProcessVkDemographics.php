@@ -70,7 +70,7 @@ class ProcessVkDemographics implements ShouldQueue
         }             
 
         try {
-            $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
+            $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
             $our_id_group = $groups_data->id;
             $user = User::find($this->user_id);
             $start_from = "first_start";

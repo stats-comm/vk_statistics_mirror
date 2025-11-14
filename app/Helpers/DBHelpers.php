@@ -154,7 +154,7 @@ if (!function_exists("write_the_most_popular_posts")) {
         if ($request == null) {
             
 
-            DB::table("$databaseName.most_popular_posts")->insert($data);
+            DB::table("most_popular_posts")->insert($data);
         
             $request = DB::table("most_popular_posts")
                         ->where("vk_post", $data['vk_post'])
@@ -167,7 +167,7 @@ if (!function_exists("write_the_most_popular_posts")) {
             //         ->get();
 
             // if ($request->count() < 1) {
-            //     DB::table("$databaseName.most_popular_posts")->insert($data);
+            //     DB::table("most_popular_posts")->insert($data);
             // } else {
             //     $min_record = $request->first();
             //     if ($min_record) {
@@ -175,7 +175,7 @@ if (!function_exists("write_the_most_popular_posts")) {
             //                 ->where('id', $request->first()->id)
             //                 ->delete();
             //     }
-                // DB::table("$databaseName.most_popular_posts")->insert($data);
+                // DB::table("most_popular_posts")->insert($data);
             // }
         } else {
             // рпи наличии записи проконтролировать отсутствие записи количества подписчиков, кроме постов сегодняшней даты
@@ -183,7 +183,7 @@ if (!function_exists("write_the_most_popular_posts")) {
                         ->where('id', $request->id)
                         ->delete();
             
-            DB::table("$databaseName.most_popular_posts")->insert($data);
+            DB::table("most_popular_posts")->insert($data);
         };
     }
 }
@@ -204,7 +204,7 @@ if (! function_exists("write_metrics")) {
 
         // если записи нет, записываем
         if ($request == null) {
-            DB::table("$databaseName.vk_groups_metrics")->insert($data);
+            DB::table("vk_groups_metrics")->insert($data);
             
             $request = DB::select(
                 "SELECT * FROM vk_groups_metrics WHERE vk_groups_metrics.group_id = ? AND vk_groups_metrics.date_day_metrics = ?",
@@ -213,7 +213,7 @@ if (! function_exists("write_metrics")) {
         // если запись, то обновляем 
         } else {
             unset($data["subscribers"]);
-            DB::table("$databaseName.vk_groups_metrics")
+            DB::table("vk_groups_metrics")
             ->where('vk_groups_metrics.group_id', $group_id)
             ->where('vk_groups_metrics.date_day_metrics', $date_day_metrics)
             ->update($data);
@@ -233,15 +233,15 @@ if (! function_exists("write_metrics")) {
 if (! function_exists("write_users_group")) {
     function write_users_group ($databaseName, $data /*данные в запись*/) {
         $request = DB::select(
-            "SELECT * FROM $databaseName.users_groups WHERE users_groups.group_id = ? AND users_groups.user_id = ?",
+            "SELECT * FROM users_groups WHERE users_groups.group_id = ? AND users_groups.user_id = ?",
             [$data["group_id"], $data["user_id"]]
         );
         
         if ($request == null) {            
-            DB::table("$databaseName.users_groups")->insert($data);
+            DB::table("users_groups")->insert($data);
             
             $request = DB::select(
-                "SELECT * FROM $databaseName.users_groups WHERE users_groups.group_id = ? AND users_groups.user_id = ?",
+                "SELECT * FROM users_groups WHERE users_groups.group_id = ? AND users_groups.user_id = ?",
                 [$data["group_id"], $data["user_id"]]
             );
         } else {
@@ -261,11 +261,11 @@ if (! function_exists("delete_user")) {
 
     function delete_user ( $databaseName, $user_id ) {
         //удаляем зависимости переданного юзера и групп
-        DB::table("$databaseName.users_groups")
+        DB::table("users_groups")
             ->where("user_id", $user_id)
             ->delete();
 
-        DB::table("{$databaseName}.users")
+        DB::table("users")
             ->where('id', $user_id)
             ->delete();
     }

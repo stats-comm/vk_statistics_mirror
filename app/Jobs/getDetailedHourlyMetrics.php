@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\User;
 
+use Date;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -22,7 +23,7 @@ use App\Notifications\UserNotification;
 use NotificationService;
 
 use App\Models\ScheduledJobsLog;
-
+use App\Models\DetailedHourlyMetrics;
 
 class getDetailedHourlyMetrics implements ShouldQueue
 {
@@ -40,21 +41,15 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
 
 
-    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days, $shedule_log_id = null)
+    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $shedule_log_id = null)
     {
         $this->screen_name      = $screen_name;
         $this->vk_access_token  = $vk_access_token;
         $this->id_group         = $id_group;
         $this->user_id          = $user_id;
-        $this->interval_days    = $interval_days;
         $this->shedule_log_id   = $shedule_log_id; 
 
         $this->databaseName    = env("DB_DATABASE");
-    }
-
-    public function get_id_group(): string
-    {
-        return $this->id_group;
     }
 
     public function get_interval_days(): string
@@ -64,139 +59,140 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
 
     public function handle(): void
-    {   
-        sleep(0.4);
-        try {
+    {  
+
+        try {   
+       
             $status = "failed";
-            $comment = "";
-
-            $cnt_post = 0;
-
-            $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
-            $user = User::find($this->user_id);
-
-            $result_metrics = [];
-            $result_the_most_post = [];
- 
-            $subscribers = $this->get_count_subscribers($user, $groups_data);
-
-            $start_date = new DateTime();
-            $start_date->setTime(0, 0, 0);
+            $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
+            // $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
+            $user = User::find($this->user_id); 
             
-            $time_interval_days = 30; // Количество дней, за которое загребаем статистику 
-            $pinned_post = 0;
-
-            $offset=0;
+            $metricsForRecording = [];  // итоговый набор к записи
+            $time_interval_days = 30;   // Количество дней, за которое загребаем статистику 
+            $pinned_post = 0;           // посты, дата которого больше чем дозволенный отрезок в time_interval_days. Допускается только один такой пост - он же закрепленный.
+            $offset = 0;
+            $nowHour = Date('H');
+            
+            $subscribers = $this->get_count_subscribers($user, $groups_data);
             do {
                 $parametrs          = "domain=$this->screen_name&count=100&offset=$offset&v=5.199";
-
                 $response_posts     = connect_to_vk_api("wall.get", $parametrs, $this->vk_access_token);            
-                $offset += 100;
                 $result_posts       = json_decode($response_posts[0]);
-                
-                if (isset($result_posts->response) && isset($result_posts->response->items)) {
-                    $result_posts   = $result_posts->response->items;
-                } else {
+
+                if (!isset($result_posts->response->items)) {
                     throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
                 }
-                $local_metrics = [];
-                foreach ($result_posts as $now_post) {
-                    $cnt_post ++;
-                    $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow');
-                    $days_ago = (new DateTime())->diff($date_post)->days;
-                    
-                    if ($pinned_post > 1) {
-                        $offset = 0;
-                        break;
+                $posts = $result_posts->response->items;
+                if (count($posts) === 0) break;
+
+                foreach ($posts as $now_post) {
+                    $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
+                    $days_diff = (new DateTime())->diff($date_post)->days;
+
+                    if ($days_diff > $time_interval_days) {
+                        $pinned_post++;
+                        if ($pinned_post > 1) { 
+                            break 2; 
+                        }
+                        continue;
                     }
- 
-                    if ($time_interval_days < $days_ago) {
-                        $pinned_post += 1;
-                        continue;   
-                    } 
+
                     $start_day_now_post = clone $date_post; 
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
-                    $address_post = $now_post->from_id . "_" . $now_post->id;
+                    
+                    if(!isset($metricsForRecording[$str_start_day_now_post])) {
 
-                    if (!isset($now_post->hash)) {    
-                        // получить хэш этого поста, если не пришел;
-                        $parametrs          = "posts=$address_post&v=5.199";
-                        $response_posts     = connect_to_vk_api("wall.getById", $parametrs, $this->vk_access_token);            
-                        $result_this_post       = json_decode($response_posts[0]);
-                        $hash = $result_this_post->response->items[0]->hash;
-                    } else {
-                        $hash = $now_post->hash;    
+                        $metricsForRecording[$str_start_day_now_post] = [
+                                "group_id"     => $this->id_group,
+                                "metrics_date" => $date_post->copy()->startOfDay(),
+                                "metric_hour"  => $nowHour,
+                                "subscribers"  => $subscribers,
+                                "posts"        => 0,
+                                "likes"        => 0,
+                                "reposts"      => 0,
+                                "views"        => 0,
+                                "comments"     => 0,
+                            ];    
                     }
 
-                    $local_metrics["likes"] = $now_post->likes->count ?? 0;
-                    $local_metrics["reposts"] = $now_post->reposts->count ?? 0;
-                    $local_metrics["views"] = $now_post->views->count ?? 0;
-                    $local_metrics["comments"] = $now_post->comments->count ?? 0;
-                    $local_metrics["timestamp"] = date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours'));
-                    $local_metrics["group_id"] = $this->id_group;
-                    $local_metrics["date_post"] = $str_start_day_now_post;
-                    
-                    $local_metrics["audience_response"] = round(($local_metrics["likes"] + $local_metrics["comments"] + $local_metrics["reposts"]) / $local_metrics["views"], 10);
-                    $local_metrics["audience_engagement"] = $subscribers == 0 ? 0 : round($local_metrics["views"] / $subscribers, 10);
-                    
-                    $local_metrics["vk_post"] = "vk_post_" . $address_post;
-                    $local_metrics["hash"] = $hash;
-                    
-                    if (array_key_exists($str_start_day_now_post, $result_metrics)) {
-
-                        $result_metrics[$str_start_day_now_post]["likes"] += $local_metrics["likes"];
-                        $result_metrics[$str_start_day_now_post]["reposts"] += $local_metrics["reposts"];
-                        $result_metrics[$str_start_day_now_post]["views"] += $local_metrics["views"];
-                        $result_metrics[$str_start_day_now_post]["cnt_comments"] += $local_metrics["comments"];
-
-                        $result_metrics[$str_start_day_now_post]["audience_response"] += $local_metrics["audience_response"];
-                        $result_metrics[$str_start_day_now_post]["audience_engagement"] += $local_metrics["audience_engagement"];
-
-                        $result_metrics[$str_start_day_now_post]["cnt_posts"] += 1;
-
-                    } else {   
-                        $result_metrics[$str_start_day_now_post] = [
-                            "likes"         => $local_metrics["likes"],
-                            "reposts"       => $local_metrics["reposts"],
-                            "views"         => $local_metrics["views"],
-                            "cnt_comments"  => $local_metrics["comments"],
-                            "audience_response" => $local_metrics["audience_response"],
-                            "audience_engagement" => $local_metrics["audience_engagement"],
-            
-                            "subscribers"   => $subscribers,
-                            "cnt_posts"     => 1,
-                            "timestamp"     => date('Y-m-d H:i', strtotime(date('Y-m-d H:i') . ' +7 hours')),
-                            "time_interval_days" => $time_interval_days,
-                            "group_id"      => $this->id_group,
-                            "date_day_metrics" => $str_start_day_now_post,          
-                        ];
-                    }
+                    $metricsForRecording[$str_start_day_now_post]["posts"] ++;
+                    $metricsForRecording[$str_start_day_now_post]["likes"] += $now_post->likes->count ?? 0;
+                    $metricsForRecording[$str_start_day_now_post]["reposts"] += $now_post->reposts->count ?? 0;
+                    $metricsForRecording[$str_start_day_now_post]["views"] += $now_post->views->count ?? 0;
+                    $metricsForRecording[$str_start_day_now_post]["comments"] += $now_post->comments->count ?? 0;
                 }
-
-
-            } while( $offset != 0 );
-
-            foreach ($result_metrics as $date => $data) {
+                if (count($posts) < 100) break;
+                $offset += 100;
+                sleep(0.2);
+                
+            } while( $pinned_post < 2 );
+            
+            foreach ($metricsForRecording as $date => $data) {
                 $now_date = new DateTime($date);
                 $formattedDate = $now_date->format('Y-m-d');
+
+                $metrics = DetailedHourlyMetrics::where('group_id', $data['group_id'])
+                    ->where("metric_date", $formattedDate)
+                    ->where("metric_hour", $data['metric_hour'])
+                    ->first();
+                if ($metrics) {
+                    $metrics->update([                            
+                            'posts'       => $data['posts'],
+
+                            'likes'       => $data['likes'],
+                            'views'       => $data['views'],
+                            'comments'    => $data['comments'],
+                            'reposts'     => $data['reposts'],
+                            'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                            'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                    ]);
+                }
+                else {
+                    DetailedHourlyMetrics::Create(
+                        [
+                            'group_id'    => $data['group_id'],
+                            'metric_date' => $formattedDate,
+                            'metric_hour' => $data['metric_hour'],
+                            
+                            'subscribers' => $data['subscribers'],
+                            'posts'       => $data['posts'],
+                        
+                            'likes'       => $data['likes'],
+                            'views'       => $data['views'],
+                            'comments'    => $data['comments'],
+                            'reposts'     => $data['reposts'],
+                            'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                            'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                            ]
+                    );    
+                }
                 
-                write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
+
+                // write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
             }
+
+            $now = Carbon::now();
+            DB::table('users_groups')->where('user_id', $this->user_id)->where('group_id', $this->id_group)->update(['last_update' => $now]);
 
             $status = "completed";
             $comment = "выполнено 👍🏼";
 
         } catch (DecryptException $error) {
-            Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
+            $comment = $error->getMessage();
+            Log::error("user_id: $this->user_id; Ошибка декодирования: " . $comment);
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка расшифрования токена"));
+            
         } catch (ErrorException $error) {
+            $comment = $error->getMessage();
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment); 
         } catch (Exception $error) {
             // Обработка других исключений
+            $comment = $error->getMessage();
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
         } finally {
             
             if (!is_null($this->shedule_log_id)) {

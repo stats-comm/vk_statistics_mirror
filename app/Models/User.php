@@ -114,10 +114,6 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         return $users_groups;
     }
 
-    public function get_id()
-    {
-        return $this->id;
-    }
     
     public function getRouteKeyName()
     {

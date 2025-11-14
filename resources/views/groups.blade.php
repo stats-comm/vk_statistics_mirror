@@ -16,9 +16,9 @@
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="groups-tab" data-bs-toggle="tab" data-bs-target="#groups" type="button" role="tab" aria-controls="groups" aria-selected="true"><span>Группы</span></button>
         </li>
-        <li class="nav-item" role="presentation">
+        {{-- <li class="nav-item" role="presentation">
             <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button" role="tab" aria-controls="schedule" aria-selected="false"><span>Расписание</span></button>
-        </li>
+        </li> --}}
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false"><span>История обновления</span></button>
         </li>
@@ -72,7 +72,8 @@
                                         <th scope="col" class="text-center align-middle">комментарии</th>
                                         <th scope="col" class="text-center align-middle">подписчики</th>
                                         <th scope="col" class="text-center align-middle">посты</th>
-                                        <th scope="col" class="text-center align-middle">интервал</th>
+                                        {{-- <th scope="col" class="text-center align-middle">интервал</th> --}}
+                                        {{-- <th scope="col" class="text-center align-middle">прошлое обновление</th> --}}
                                         <th scope="col" class="text-center align-middle" style="border-right: hidden;">удалить</th>
                                     </tr>
                                 </thead>
@@ -88,9 +89,10 @@
                                             <td class="text-center"> {{ $group->cnt_comments         }}</td>
                                             <td class="text-center">{{ $group->subscribers          }}</td>
                                             <td class="text-center">{{ $group->cnt_posts            }}</td>
-                                            <td class="text-center">{{ $group->date_start           }}<br>
-                                                                    {{ $group->date_end             }}
-                                            </td>
+                                            {{-- <td class="text-center">{{ $group->date_start           }}<br>
+                                                                    {{ $group->date_end             }} --}}
+                                            {{-- </td> --}}
+                                            {{-- <td class="text-center">{{ $group->lust_upd            }}</td> --}}
                                             <td class="text-center" style="border-right: hidden;">
                                                 <form method="POST" action="{{ route('group.delete', $group->group_id) }}">
                                                     @csrf
@@ -109,7 +111,7 @@
             </section>
         </div>
 
-        <div class="tab-pane fade" id="schedule" role="tabpanel" aria-labelledby="schedule-tab">
+        {{-- <div class="tab-pane fade" id="schedule" role="tabpanel" aria-labelledby="schedule-tab">
             <section class="overflow-auto col-sm" > 
                 @if ((count($list_shedule) == 0)) 
                      
@@ -239,7 +241,7 @@
                     </script>  
                 @endif
             </section>
-        </div>
+        </div> --}}
 
         <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
             <section class="row mt-4">   

@@ -72,7 +72,7 @@ class ProcessVkPostsMetrics implements ShouldQueue
         try {
             $cnt_post = 0;
 
-            $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
+            $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
             $user = User::find($this->user_id);
 
             $result_metrics = [];
@@ -161,7 +161,7 @@ class ProcessVkPostsMetrics implements ShouldQueue
         } catch (DecryptException $error) {
             Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
         } catch (ErrorException $error) {
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); 
         } catch (Exception $error) {
             Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
         }

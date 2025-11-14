@@ -39,7 +39,7 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
     Route::post('user/upd_psw', [UserController::class, 'user_update_password']) -> name('user.upd_password');          // Обновление пароля юзера
     Route::delete('user/{id_user}/delete', [UserController::class, 'delete_user']) -> name('user.delete');              // Удаление аккаунта
 
-    Route::post('tasks', [TasksSheduleController::class, 'tasks_update']) -> name('tasks.update');                      // Обновление расписания задач 
+    // Route::post('tasks', [TasksSheduleController::class, 'tasks_update']) -> name('tasks.update');                      // Обновление расписания задач 
 
     Route::get('logout', [AuthController::class, 'logout']) -> name('logout');
 
@@ -47,6 +47,10 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
         Route::middleware(DefineRoleMiddleware::class)->group(function () {   // доступ к админке только админам
             Route::get('admin', [AdminController::class, 'index']) -> name('admin.index');
             Route::post('admin/{id_user}/is_active', [AdminController::class, 'is_active']) -> name('admin.is_active');
+        
+        
+            Route::get('admin/get_token', [AdminController::class, 'get_token']) -> name('admin.get_token');            // Получить токен (для ручных тестов новых апи запросов) For admin
+        
         }); 
         
         Route::post('groups', [MetricsController::class, 'store']) -> name('groups.store');

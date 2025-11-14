@@ -72,7 +72,7 @@ class ProcessVkMetrics implements ShouldQueue
 
             $cnt_post = 0;
 
-            $groups_data = DB::table("{$this->databaseName}.groups") -> where('id', $this->id_group)->first();
+            $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
             $user = User::find($this->user_id);
 
             $result_metrics = [];
@@ -207,19 +207,25 @@ class ProcessVkMetrics implements ShouldQueue
             }
             NotificationService::notifyOnce($user, new UserNotification("Метрики $groups_data->name обновлены!"));
 
+            $now = Carbon::now();
+            DB::table('users_groups')->where('user_id', $this->user_id)->where('group_id', $this->id_group)->update(['last_update' => $now]);
+            
             $status = "completed";
             $comment = "выполнено 👍🏼";
 
         } catch (DecryptException $error) {
-            Log::error("user_id: $this->user_id; Ошибка декодирования: " . $error->getMessage());
+            $comment =  $error->getMessage();
+            Log::error("user_id: $this->user_id; Ошибка декодирования: " . $comment);
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка расшифрования токена"));
         } catch (ErrorException $error) {
+            $comment =  $error->getMessage();
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage()); // Логируем ошибку
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
         } catch (Exception $error) {
             // Обработка других исключений
+            $comment =  $error->getMessage();
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $error->getMessage());
+            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
         } finally {
             
             if (!is_null($this->shedule_log_id)) {

@@ -36,7 +36,7 @@ if (! function_exists("convertToDate")) {
 if (! function_exists("get_users_jobs")) {
     function get_users_jobs($user_id, $databaseName, $queue = "metrics") {
         
-        $users_jobs = DB::table("{$databaseName}.jobs")
+        $users_jobs = DB::table("jobs")
         ->where('user_id', $user_id)
         ->where('queue', $queue)
         ->get();
@@ -63,7 +63,7 @@ if (! function_exists("get_users_jobs")) {
         }
 
         
-        $users_failed_jobs = DB::table("{$databaseName}.failed_jobs")
+        $users_failed_jobs = DB::table("failed_jobs")
         ->where('user_id', $user_id)->get();
 
         foreach ($users_failed_jobs as $job) { 

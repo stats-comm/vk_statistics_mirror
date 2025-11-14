@@ -75,11 +75,6 @@ class MetricsController extends Controller
                 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
                 'date.integer'          => "Поле 'Дни' должно быть числом.",
             ]);
-            if ($request->take_demographics == "No" || !$request->has("take_demographics")) {
-                $takeDemographics = false;
-            } else {
-                $takeDemographics = true;
-            }
 
             $validation_response->validate();
             $url_group = $request->url_group;
@@ -116,7 +111,7 @@ class MetricsController extends Controller
                     'is_closed'     => $is_closed
                 ];
                 
-                $id_group = write_to_db("{$this->databaseName}.groups", ['vk_group_id' => $vk_group_id], $group_data);
+                $id_group = write_to_db("groups", ['vk_group_id' => $vk_group_id], $group_data);
 
             } else {
                 $error_code = $info_bygroup->error->error_code; 
@@ -149,19 +144,6 @@ class MetricsController extends Controller
             ];
             write_users_group(env("DB_DATABASE"), $date_for_users_groups);
 
-            // по  идее дальше стоит проверить обновлены ли данные по этим группам
-            // демография
-            if ($takeDemographics) {
-                $job = new ProcessVkDemographics($screen_name, $vk_access_token, $id_group, $user_id);
-                $now_job_id = Queue::connection(config('queue.connection'))->pushOn("demographics", $job);
-                // dispatch_sync($job);
-                // dd("after");
-
-                DB::table("jobs") 
-                    ->where("id", $now_job_id)
-                    ->update(["user_id" => $user_id]);
-                NotificationService::notifyOnce($user, new UserNotification("Задача сбора демографии подписчиков поставлена."));
-            }
             // основные метрики 
             //проверяем поставлена ли задача
             $queueExist = Job::exists($user_id, $id_group, "metrics");            
@@ -215,7 +197,7 @@ class MetricsController extends Controller
             foreach ($users_groups as $group) {
                 $days = $user->get_allowed_number_days();
 
-                $now_group = DB::table("{$this->databaseName}.groups")
+                $now_group = DB::table("groups")
                                 ->where('id', $group->group_id)
                                 ->first();
 
@@ -254,7 +236,7 @@ class MetricsController extends Controller
     {
         $user = Auth::user();
                 
-        DB::table("{$this->databaseName}.users_groups")
+        DB::table("users_groups")
             ->where('group_id', $id_group)
             ->where('user_id', $user->id)
             ->delete();

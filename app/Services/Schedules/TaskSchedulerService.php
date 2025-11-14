@@ -29,8 +29,10 @@ class TaskSchedulerService
         $usersGroups = DB::table('users_groups')->get();
         $now = Carbon::now();
         foreach ($usersGroups as $group) {
-            $schedule = json_decode($group->update_shedule, true); 
-            foreach ($schedule as $time) {
+            
+            // $schedule = json_decode($group->update_shedule, true); 
+            // foreach ($schedule as $time) {
+            for ($time=0; $time < 24; $time++) {
                 $taskTime = Carbon::createFromTimeString($time);
                 $shedule_for =  $date->copy()->setTimeFromTimeString($time);
 
@@ -50,7 +52,7 @@ class TaskSchedulerService
                         'shedule_for' => $shedule_for,
                         'executed_at' => now(),
                         'status' => "new",
-                        'comment' => "создана",
+                        'comment' => "создана автообновлением",
                         'updated_at' => now(),                        
                     ]);
                     logger("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
