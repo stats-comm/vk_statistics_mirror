@@ -73,7 +73,7 @@
                                         <th scope="col" class="text-center align-middle">подписчики</th>
                                         <th scope="col" class="text-center align-middle">посты</th>
                                         {{-- <th scope="col" class="text-center align-middle">интервал</th> --}}
-                                        {{-- <th scope="col" class="text-center align-middle">прошлое обновление</th> --}}
+                                        <th scope="col" class="text-center align-middle">прошлое обновление</th>
                                         <th scope="col" class="text-center align-middle" style="border-right: hidden;">удалить</th>
                                     </tr>
                                 </thead>
@@ -92,7 +92,7 @@
                                             {{-- <td class="text-center">{{ $group->date_start           }}<br>
                                                                     {{ $group->date_end             }} --}}
                                             {{-- </td> --}}
-                                            {{-- <td class="text-center">{{ $group->lust_upd            }}</td> --}}
+                                            <td class="text-center">{{ $group->last_update            }}</td>
                                             <td class="text-center" style="border-right: hidden;">
                                                 <form method="POST" action="{{ route('group.delete', $group->group_id) }}">
                                                     @csrf

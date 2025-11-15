@@ -11,6 +11,7 @@ class GroupsRepository
             SELECT 
                 ug.group_id,
                 ug.user_id,
+                ug.last_update,
                 DATE_SUB(CURDATE(), INTERVAL ug.given_number_days DAY) as date_start,
                 CURDATE() as date_end,
                 g.name,
@@ -35,9 +36,10 @@ class GroupsRepository
                 g.name,
                 g.link,
                 ug.user_id,
+                ug.last_update,
                 ug.date_start,
                 ug.date_end,
-               ug.given_number_days", [$userId]);
+                ug.given_number_days", [$userId]);
     }
 
 }
