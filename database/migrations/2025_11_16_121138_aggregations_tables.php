@@ -8,13 +8,9 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::rename("monthly_aggregated_hourly_metrics", "monthly_metrics");
-
-        Schema::table('monthly_metrics', function (Blueprint $table) {
-            if (!Schema::hasColumn('monthly_metrics', 'metric_hour')) {
-                $table->smallInteger("metric_hour")->comment('Час сбора 0-23');
-            };
-        });
+        if (Schema::hasTable('monthly_aggregated_hourly_metrics')) {
+            Schema::rename( "monthly_aggregated_hourly_metrics", "monthly_metrics");
+        };
 
         Schema::create("weekly_metrics", function(Blueprint $table) {
             $table->id();
@@ -31,18 +27,17 @@ return new class extends Migration
             $table->integer("subscribers")->nullable()->comment("Количество подписчиков");
             $table->integer("new_subscribers")->nullable()->comment("Прирост подписчиков");
 
-            $table->integer("total_posts")->nullable()->comment("Количество постов за месяц");
+            $table->integer("posts")->nullable()->comment("Количество постов за неделю");
 
-            $table->integer("total_likes")->nullable()->comment("Общие лайки");
-            $table->integer("total_reposts")->nullable()->comment("Общие репосты");
-            $table->integer("total_views")->nullable()->comment("Общие просмотры");
-            $table->integer("total_comments")->nullable()->comment("Общие комментарии");
+            $table->integer("likes")->nullable()->comment("Общие лайки");
+            $table->integer("reposts")->nullable()->comment("Общие репосты");
+            $table->integer("views")->nullable()->comment("Общие просмотры");
+            $table->integer("comments")->nullable()->comment("Общие комментарии");
             
             $table->float('engagement', 10)->nullable()->comment('Общая вовлеченность аудитории');
             $table->float('response', 10)->nullable()->comment('Общий отклик аудитории');
 
-            $table->index(['group_id']);
-            $table->unique(['group_id']);
+                $table->unique(['group_id', 'week_start', 'week_end']);
 
             $table->foreign('group_id')->references('id')->on('groups')->onDelete('cascade');
         });
@@ -51,15 +46,10 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::table('monthly_metrics', function (Blueprint $table) {
-            if (Schema::hasColumn('monthly_metrics', 'metric_hour')) {
-                $table->dropColumn("metric_hour");
-            };
-        });
-
-        Schema::rename("monthly_metrics", "monthly_aggregated_hourly_metrics");
+        if (Schema::hasTable('monthly_metrics')) {
+            Schema::rename("monthly_metrics", "monthly_aggregated_hourly_metrics");
+        };
 
         Schema::dropIfExists("weekly_metrics");
-
     }
 };
