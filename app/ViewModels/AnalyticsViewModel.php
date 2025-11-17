@@ -17,6 +17,7 @@ class AnalyticsViewModel
 
     public function toArray(): array
     {
+        // dd(app(GroupsMetricsService::class)->getSortedGroups($this->user->id));
         return [
             'allowed_number_days' => $this->user->allowed_number_days,
             'groups' => app(GroupsMetricsService::class)->getSortedGroups($this->user->id),

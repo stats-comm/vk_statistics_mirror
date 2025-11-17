@@ -8,14 +8,37 @@ class VKMetricsRepository
 {
     public function getMetrics(int $userId): array
     {
+        // где-то через пол месяца. 
+        // return DB::select("
+        //     SELECT 
+        //         g.name,
+        //         dhm.metric_date as date_day_metrics, 
+        //         MAX(dhm.`likes`) likes,
+        //         MAX(dhm.`reposts`) reposts,
+        //         MAX(dhm.`views`) views,
+        //         MAX(dhm.`comments`) cnt_comments,
+        //         MAX(dhm.`subscribers`) subscribers,
+        //         MIN(dhm.`subscribers`) min_subs,
+        //         MAX(dhm.`posts`) posts
+        //     FROM 
+        //         `users_groups` ug
+        //         LEFT JOIN   `detailed_hourly_metrics` dhm 
+        //             ON ug.group_id = dhm.group_id
+        //         LEFT JOIN `groups` g 
+        //             ON ug.group_id = g.id
+
+        //     WHERE ug.user_id = ? 
+
+        //     GROUP BY 
+        //         g.name, 
+        //         date_day_metrics
+        //     ORDER BY 
+        //     dhm.metric_date", [$userId]);
+
         return DB::select("
             SELECT 
                 g.name,
-                DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) AS allowed_date_start,
-                ur.allowed_number_days,
-                vgm.time_interval_days,
                 vgm.date_day_metrics,
-                vgm.timestamp,
                 vgm.subscribers,
                 vgm.likes,
                 vgm.reposts,
