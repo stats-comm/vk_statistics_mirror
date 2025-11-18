@@ -4,26 +4,28 @@ namespace App\Jobs;
 
 use App\Models\User;
 
-use Date;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\DB;
-
-use Carbon\Carbon;
-use DateTime;
-
-use App\Exceptions\ErrorException;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Queue\SerializesModels;
 
+use App\Exceptions\ErrorException;
 use App\Notifications\UserNotification;
-use NotificationService;
-
 use App\Models\ScheduledJobsLog;
 use App\Models\DetailedHourlyMetrics;
+use App\Models\WeeklyMetrics;
+use App\Models\MonthlyMetrics;
+
+use Carbon\Carbon;
+use DateTime;
+use NotificationService;
+use Date;
+
+
 
 class getDetailedHourlyMetrics implements ShouldQueue
 {
@@ -68,12 +70,22 @@ class getDetailedHourlyMetrics implements ShouldQueue
             // $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
             $user = User::find($this->user_id); 
             
-            $metricsForRecording = [];  // итоговый набор к записи
-            $time_interval_days = 30;   // Количество дней, за которое загребаем статистику 
-            $pinned_post = 0;           // посты, дата которого больше чем дозволенный отрезок в time_interval_days. Допускается только один такой пост - он же закрепленный.
+            $detailedHourlyMetrics = [];  // итоговый набор к записи
+            $weeklyMetrics = [];
+            $monthlyMetrics = [] ;
+            
+            // выполнить расчет количества дней для четкого формирования рамок обновляемых метрик
+            // учесть соприкосновение дат начала недели и начала месяца почти невозможно, т.к. не редко это происходит. 
+            // значит просто поставить количество дней как разницу текущего дня от даты начала 2 месяца назад. 
+            // А агрегированные данные удалять если есит не целостные.
+            $now = Carbon::now();
+            $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
+            $time_interval_days = $now->diffInDays($startOfMonthTwoMonthsAgo);   // Количество дней, за которое загребаем статистику 2 месяца + дни этого месяца          
+            
+            $pinned_post = 0;           // пост, дата которого больше чем дозволенный отрезок в time_interval_days. Допускается только один такой пост - он же закрепленный.
             $offset = 0;
             $nowHour = Date('H');
-            
+            $cnt = 0 ;
             $subscribers = $this->get_count_subscribers($user, $groups_data);
             do {
                 $parametrs          = "domain=$this->screen_name&count=100&offset=$offset&v=5.199";
@@ -85,9 +97,20 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 }
                 $posts = $result_posts->response->items;
                 if (count($posts) === 0) break;
-
+                
                 foreach ($posts as $now_post) {
+                    $cnt ++;
+
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
+
+                    $diff = $now->diff($date_post);
+                    $isActual = ($diff->days < 30 && !$diff->invert);
+
+                    $weekStartDate = $date_post->copy()->startOfWeek(Carbon::MONDAY);
+                    $weekEndDate = $date_post->copy()->endOfWeek(Carbon::SUNDAY);
+
+                    $startMonth = $date_post->startOfMonth()->format('Y-m-d');  
+                    
                     $days_diff = (new DateTime())->diff($date_post)->days;
 
                     if ($days_diff > $time_interval_days) {
@@ -97,14 +120,15 @@ class getDetailedHourlyMetrics implements ShouldQueue
                         }
                         continue;
                     }
-
+                    
                     $start_day_now_post = clone $date_post; 
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
                     
-                    if(!isset($metricsForRecording[$str_start_day_now_post])) {
+                    if ($isActual) {
+                        if(!isset($detailedHourlyMetrics[$str_start_day_now_post])) {
 
-                        $metricsForRecording[$str_start_day_now_post] = [
+                        $detailedHourlyMetrics[$str_start_day_now_post] = [
                                 "group_id"     => $this->id_group,
                                 "metrics_date" => $date_post->copy()->startOfDay(),
                                 "metric_hour"  => $nowHour,
@@ -115,65 +139,78 @@ class getDetailedHourlyMetrics implements ShouldQueue
                                 "views"        => 0,
                                 "comments"     => 0,
                             ];    
-                    }
+                        }
+                        $detailedHourlyMetrics[$str_start_day_now_post]["posts"] ++;
+                        $detailedHourlyMetrics[$str_start_day_now_post]["likes"] += $now_post->likes->count ?? 0;
+                        $detailedHourlyMetrics[$str_start_day_now_post]["reposts"] += $now_post->reposts->count ?? 0;
+                        $detailedHourlyMetrics[$str_start_day_now_post]["views"] += $now_post->views->count ?? 0;
+                        $detailedHourlyMetrics[$str_start_day_now_post]["comments"] += $now_post->comments->count ?? 0;
+                    };
+                    
+                    
+                    $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->endOfDay()));
 
-                    $metricsForRecording[$str_start_day_now_post]["posts"] ++;
-                    $metricsForRecording[$str_start_day_now_post]["likes"] += $now_post->likes->count ?? 0;
-                    $metricsForRecording[$str_start_day_now_post]["reposts"] += $now_post->reposts->count ?? 0;
-                    $metricsForRecording[$str_start_day_now_post]["views"] += $now_post->views->count ?? 0;
-                    $metricsForRecording[$str_start_day_now_post]["comments"] += $now_post->comments->count ?? 0;
+                    if($isFullWeek) {
+                        $weekKey = $weekStartDate->format('Y-m-d') . '-' . $weekEndDate->format('Y-m-d');
+
+                        if (!isset($weeklyMetrics[$weekKey])) {
+                            $weeklyMetrics[$weekKey] = [
+                                "group_id"     => $this->id_group,
+                                "week_start"   => $weekStartDate->format('Y-m-d'),
+                                "week_end"     => $weekEndDate->format('Y-m-d'),
+                                "metric_hour"  => $nowHour,
+                                "subscribers"  => $subscribers,
+                                "posts"        => 0,
+                                "likes"        => 0,
+                                "reposts"      => 0,
+                                "views"        => 0,
+                                "comments"     => 0,
+                            ];
+                        }
+                        $weeklyMetrics[$weekKey]["posts"]++;
+                        $weeklyMetrics[$weekKey]["likes"] += $now_post->likes->count ?? 0;
+                        $weeklyMetrics[$weekKey]["reposts"] += $now_post->reposts->count ?? 0;
+                        $weeklyMetrics[$weekKey]["views"] += $now_post->views->count ?? 0;
+                        $weeklyMetrics[$weekKey]["comments"] += $now_post->comments->count ?? 0;
+                    };
+                    
+                    if(!isset($monthlyMetrics[$startMonth])) {
+                        $monthlyMetrics[$startMonth] = [
+                                "group_id"     => $this->id_group,
+                                "month"        => $startMonth,
+                                "metric_hour"  => $nowHour,
+                                "subscribers"  => $subscribers,
+                                "posts"        => 0,
+                                "likes"        => 0,
+                                "reposts"      => 0,
+                                "views"        => 0,
+                                "comments"     => 0,
+                            ];    
+                    }
+                    $monthlyMetrics[$startMonth]["posts"] ++;
+                    $monthlyMetrics[$startMonth]["likes"] += $now_post->likes->count ?? 0;
+                    $monthlyMetrics[$startMonth]["reposts"] += $now_post->reposts->count ?? 0;
+                    $monthlyMetrics[$startMonth]["views"] += $now_post->views->count ?? 0;
+                    $monthlyMetrics[$startMonth]["comments"] += $now_post->comments->count ?? 0;
+               
                 }
                 if (count($posts) < 100) break;
                 $offset += 100;
                 sleep(0.2);
                 
             } while( $pinned_post < 2 );
-            
-            foreach ($metricsForRecording as $date => $data) {
-                $now_date = new DateTime($date);
-                $formattedDate = $now_date->format('Y-m-d');
 
-                $metrics = DetailedHourlyMetrics::where('group_id', $data['group_id'])
-                    ->where("metric_date", $formattedDate)
-                    ->where("metric_hour", $data['metric_hour'])
-                    ->first();
-                if ($metrics) {
-                    $metrics->update([                            
-                            'posts'       => $data['posts'],
-
-                            'likes'       => $data['likes'],
-                            'views'       => $data['views'],
-                            'comments'    => $data['comments'],
-                            'reposts'     => $data['reposts'],
-                            'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
-                            'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
-                    ]);
-                }
-                else {
-                    DetailedHourlyMetrics::Create(
-                        [
-                            'group_id'    => $data['group_id'],
-                            'metric_date' => $formattedDate,
-                            'metric_hour' => $data['metric_hour'],
-                            
-                            'subscribers' => $data['subscribers'],
-                            'posts'       => $data['posts'],
-                        
-                            'likes'       => $data['likes'],
-                            'views'       => $data['views'],
-                            'comments'    => $data['comments'],
-                            'reposts'     => $data['reposts'],
-                            'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
-                            'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
-                            ]
-                    );    
-                }
-                
-
-                // write_metrics($this->databaseName, $this->id_group, $formattedDate, $data);
+            DB::beginTransaction();
+            try {
+                $this->writeDetailedHourlyMetrics($detailedHourlyMetrics);
+                $this->writeWeeklyMetrics($weeklyMetrics, $now);
+                $this->writeMonthlyMetrics($monthlyMetrics, $now);
+                DB::commit();
+            } catch (\Exception $e) {
+                DB::rollBack();
+                throw $e;
             }
-
-            $now = Carbon::now();
+            
             DB::table('users_groups')->where('user_id', $this->user_id)->where('group_id', $this->id_group)->update(['last_update' => $now]);
 
             $status = "completed";
@@ -227,6 +264,130 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $subscribers = 0;   
         }
         return $subscribers;
+    }
+
+    private function writeDetailedHourlyMetrics ($detailedHourlyMetrics) {
+        foreach ($detailedHourlyMetrics as $date => $data) {
+            $now_date = new DateTime($date);
+            $formattedDate = $now_date->format('Y-m-d');
+
+            $metrics = DetailedHourlyMetrics::where('group_id', $data['group_id'])
+                ->where("metric_date", $formattedDate)
+                ->where("metric_hour", $data['metric_hour'])
+                ->first();
+            if ($metrics) {
+                $metrics->update([                            
+                        'posts'       => $data['posts'],
+
+                        'likes'       => $data['likes'],
+                        'views'       => $data['views'],
+                        'comments'    => $data['comments'],
+                        'reposts'     => $data['reposts'],
+                        'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                        'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                ]);
+            }
+            else {
+                DetailedHourlyMetrics::Create(
+                    [
+                        'group_id'    => $data['group_id'],
+                        'metric_date' => $formattedDate,
+                        'metric_hour' => $data['metric_hour'],
+                            
+                        'subscribers' => $data['subscribers'],
+                        'posts'       => $data['posts'],
+                        
+                        'likes'       => $data['likes'],
+                        'views'       => $data['views'],
+                        'comments'    => $data['comments'],
+                        'reposts'     => $data['reposts'],
+                        'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                        'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                    ]
+                );    
+            }
+        }
+    }
+
+    private function writeWeeklyMetrics ($weeklyMetrics, $now) {
+        foreach ($weeklyMetrics as $key => $data) {
+            $metrics = WeeklyMetrics::where('group_id', $data['group_id'])
+                ->where('week_start' , $data['week_start'])
+                ->where('week_end'   , $data['week_end'])
+                ->where('metric_hour', $data['metric_hour'])
+                ->first();
+            if ($metrics) {
+                $metrics->update([
+                    'updated_at'    => $now,
+                    'posts'         => $data['posts'],
+
+                    'likes'         => $data['likes'],
+                    'reposts'       => $data['reposts'],
+                    'views'         => $data['views'],
+                    'comments'      => $data['comments'],
+                    'engagement'    => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),                        
+                    'response'      => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                ]);
+            } else {
+                WeeklyMetrics::create([
+                    'aggregated_at' => $now,
+                    'updated_at'    => $now,
+                    'group_id'      => $data['group_id'],
+                    
+                    'week_start'    => $data['week_start'],
+                    'week_end'      => $data['week_end'], 
+                    'metric_hour'   => $data['metric_hour'],
+
+                    'subscribers'   => $data['subscribers'],
+                    'posts'         => $data['posts'],
+
+                    'likes'         => $data['likes'],
+                    'reposts'       => $data['reposts'],
+                    'views'         => $data['views'],
+                    'comments'      => $data['comments'],
+                    'engagement'    => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                    'response'      => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                ]);
+            }
+        }
+    }
+
+    private function writeMonthlyMetrics ($monthlyMetrics, $now) {
+        foreach ($monthlyMetrics as $key => $data) {
+            $metrics = MonthlyMetrics::where('group_id', $data['group_id'])
+                ->where('month' , $data['month'])
+                ->first();
+            if ($metrics) {
+                $metrics->update([
+                    'updated_at'    => $now,
+
+                    'posts'         => $data['posts'],
+                    'likes'         => $data['likes'],
+                    'reposts'       => $data['reposts'],
+                    'views'         => $data['views'],
+                    'comments'      => $data['comments'],
+                    'engagement'    => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),                        
+                    'response'      => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                ]);
+            } else {
+                MonthlyMetrics::create([
+                    'aggregated_at' => $now,
+                    'updated_at'    => $now,
+                    'group_id'      => $data['group_id'],
+                    
+                    'month'         => $data['month'],
+
+                    'subscribers'   => $data['subscribers'],
+                    'posts'         => $data['posts'],
+                    'likes'         => $data['likes'],
+                    'reposts'       => $data['reposts'],
+                    'views'         => $data['views'],
+                    'comments'      => $data['comments'],
+                    'engagement'    => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                    'response'      => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                ]);
+            }
+        }
     }
 }
 
