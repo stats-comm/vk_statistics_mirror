@@ -234,9 +234,13 @@ class getDetailedHourlyMetrics implements ShouldQueue
             
             if (!is_null($this->shedule_log_id)) {
                 $shed_log = ScheduledJobsLog::find($this->shedule_log_id);
-                $shed_log->status = $status;
-                $shed_log->comment = $comment;
-                $shed_log->save();
+                if ($shed_log) {
+                    $shed_log->status = $status;
+                    $shed_log->comment = $comment;
+                    $shed_log->save();
+                } else {
+                    Log::error("Запись с shedule_log_id={$this->shedule_log_id} не найдена.");
+                }
             }
         
         }
