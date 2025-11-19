@@ -78,11 +78,14 @@ class getDetailedHourlyMetrics implements ShouldQueue
             // учесть соприкосновение дат начала недели и начала месяца почти невозможно, т.к. не редко это происходит. 
             // значит просто поставить количество дней как разницу текущего дня от даты начала 2 месяца назад. 
             // А агрегированные данные удалять если есит не целостные.
+            
             $now = Carbon::now();
             $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
-            $time_interval_days = $now->diffInDays($startOfMonthTwoMonthsAgo);   // Количество дней, за которое загребаем статистику 2 месяца + дни этого месяца          
+            $time_interval_days = $now->diffInDays($startOfMonthTwoMonthsAgo);
             
-            Log::info("Установлен интервал в днях: " . $time_interval_days);
+            Log::info("Start of month two months ago: " . $startOfMonthTwoMonthsAgo);
+            Log::info("Now: " . $now);
+            Log::info("Time interval days: " . $time_interval_days);
             
             $pinned_post = 0;           // пост, дата которого больше чем дозволенный отрезок в time_interval_days. Допускается только один такой пост - он же закрепленный.
             $offset = 0;
@@ -100,6 +103,8 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 if (count($posts) === 0) throw new ErrorException("Запрос вернул 0 постов: $this->id_group пользователю: $this->user_id;");
                 
                 foreach ($posts as $now_post) {
+                    Log::info("Post: " . json_encode($now_post));
+
                     $cnt ++;
 
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
@@ -108,6 +113,9 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     $diff = $now->diff($date_post);
                     $isActual = ($diff->days < 30 && !$diff->invert);
 
+                    Log::info("Is actual: " . ($isActual ? "Yes" : "No"));
+                    Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
+                    
                     $weekStartDate = $date_post->copy()->startOfWeek(Carbon::MONDAY);
                     $weekEndDate = $date_post->copy()->endOfWeek(Carbon::SUNDAY);
 
@@ -132,6 +140,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
                     
                     if ($isActual) {
+                        
                         if(!isset($detailedHourlyMetrics[$str_start_day_now_post])) {
 
                         $detailedHourlyMetrics[$str_start_day_now_post] = [
