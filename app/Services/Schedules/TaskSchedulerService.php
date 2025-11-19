@@ -14,8 +14,8 @@ class TaskSchedulerService
     // проверяем задачи согласно рапсисанию обновлений юзеров, сопутствующе выставляем новые задачи на обновление
     public function scheduleForDate(Carbon $date)
     {
-        logger("Начало проверки расписания задач на {$date->toDateString()}");
-        dump("Начало проверки расписания задач на {$date->toDateString()}");
+        // logger("Начало проверки расписания задач на {$date->toDateString()}");
+        // dump("Начало проверки расписания задач на {$date->toDateString()}");
         
         $isToday = $date->isToday();
 
@@ -58,8 +58,8 @@ class TaskSchedulerService
                     logger("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
                     dump("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
                 } else{
-                    logger("задача есть пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
-                    dump("задача есть пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
+                    // logger("задача есть пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
+                    // dump("задача есть пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
                 };
             };
         };

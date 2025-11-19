@@ -202,12 +202,17 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
             DB::beginTransaction();
             try {
+                Log::info("DetailedHourlyMetrics count: " . count($detailedHourlyMetrics));
+                Log::info("WeeklyMetrics count: " . count($weeklyMetrics));
+                Log::info("MonthlyMetrics count: " . count($monthlyMetrics));
+
                 $this->writeDetailedHourlyMetrics($detailedHourlyMetrics);
                 $this->writeWeeklyMetrics($weeklyMetrics, $now);
                 $this->writeMonthlyMetrics($monthlyMetrics, $now);
                 DB::commit();
             } catch (\Exception $e) {
                 DB::rollBack();
+                Log::error("Ошибка при записи метрик: " . $e->getMessage());
                 throw $e;
             }
             
