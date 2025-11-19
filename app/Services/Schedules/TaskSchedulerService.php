@@ -37,8 +37,8 @@ class TaskSchedulerService
                 $shedule_for =  $date->copy()->setTimeFromTimeString($time);
 
                 if ($isToday && $taskTime->lessThan($now)) {
-                    logger("$time — пройденное время сегодня");
-                    dump("$time — пройденное время сегодня");
+                    // logger("$time — пройденное время сегодня");
+                    // dump("$time — пройденное время сегодня");
                     continue;
                 }
                 $key = "{$group->user_id}_{$group->group_id}_{$shedule_for}";
