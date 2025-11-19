@@ -82,6 +82,8 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
             $time_interval_days = $now->diffInDays($startOfMonthTwoMonthsAgo);   // Количество дней, за которое загребаем статистику 2 месяца + дни этого месяца          
             
+            Log::info("Установлен интервал в днях: " . $time_interval_days);
+            
             $pinned_post = 0;           // пост, дата которого больше чем дозволенный отрезок в time_interval_days. Допускается только один такой пост - он же закрепленный.
             $offset = 0;
             $nowHour = Date('H');
@@ -92,16 +94,16 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 $response_posts     = connect_to_vk_api("wall.get", $parametrs, $this->vk_access_token);            
                 $result_posts       = json_decode($response_posts[0]);
 
-                if (!isset($result_posts->response->items)) {
-                    throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
-                }
+                if (!isset($result_posts->response->items)) throw new ErrorException("Ошибка получения метрик группы: $this->id_group пользователем: $this->user_id; error_code: "  . $result_posts->error->error_code . ", msg_error: " . $result_posts->error->error_msg);
+                
                 $posts = $result_posts->response->items;
-                if (count($posts) === 0) break;
+                if (count($posts) === 0) throw new ErrorException("Запрос вернул 0 постов: $this->id_group пользователю: $this->user_id;");
                 
                 foreach ($posts as $now_post) {
                     $cnt ++;
 
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
+        
 
                     $diff = $now->diff($date_post);
                     $isActual = ($diff->days < 30 && !$diff->invert);
@@ -115,6 +117,10 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
                     if ($days_diff > $time_interval_days) {
                         $pinned_post++;
+    
+                        Log::info($days_diff . "pinned ++");
+                        Log::info("дата поста: " . $date_post);
+
                         if ($pinned_post > 1) { 
                             break 2; 
                         }
