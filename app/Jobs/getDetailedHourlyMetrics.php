@@ -66,6 +66,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
         try {   
        
             $status = "failed";
+            $comment = "прервано во время выполнения";
             $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
             // $groups_data = DB::table("groups") -> where('id', $this->id_group)->first();
             $user = User::find($this->user_id); 
@@ -78,16 +79,15 @@ class getDetailedHourlyMetrics implements ShouldQueue
             // учесть соприкосновение дат начала недели и начала месяца почти невозможно, т.к. не редко это происходит. 
             // значит просто поставить количество дней как разницу текущего дня от даты начала 2 месяца назад. 
             // А агрегированные данные удалять если есит не целостные.
-            
             $now = Carbon::now();
             $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
-            $time_interval_days = $now->diffInDays($startOfMonthTwoMonthsAgo);
-            
+            $time_interval_days = abs($now->diffInDays($startOfMonthTwoMonthsAgo)); // Используем абсолютное значение
+
             Log::info("Start of month two months ago: " . $startOfMonthTwoMonthsAgo);
             Log::info("Now: " . $now);
             Log::info("Time interval days: " . $time_interval_days);
             
-            $pinned_post = 0;           // пост, дата которого больше чем дозволенный отрезок в time_interval_days. Допускается только один такой пост - он же закрепленный.
+            $pinned_post = 0;           
             $offset = 0;
             $nowHour = Date('H');
             $cnt = 0 ;
@@ -103,21 +103,19 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 if (count($posts) === 0) throw new ErrorException("Запрос вернул 0 постов: $this->id_group пользователю: $this->user_id;");
                 
                 foreach ($posts as $now_post) {
-                    Log::info("Post: " . json_encode($now_post));
-
+                    // Log::info("Post: " . json_encode($now_post));
                     $cnt ++;
-
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
-        
-
                     $diff = $now->diff($date_post);
-                    $isActual = ($diff->days < 30 && !$diff->invert);
 
+                    $isActual = ($diff->days < 30 && !$diff->invert);
                     Log::info("Is actual: " . ($isActual ? "Yes" : "No"));
-                    Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
                     
                     $weekStartDate = $date_post->copy()->startOfWeek(Carbon::MONDAY);
                     $weekEndDate = $date_post->copy()->endOfWeek(Carbon::SUNDAY);
+                    
+                    $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->endOfDay()));
+                    Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
 
                     $startMonth = $date_post->startOfMonth()->format('Y-m-d');  
                     
@@ -138,6 +136,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     $start_day_now_post = clone $date_post; 
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
+                    
                     
                     if ($isActual) {
                         
@@ -162,9 +161,6 @@ class getDetailedHourlyMetrics implements ShouldQueue
                         $detailedHourlyMetrics[$str_start_day_now_post]["comments"] += $now_post->comments->count ?? 0;
                     };
                     
-                    
-                    $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->endOfDay()));
-
                     if($isFullWeek) {
                         $weekKey = $weekStartDate->format('Y-m-d') . '-' . $weekEndDate->format('Y-m-d');
 
