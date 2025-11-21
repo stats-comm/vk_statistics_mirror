@@ -83,13 +83,14 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
             $time_interval_days = abs($now->diffInDays($startOfMonthTwoMonthsAgo)); // Используем абсолютное значение
 
-            Log::info("Start of month two months ago: " . $startOfMonthTwoMonthsAgo);
-            Log::info("Now: " . $now);
-            Log::info("Time interval days: " . $time_interval_days);
+            // Log::info("Start of month two months ago: " . $startOfMonthTwoMonthsAgo);
+            // Log::info("Now: " . $now);
+            // Log::info("Time interval days: " . $time_interval_days);
             
             $pinned_post = 0;           
             $offset = 0;
             $nowHour = Date('H');
+                        
             $cnt = 0 ;
             $subscribers = $this->get_count_subscribers($user, $groups_data);
             do {
@@ -106,16 +107,15 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     // Log::info("Post: " . json_encode($now_post));
                     $cnt ++;
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
-                    $diff = $now->diff($date_post);
-
+                    $diff = $now->copy()->diff($date_post);
                     $isActual = ($diff->days < 30 && !$diff->invert);
-                    Log::info("Is actual: " . ($isActual ? "Yes" : "No"));
-                    
+                    // Log::info("Is actual: " . ($isActual ? "Yes" : "No"));
+
                     $weekStartDate = $date_post->copy()->startOfWeek(Carbon::MONDAY);
                     $weekEndDate = $date_post->copy()->endOfWeek(Carbon::SUNDAY);
                     
-                    $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->endOfDay()));
-                    Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
+                    $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->copy()->endOfDay()));
+                    // Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
 
                     $startMonth = $date_post->startOfMonth()->format('Y-m-d');  
                     
@@ -124,8 +124,8 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     if ($days_diff > $time_interval_days) {
                         $pinned_post++;
     
-                        Log::info($days_diff . "pinned ++");
-                        Log::info("дата поста: " . $date_post);
+                        // Log::info($days_diff . "pinned ++");
+                        // Log::info("дата поста: " . $date_post);
 
                         if ($pinned_post > 1) { 
                             break 2; 
@@ -137,12 +137,11 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
                     $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
                     
-                    
                     if ($isActual) {
                         
                         if(!isset($detailedHourlyMetrics[$str_start_day_now_post])) {
-
                         $detailedHourlyMetrics[$str_start_day_now_post] = [
+                                "updatet_at"   => $now,
                                 "group_id"     => $this->id_group,
                                 "metrics_date" => $date_post->copy()->startOfDay(),
                                 "metric_hour"  => $nowHour,
@@ -166,6 +165,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
                         if (!isset($weeklyMetrics[$weekKey])) {
                             $weeklyMetrics[$weekKey] = [
+                                "updatet_at"   => Carbon::now(),
                                 "group_id"     => $this->id_group,
                                 "week_start"   => $weekStartDate->format('Y-m-d'),
                                 "week_end"     => $weekEndDate->format('Y-m-d'),
@@ -187,6 +187,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     
                     if(!isset($monthlyMetrics[$startMonth])) {
                         $monthlyMetrics[$startMonth] = [
+                                "updatet_at"   => $now,
                                 "group_id"     => $this->id_group,
                                 "month"        => $startMonth,
                                 "metric_hour"  => $nowHour,
@@ -210,9 +211,8 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 sleep(0.2);
                 
             } while( $pinned_post < 2 );
-
+            
             Log::info("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group);
-
 
             DB::beginTransaction();
             try {
@@ -224,12 +224,14 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 $this->writeWeeklyMetrics($weeklyMetrics, $now);
                 $this->writeMonthlyMetrics($monthlyMetrics, $now);
                 DB::commit();
+                dump('transction is complete');
             } catch (\Exception $e) {
                 DB::rollBack();
                 Log::error("Ошибка при записи метрик: " . $e->getMessage());
+                dump('transction isn`t complete');
                 throw $e;
-            }
-            
+            }            
+
             DB::table('users_groups')->where('user_id', $this->user_id)->where('group_id', $this->id_group)->update(['last_update' => $now]);
 
             $status = "completed";
@@ -237,18 +239,23 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
         } catch (DecryptException $error) {
             $comment = $error->getMessage();
-            Log::error("user_id: $this->user_id; Ошибка декодирования: " . $comment);
+            logger("Возникла ошибка расшифрования токена user_id: $this->user_id; $comment");
+            dump("Возникла ошибка расшифрования токена user_id: $this->user_id; $comment");
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка расшифрования токена"));
-            
-        } catch (ErrorException $error) {
+
+        } catch (\ErrorException $error) {
             $comment = $error->getMessage();
+            logger("Возникла ошибка при получении метрик: "."screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
+            dump("Возникла ошибка при получении метрик: "."screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment); 
-        } catch (Exception $error) {
+            
+        } catch (\Exception $error) {
             // Обработка других исключений
             $comment = $error->getMessage();
+            logger("Возникла ошибка при получении метрик: "."screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
+            dump("Возникла ошибка при получении метрик: "."screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
             NotificationService::notifyOnce($user, new UserNotification("Возникла ошибка при получении метрик группы: $groups_data->name"));
-            Log::error("screen_name: $this->screen_name; id_group: $this->id_group; user_id: $this->user_id; interval_days: $this->interval_days; error: " . $comment);
+
         } finally {
             
             if (!is_null($this->shedule_log_id)) {
@@ -337,7 +344,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $metrics = WeeklyMetrics::where('group_id', $data['group_id'])
                 ->where('week_start' , $data['week_start'])
                 ->where('week_end'   , $data['week_end'])
-                ->where('metric_hour', $data['metric_hour'])
+                // ->where('metric_hour', $data['metric_hour'])
                 ->first();
             if ($metrics) {
                 $metrics->update([
@@ -359,7 +366,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     
                     'week_start'    => $data['week_start'],
                     'week_end'      => $data['week_end'], 
-                    'metric_hour'   => $data['metric_hour'],
+                    // 'metric_hour'   => $data['metric_hour'],
 
                     'subscribers'   => $data['subscribers'],
                     'posts'         => $data['posts'],
@@ -371,6 +378,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     'engagement'    => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
                     'response'      => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
                 ]);
+
             }
         }
     }
