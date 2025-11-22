@@ -114,7 +114,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     $weekStartDate = $date_post->copy()->startOfWeek(Carbon::MONDAY);
                     $weekEndDate = $date_post->copy()->endOfWeek(Carbon::SUNDAY);
                     
-                    $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->copy()->endOfDay()));
+                    // $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->copy()->endOfDay()));
                     // Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
 
                     $startMonth = $date_post->startOfMonth()->format('Y-m-d');  
@@ -160,7 +160,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                         $detailedHourlyMetrics[$str_start_day_now_post]["comments"] += $now_post->comments->count ?? 0;
                     };
                     
-                    if($isFullWeek) {
+                    // if($isFullWeek) {
                         $weekKey = $weekStartDate->format('Y-m-d') . '-' . $weekEndDate->format('Y-m-d');
 
                         if (!isset($weeklyMetrics[$weekKey])) {
@@ -169,7 +169,6 @@ class getDetailedHourlyMetrics implements ShouldQueue
                                 "group_id"     => $this->id_group,
                                 "week_start"   => $weekStartDate->format('Y-m-d'),
                                 "week_end"     => $weekEndDate->format('Y-m-d'),
-                                "metric_hour"  => $nowHour,
                                 "subscribers"  => $subscribers,
                                 "posts"        => 0,
                                 "likes"        => 0,
@@ -183,7 +182,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                         $weeklyMetrics[$weekKey]["reposts"] += $now_post->reposts->count ?? 0;
                         $weeklyMetrics[$weekKey]["views"] += $now_post->views->count ?? 0;
                         $weeklyMetrics[$weekKey]["comments"] += $now_post->comments->count ?? 0;
-                    };
+                    // };
                     
                     if(!isset($monthlyMetrics[$startMonth])) {
                         $monthlyMetrics[$startMonth] = [
@@ -366,7 +365,6 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     
                     'week_start'    => $data['week_start'],
                     'week_end'      => $data['week_end'], 
-                    // 'metric_hour'   => $data['metric_hour'],
 
                     'subscribers'   => $data['subscribers'],
                     'posts'         => $data['posts'],

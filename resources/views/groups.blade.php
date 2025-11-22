@@ -86,18 +86,15 @@
                                             {{-- <td class="group-name-cell">{{ $group->name                 }}</td> --}}
                                             <td class="text-center">{{ $group->likes                }}</td>
                                             <td class="text-center">{{ $group->views                }}</td>
-                                            <td class="text-center"> {{ $group->cnt_comments         }}</td>
+                                            <td class="text-center">{{ $group->comments         }}</td>
                                             <td class="text-center">{{ $group->subscribers          }}</td>
-                                            <td class="text-center">{{ $group->cnt_posts            }}</td>
-                                            {{-- <td class="text-center">{{ $group->date_start           }}<br>
-                                                                    {{ $group->date_end             }} --}}
-                                            {{-- </td> --}}
-                                            <td class="text-center">{{ $group->last_update            }}</td>
+                                            <td class="text-center">{{ $group->posts            }}</td>
+                                            <td class="text-center">{{ $group->updated_at            }}</td>
                                             <td class="text-center" style="border-right: hidden;">
-                                                <form method="POST" action="{{ route('group.delete', $group->group_id) }}">
+                                                <form method="POST" action="{{ route('group.delete', $group->id) }}">
                                                     @csrf
                                                     @method('DELETE')
-                                                    <button type="submit" class="btn btn-outline-info btn-sm"> —  </button>
+                                                    <button type="submit" class="btn btn-outline-info btn-sm"> — </button>
                                                     {{-- <button type="submit" class="btn btn-outline-info btn-sm">🗑️</button> --}}
                                                 </form>
                                             </td>

@@ -11,6 +11,7 @@ use App\Models\User;
 class GroupsViewModel
 {
     protected int $userId;
+    protected $user;
 
     public function __construct(User $user)
     {
@@ -24,10 +25,8 @@ class GroupsViewModel
             "allowed_number_days"   => $this->user->get_allowed_number_days(),
             
             'groups'                => app(GroupsService::class)->getUsersGroups($this->user->id),
-            
-            'list_shedule'          => app(UserSchedulesService::class)->getUserSchedule($this->user),
+            // 'list_shedule'          => app(UserSchedulesService::class)->getUserSchedule($this->user),
             "ScheduledJobsLog"      => app(UserSchedulesService::class)->getUserJobLogs($this->user),
-
             'notifications'         => app(NotificationService::class)->getUnread($this->user),            
         ];
     }

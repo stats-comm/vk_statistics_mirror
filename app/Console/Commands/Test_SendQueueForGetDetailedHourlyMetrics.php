@@ -17,6 +17,7 @@ class Test_SendQueueForGetDetailedHourlyMetrics extends Command
         // $token = $this->argument('vk_token');
         // $group  = $this->argument('group_id');
         // $user   = $this->argument('user_id');
+        
         $screen = "bizmotiv_vk";
         $token  = "vk1.a.boeyNDB_Gk3651mA2aITuN9w8oMDZ8jyXmep8rpRsjFbgUIsHfKA63iGUxJRH3W0nj_kHjM4616X0fbQGGIziFj2DFhtACL3L6iPoALsKla6eaT0KjYUNqlNm898QM52669x50RWFdK2WuL_uFM89xsjkSMTeZJp1B6GqYM5bqPPW-g71aGBsaqu9lDXtOUUbsvSZzrNC73NgUAvCX1wgg";
         $group  = 50;

@@ -49,10 +49,10 @@ class MetricsController extends Controller
         return view('groups', $ViewModel->toArray());
     }
 
-    // добавить новую группу 
+
+    // добавить новую группу пользователю 
     public function store(Request $request)
     {
-            
         $id_group = 0;
         $user = Auth::user();
         $user_id = $user->id;
@@ -67,13 +67,13 @@ class MetricsController extends Controller
         try {
             $validation_response = Validator::make($request->all(), [
                 'url_group' => 'required|url|max:2083',
-                'date' => 'required|integer|min:1',
+                // 'date' => 'required|integer|min:1',
             ], [
                 'url_group.required'    => "Поле 'URL группы' обязательно для заполнения.",
                 'url_group.url'         => "Поле 'URL группы' должно содержать корректную ссылку.",
                 'url_group.max'         => "Поле 'URL группы' не должно превышать 2083 символов.",
-                'date.required'         => "Поле 'Дни' обязательно для заполнения.",
-                'date.integer'          => "Поле 'Дни' должно быть числом.",
+                // 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
+                // 'date.integer'          => "Поле 'Дни' должно быть числом.",
             ]);
 
             $validation_response->validate();
