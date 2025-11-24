@@ -42,12 +42,12 @@
                         <button type="submit" class="btn btn-outline-info w-100" name="add" value="add">добавить группу</button>
                     </form>
 
-                    <form method="post" action="{{ route('groups.update') }}" class="mb-4">
+                    {{-- <form method="post" action="{{ route('groups.update') }}" class="mb-4">
                         @csrf
                         @method('PUT')
                         <input type="hidden" name="action" value="update"> 
                         <button type="submit" class="btn btn-outline-info w-100">обновить все сейчас</button>
-                    </form>
+                    </form> --}}
 
                     @include('layouts.notifications.errors')
                     @include('layouts.notifications.messages')
@@ -83,7 +83,6 @@
                                             <th scope="row">{{ $key + 1 }}</th>
 
                                             <td class="group-name-cell"> <a target="_blank"  href="{{ $group->link }}">{{ $group->name }}</a> </td>
-                                            {{-- <td class="group-name-cell">{{ $group->name                 }}</td> --}}
                                             <td class="text-center">{{ $group->likes                }}</td>
                                             <td class="text-center">{{ $group->views                }}</td>
                                             <td class="text-center">{{ $group->comments         }}</td>
@@ -95,7 +94,6 @@
                                                     @csrf
                                                     @method('DELETE')
                                                     <button type="submit" class="btn btn-outline-info btn-sm"> — </button>
-                                                    {{-- <button type="submit" class="btn btn-outline-info btn-sm">🗑️</button> --}}
                                                 </form>
                                             </td>
                                         </tr>

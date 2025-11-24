@@ -8,54 +8,89 @@ class VKMetricsRepository
 {
     public function getMetrics(int $userId): array
     {
-        // где-то через пол месяца. 
-        // return DB::select("
-        //     SELECT 
-        //         g.name,
-        //         dhm.metric_date as date_day_metrics, 
-        //         MAX(dhm.`likes`) likes,
-        //         MAX(dhm.`reposts`) reposts,
-        //         MAX(dhm.`views`) views,
-        //         MAX(dhm.`comments`) cnt_comments,
-        //         MAX(dhm.`subscribers`) subscribers,
-        //         MIN(dhm.`subscribers`) min_subs,
-        //         MAX(dhm.`posts`) posts
-        //     FROM 
-        //         `users_groups` ug
-        //         LEFT JOIN   `detailed_hourly_metrics` dhm 
-        //             ON ug.group_id = dhm.group_id
-        //         LEFT JOIN `groups` g 
-        //             ON ug.group_id = g.id
-
-        //     WHERE ug.user_id = ? 
-
-        //     GROUP BY 
-        //         g.name, 
-        //         date_day_metrics
-        //     ORDER BY 
-        //     dhm.metric_date", [$userId]);
-
+        // 24-11-2025
         return DB::select("
             SELECT 
                 g.name,
-                vgm.date_day_metrics,
-                vgm.subscribers,
-                vgm.likes,
-                vgm.reposts,
-                vgm.views,
-                vgm.cnt_comments,
-                vgm.cnt_posts,
-                vgm.audience_engagement,
-                vgm.audience_response
-            FROM users AS u
-                LEFT JOIN users_roles AS ur ON ur.id = u.role_id
-                LEFT JOIN users_groups AS ug ON ug.user_id = u.id
-                LEFT JOIN vk_groups_metrics AS vgm ON vgm.group_id = ug.group_id
-                LEFT JOIN `groups` AS g ON g.id = ug.group_id
-            WHERE 
-                u.id = ?
-                AND vgm.date_day_metrics IS NOT NULL
-                AND DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) <= vgm.date_day_metrics
+                dhm.metric_date as date_day_metrics, 
+                MAX(dhm.`likes`) likes,
+                MAX(dhm.`reposts`) reposts,
+                MAX(dhm.`views`) views,
+                MAX(dhm.`comments`) cnt_comments,
+                MAX(dhm.`subscribers`) subscribers,
+                MIN(dhm.`subscribers`) min_subs,
+                MAX(dhm.`posts`) posts
+            FROM 
+                `users_groups` ug
+                LEFT JOIN   `detailed_hourly_metrics` dhm 
+                    ON ug.group_id = dhm.group_id
+                LEFT JOIN `groups` g 
+                    ON ug.group_id = g.id
+
+            WHERE ug.user_id = ? 
+
+            GROUP BY 
+                g.name, 
+                date_day_metrics
+            ORDER BY 
+             dhm.metric_date", [$userId]);
+
+        // return DB::select("
+        //     SELECT 
+        //         g.name,
+        //         vgm.date_day_metrics,
+        //         vgm.subscribers,
+        //         vgm.likes,
+        //         vgm.reposts,
+        //         vgm.views,
+        //         vgm.cnt_comments,
+        //         vgm.cnt_posts,
+        //         vgm.audience_engagement,
+        //         vgm.audience_response
+        //     FROM users AS u
+        //         LEFT JOIN users_roles AS ur ON ur.id = u.role_id
+        //         LEFT JOIN users_groups AS ug ON ug.user_id = u.id
+        //         LEFT JOIN vk_groups_metrics AS vgm ON vgm.group_id = ug.group_id
+        //         LEFT JOIN `groups` AS g ON g.id = ug.group_id
+        //     WHERE 
+        //         u.id = ?
+        //         AND vgm.date_day_metrics IS NOT NULL
+        //         AND DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) <= vgm.date_day_metrics
+        //     ", [$userId]);
+    }
+    
+    
+    // 24-11-2025
+    public function getHourlyMetrics (int $userId) {
+        return DB::select("
+            SELECT 
+                g.id,
+                g.name, 
+
+                dtm.metric_date,
+                dtm.metric_hour,
+                dtm.subscribers,
+                dtm.posts,
+                
+                dtm.likes,
+                dtm.views,
+                dtm.comments,
+                dtm.reposts,                
+            
+                dtm.response,
+                dtm.engagement
+                
+            FROM users_groups ug
+                LEFT JOIN `groups` g 
+                    ON ug.group_id = g.id 
+                LEFT JOIN `detailed_hourly_metrics` dtm 
+                    ON ug.group_id = dtm.group_id 
+                    
+            WHERE ug.user_id = ?
+            ORDER BY 
+                g.id,
+                dtm.metric_date,
+                dtm.metric_hour
             ", [$userId]);
     }
 

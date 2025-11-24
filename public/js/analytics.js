@@ -3,7 +3,7 @@ let SelectedGroups = new Map();
 
 let mostPostSelectedGroups = new Map();
 let filtered_mostPostSelectedGroups = Array();
-let filtered_postsMetrics_HourContext = new Map();
+let filtered_HourlyMetrics = new Map();
 
 let chart = null; 
 let table = null;
@@ -39,13 +39,14 @@ function toggleActive(button) {
         button.classList.remove('active');
         SelectedGroups.delete(btnValue);
         mostPostSelectedGroups.delete(btnValue);
-        filtered_postsMetrics_HourContext.delete(btnValue);
+        filtered_HourlyMetrics.delete(btnValue);
+        // filtered_postsMetrics_HourContext.delete(btnValue);
     } else {
         button.classList.add('active');
         SelectedGroups.set(btnValue, groups[btnValue]);
-        mostPostSelectedGroups.set(btnValue, valid_groups_most_posts[btnValue]);
         
-        filtered_postsMetrics_HourContext.set(btnValue, postsMetrics_HourContext[btnValue]);
+        filtered_HourlyMetrics.set(btnValue, HourlyMetrics[btnValue]);
+        // filtered_postsMetrics_HourContext.set(btnValue, postsMetrics_HourContext[btnValue]);
     }
     
     // console.log([...SelectedGroups.entries()]);
@@ -80,10 +81,6 @@ window.get_metrics = function get_metrics(button) {
         )
     }));
     
-    // filtered_postsMetrics_HourContext.forEach((key, value) => {
-    //     console.log(key[typeMetric]);
-    // })
-    
     const colors = getDistinctColors(series.length);    
     CreateStaked_linear_chart(series, colors);
 
@@ -114,9 +111,10 @@ function CreateStaked_linear_chart (series, colors) {
                     
                     const diffDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
                     let mode = diffDays <= 7 ? 'daily' : diffDays <= 31 ? 'weekly' : 'monthly';                    
-                    // console.log(`Таблица для диапазона ${minDate.toDateString()} - ${maxDate.toDateString()} (${mode})`);
+                    console.log(`Таблица для диапазона ${minDate.toDateString()} - ${maxDate.toDateString()} (${mode})`);
                     
-                    // renderAllTables(mode, minDate, maxDate); раскомментить как будет доделано
+                    //раскомментить как будет доделано
+                    renderTables(mode, minDate, maxDate); 
 
                 }
             }
@@ -181,11 +179,11 @@ function CreateStaked_linear_chart (series, colors) {
     }
 }
 
-function renderAllTables(mode, minDate, maxDate) {
+function renderTables(mode, minDate, maxDate) {
     const container = document.querySelector('.table-container');
     container.innerHTML = '';
     
-    filtered_postsMetrics_HourContext.forEach((data,name) => {
+    filtered_HourlyMetrics.forEach((data,name) => {
         groupId = data['group_id'] ?? null;
         nowMetrics = data[typeMetric] ?? {};
     
@@ -221,7 +219,7 @@ function initTableForGroup (selector, nowMetrics, minDate, maxDate, mode) {
     let columns = [
         { title: "Группа", field: "group", frozen: true, width: 180 },
     ];
-    if (mode === 'daily') {
+    // if (mode === 'daily') {
         const current = new Date(minDate);
         while (current <= maxDate) {
             const dayName = current.toLocaleString('ru-RU', { weekday: 'short' }); 
@@ -237,50 +235,50 @@ function initTableForGroup (selector, nowMetrics, minDate, maxDate, mode) {
 
         current.setDate(current.getDate() + 1);
         }
-    }
-    else if (mode === 'weekly') {
-        let start = new Date(minDate);
-        let i = 1;
-        while (start < maxDate) {
-            const end = new Date(start);
-            end.setDate(end.getDate() + 6); 
+    // }
+    // else if (mode === 'weekly') {
+    //     let start = new Date(minDate);
+    //     let i = 1;
+    //     while (start < maxDate) {
+    //         const end = new Date(start);
+    //         end.setDate(end.getDate() + 6); 
 
-            const label = `Неделя ${i} (${start.toLocaleDateString()}–${end.toLocaleDateString()})`;
+    //         const label = `Неделя ${i} (${start.toLocaleDateString()}–${end.toLocaleDateString()})`;
 
-            columns.push({
-                title: label,
-                field: `week_${i}`,
-                hozAlign: "center",
-                formatter: "money",
-                formatterParams: { precision: 0 }
-            });
+    //         columns.push({
+    //             title: label,
+    //             field: `week_${i}`,
+    //             hozAlign: "center",
+    //             formatter: "money",
+    //             formatterParams: { precision: 0 }
+    //         });
 
-            start.setDate(start.getDate() + 7);
-            i++;
-        }
-    }
-    else if (mode === 'monthly') {
-        let current = new Date(minDate);
-        current.setDate(1); // начало месяца
+    //         start.setDate(start.getDate() + 7);
+    //         i++;
+    //     }
+    // }
+    // else if (mode === 'monthly') {
+    //     let current = new Date(minDate);
+    //     current.setDate(1); // начало месяца
 
-        while (current <= maxDate) {
-        const monthName = current.toLocaleString('ru-RU', { month: 'long' });
-        const monthStart = new Date(current);
-        const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
+    //     while (current <= maxDate) {
+    //     const monthName = current.toLocaleString('ru-RU', { month: 'long' });
+    //     const monthStart = new Date(current);
+    //     const monthEnd = new Date(current.getFullYear(), current.getMonth() + 1, 0);
 
-        const label = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} (${monthStart.toLocaleDateString()}–${monthEnd.toLocaleDateString()})`;
+    //     const label = `${monthName.charAt(0).toUpperCase() + monthName.slice(1)} (${monthStart.toLocaleDateString()}–${monthEnd.toLocaleDateString()})`;
 
-        columns.push({
-            title: label,
-            field: monthName.toLowerCase(),
-            hozAlign: "center",
-            formatter: "money",
-            formatterParams: { precision: 0 }
-        });
+    //     columns.push({
+    //         title: label,
+    //         field: monthName.toLowerCase(),
+    //         hozAlign: "center",
+    //         formatter: "money",
+    //         formatterParams: { precision: 0 }
+    //     });
 
-        current.setMonth(current.getMonth() + 1);
-        }
-    }
+    //     current.setMonth(current.getMonth() + 1);
+    //     }
+    // }
     
     const data = Object.entries(nowMetrics).map(([date,value]) => ({
         date,

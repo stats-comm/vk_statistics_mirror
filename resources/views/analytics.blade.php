@@ -71,24 +71,22 @@
         </div>
     </section>
     
-    
-
-
-    {{-- <script src=" {{ asset('js/analytiks.js') }} "></script> --}}
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script src=" {{ asset('js/analytics.js') }} "></script>
     
     <script type="text/javascript">
         window.groups = @json($groups);
-        window.valid_groups_most_posts = @json($valid_groups_most_posts);
-        window.postsMetrics_HourContext = @json($postsMetrics_HourContext);
         
-        // document.getElementById('dateRange').addEventListener('input', function() {
-        //     const days = this.value;
-        //     document.getElementById('rangeValue').textContent = `${days} дней`;
-        //     updateChart(days);
-        // });
+        window.HourlyMetrics = @json($HourlyMetrics);       
+        document.getElementById('dateRange').addEventListener('input', function() {
+            const days = this.value;
+            document.getElementById('rangeValue').textContent = `${days} дней`;
+            updateChart(days);
+        });
     </script>
 
 @endsection
 
+{{-- 
+ window.valid_groups_most_posts = @json($valid_groups_most_posts);
+ window.postsMetrics_HourContext = @json($postsMetrics_HourContext); --}}

@@ -30,6 +30,25 @@ class GroupsMetricsService
         return $sortedMetrics;
     }
 
+    public function getHourlyMetrics (int $userId) {
+        $request = $this->repository->getHourlyMetrics($userId);
+        $validMetrics = array_values(
+            array_filter($request, fn($pM) => !in_array(null, (array)$pM, true))
+        );
+
+        foreach ($validMetrics as $metrics) {
+            $sortedMetrics[$metrics->name]['id']    = $metrics->id;
+            $sortedMetrics[$metrics->name]['likes'][$metrics->metric_hour]    = $metrics->likes;
+            $sortedMetrics[$metrics->name]['views'][$metrics->metric_hour]    = $metrics->views;
+            $sortedMetrics[$metrics->name]['comments'][$metrics->metric_hour] = $metrics->comments;
+            $sortedMetrics[$metrics->name]['reposts'][$metrics->metric_hour] = $metrics->reposts;
+            $sortedMetrics[$metrics->name]['posts_count'][$metrics->metric_hour] = $metrics->posts;
+            $sortedMetrics[$metrics->name]['audience_engagement'][$metrics->metric_hour] = $metrics->engagement;
+            $sortedMetrics[$metrics->name]['audience_response'][$metrics->metric_hour] = $metrics->response;
+        }
+        return $sortedMetrics;
+    }
+
     public function getMostPosts (int $userId) {
         $request = $this->repository->GetMostPostsMetrics($userId);
         $validMetrics = array_values(
