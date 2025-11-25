@@ -197,6 +197,7 @@ function renderTables(minDate, maxDate, mode) {
 
         const title = document.createElement('h3');
         title.textContent = `Группа: ${name}`;
+        title.style.textAlign = 'center';
         title.style.marginBottom = '10px';
         title.style.fontSize = '18px';
         title.style.fontWeight = '600';
@@ -216,7 +217,7 @@ function renderTables(minDate, maxDate, mode) {
         // console.log(rows);
 
         new Tabulator(`#${tableDiv.id}`, {
-            layout: "fitDataStretch",
+            layout: "fitColumns",
             data: rows,
             columns: columns,
             height: "400px"
@@ -231,7 +232,7 @@ function initColumns (minDate, maxDate, mode) {
     }
 
     let columns = [
-        { title: "Час", field: "hour", frozen: true, width: 180 },
+        { title: "час", field: "hour", headerHozAlign:"center", headerWordWrap:true, vertAlign:"center", hozAlign:"center", frozen: true, width: 90 },
     ];
     
 
@@ -239,12 +240,14 @@ function initColumns (minDate, maxDate, mode) {
         const current = new Date(minDate);
         while (current <= maxDate) {
             const dayName = current.toLocaleString('ru-RU', { weekday: 'short' }); 
-            const dayLabel = `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} (${current.toLocaleDateString()})`;
+            const dayLabel = `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} <br> (${current.toLocaleDateString()})`;
             const weekKey = current.toISOString().split('T')[0]; // формат YYYY-MM-DD
             columns.push({
                 title: dayLabel,
                 field: weekKey, 
                 hozAlign: "center",
+                headerHozAlign: "center",
+                headerWordWrap: true,
                 formatter: "money",
                 formatterParams: { precision: 0 }
             });
@@ -259,12 +262,15 @@ function initColumns (minDate, maxDate, mode) {
             const end = new Date(start);
             end.setDate(end.getDate() + 6); 
 
-            const label = `Неделя ${i} (${start.toLocaleDateString()}–${end.toLocaleDateString()})`;
+            // const label = `${start.toLocaleDateString()}–${end.toLocaleDateString()}`;
+            const label = `${start.toLocaleDateString()}<br>${end.toLocaleDateString()}`;
 
             columns.push({
                 title: label,
                 field: `week_${i}`,
                 hozAlign: "center",
+                headerHozAlign: "center",
+                headerWordWrap: true,
                 formatter: "money",
                 formatterParams: { precision: 0 }
             });

@@ -29,14 +29,14 @@
                 <!-- Блок с аналитикой -->
                 <div class="col-sm-10" id="AnalytiksContainer">
                     
-                    <ul class="nav nav-tabs" id="myTab" role="tablist">
+                    {{-- <ul class="nav nav-tabs" id="myTab" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link p-0 px-4 active " id="wall-tab" data-bs-toggle="tab" data-bs-target="#wall" type="button" role="tab" aria-controls="wall" aria-selected="true"><span>Метрики стены</span></button>
                         </li>
                         <!-- <li class="nav-item" role="presentation">
                             <button class="nav-link p-0 px-4" id="subs-tab" data-bs-toggle="tab" data-bs-target="#subs" type="button" role="tab" aria-controls="subs" aria-selected="false"><span>Метрики пользователей</span></button>
                         </li> -->
-                    </ul>
+                    </ul> --}}
                     
                     <div class="tab-content" id="myTabContent">
                         <!-- метрики стены -->
