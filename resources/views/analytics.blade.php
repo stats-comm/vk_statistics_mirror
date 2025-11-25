@@ -73,16 +73,15 @@
     
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script src=" {{ asset('js/analytics.js') }} "></script>
-    
     <script type="text/javascript">
         window.groups = @json($groups);
-        
         window.HourlyMetrics = @json($HourlyMetrics);       
-        document.getElementById('dateRange').addEventListener('input', function() {
-            const days = this.value;
-            document.getElementById('rangeValue').textContent = `${days} дней`;
-            updateChart(days);
-        });
+        
+        // document.getElementById('dateRange').addEventListener('input', function() {
+        //     const days = this.value;
+        //     document.getElementById('rangeValue').textContent = `${days} дней`;
+        //     updateChart(days);
+        // });
     </script>
 
 @endsection

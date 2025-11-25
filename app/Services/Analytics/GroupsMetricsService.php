@@ -37,15 +37,17 @@ class GroupsMetricsService
         );
 
         foreach ($validMetrics as $metrics) {
-            $sortedMetrics[$metrics->name]['id']    = $metrics->id;
-            $sortedMetrics[$metrics->name]['likes'][$metrics->metric_hour]    = $metrics->likes;
-            $sortedMetrics[$metrics->name]['views'][$metrics->metric_hour]    = $metrics->views;
-            $sortedMetrics[$metrics->name]['comments'][$metrics->metric_hour] = $metrics->comments;
-            $sortedMetrics[$metrics->name]['reposts'][$metrics->metric_hour] = $metrics->reposts;
-            $sortedMetrics[$metrics->name]['posts_count'][$metrics->metric_hour] = $metrics->posts;
-            $sortedMetrics[$metrics->name]['audience_engagement'][$metrics->metric_hour] = $metrics->engagement;
-            $sortedMetrics[$metrics->name]['audience_response'][$metrics->metric_hour] = $metrics->response;
+
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['id']    = $metrics->id;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['likes']    = $metrics->likes;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['views']    = $metrics->views;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['comments'] = $metrics->comments;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['reposts'] = $metrics->reposts;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['posts_count'] = $metrics->posts;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['audience_engagement'] = $metrics->engagement;
+            $sortedMetrics[$metrics->name][$metrics->metric_date][$metrics->metric_hour]['audience_response'] = $metrics->response;
         }
+        
         return $sortedMetrics;
     }
 
