@@ -23,6 +23,7 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         'name',
         'login',
         'email',
+        'gender',
         'password',
         'role_id',
     ];
