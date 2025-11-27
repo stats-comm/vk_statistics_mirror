@@ -19,7 +19,7 @@ use App\Models\ScheduledJobsLog;
 use App\Models\DetailedHourlyMetrics;
 use App\Models\WeeklyMetrics;
 use App\Models\MonthlyMetrics;
-
+use App\Models\NewDetailedHourlyMetrics;
 use Carbon\Carbon;
 use DateTime;
 use NotificationService;
@@ -90,7 +90,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $pinned_post = 0;           
             $offset = 0;
             $nowHour = Date('H');
-                        
+
             $cnt = 0 ;
             $subscribers = $this->get_count_subscribers($user, $groups_data);
             do {
@@ -304,17 +304,33 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 ->where("metric_date", $formattedDate)
                 ->where("metric_hour", $data['metric_hour'])
                 ->first();
+            
             if ($metrics) {
-                $metrics->update([                            
+                NewDetailedHourlyMetrics::Create([
+                        'group_id'    => $data['group_id'],
+                        'metric_date' => $formattedDate,
+                        'metric_hour' => $data['metric_hour'],
+                            
+                        'subscribers' => $data['subscribers'],
                         'posts'       => $data['posts'],
-
+                        
                         'likes'       => $data['likes'],
                         'views'       => $data['views'],
                         'comments'    => $data['comments'],
                         'reposts'     => $data['reposts'],
                         'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
                         'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
-                ]);
+                    ]); 
+                // $metrics->update([                            
+                //         'posts'       => $data['posts'],
+
+                //         'likes'       => $data['likes'],
+                //         'views'       => $data['views'],
+                //         'comments'    => $data['comments'],
+                //         'reposts'     => $data['reposts'],
+                //         'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+                //         'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+                // ]);
             }
             else {
                 DetailedHourlyMetrics::Create(

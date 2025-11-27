@@ -10,6 +10,8 @@ Route::post('/register', [APIAuthController::class, 'register']);
 
 Route::middleware(['auth:sanctum'])->group(function () {
 
+    Route::get('/profile', [APIMetricsController::class, 'profile']);
+
     Route::get('/GetUsersGroups', [APIMetricsController::class, 'GetUsersGroups']);
     Route::get('/GetMetricsUsersGroups', [APIMetricsController::class, 'GetMetricsUsersGroups']);
 

@@ -22,4 +22,5 @@ class APIMetricsController extends BaseController
         $user = auth('sanctum')->user();
         return $this->sendResponse($user->get_metrics_users_groups(), 'успех');
     }
+
 }
