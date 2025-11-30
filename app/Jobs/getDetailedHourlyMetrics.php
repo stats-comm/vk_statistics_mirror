@@ -79,7 +79,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
             // учесть соприкосновение дат начала недели и начала месяца почти невозможно, т.к. не редко это происходит. 
             // значит просто поставить количество дней как разницу текущего дня от даты начала 2 месяца назад. 
             // А агрегированные данные удалять если есит не целостные.
-            $now = Carbon::now();
+            $now = Carbon::now()->setTimezone('Europe/Moscow');;
             $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
             $time_interval_days = abs($now->diffInDays($startOfMonthTwoMonthsAgo)); // Используем абсолютное значение
 
@@ -94,6 +94,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $cnt = 0 ;
             $subscribers = $this->get_count_subscribers($user, $groups_data);
             do {
+
                 $parametrs          = "domain=$this->screen_name&count=100&offset=$offset&v=5.199";
                 $response_posts     = connect_to_vk_api("wall.get", $parametrs, $this->vk_access_token);            
                 $result_posts       = json_decode($response_posts[0]);
@@ -106,16 +107,18 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 foreach ($posts as $now_post) {
                     // Log::info("Post: " . json_encode($now_post));
                     $cnt ++;
+
                     $date_post = Carbon::parse($now_post->date)->setTimezone('Europe/Moscow'); 
-                    $diff = $now->copy()->diff($date_post);
-                    $isActual = ($diff->days < 30 && !$diff->invert);
-                    // Log::info("Is actual: " . ($isActual ? "Yes" : "No"));
+                    
+                    $start_day_now_post = clone $date_post; 
+                    $start_day_now_post->startOfDay(); // Устанавливаем начало дня
+                    $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
+
+                    $diff = $now->diff($date_post);
+                    $isActual = ($diff->days < 30 && $diff->invert);
 
                     $weekStartDate = $date_post->copy()->startOfWeek(Carbon::MONDAY);
                     $weekEndDate = $date_post->copy()->endOfWeek(Carbon::SUNDAY);
-                    
-                    // $isFullWeek = ($weekStartDate->startOfDay()->gte($startOfMonthTwoMonthsAgo->startOfDay()) && $weekEndDate->endOfDay()->lte($now->copy()->endOfDay()));
-                    // Log::info("Is full week: " . ($isFullWeek ? "Yes" : "No"));
 
                     $startMonth = $date_post->startOfMonth()->format('Y-m-d');  
                     
@@ -133,14 +136,11 @@ class getDetailedHourlyMetrics implements ShouldQueue
                         continue;
                     }
                     
-                    $start_day_now_post = clone $date_post; 
-                    $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
-                    $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
                     
                     if ($isActual) {
                         
                         if(!isset($detailedHourlyMetrics[$str_start_day_now_post])) {
-                        $detailedHourlyMetrics[$str_start_day_now_post] = [
+                            $detailedHourlyMetrics[$str_start_day_now_post] = [
                                 "updatet_at"   => $now,
                                 "group_id"     => $this->id_group,
                                 "metrics_date" => $date_post->copy()->startOfDay(),
@@ -161,27 +161,27 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     };
                     
                     // if($isFullWeek) {
-                        $weekKey = $weekStartDate->format('Y-m-d') . '-' . $weekEndDate->format('Y-m-d');
+                    $weekKey = $weekStartDate->format('Y-m-d') . '-' . $weekEndDate->format('Y-m-d');
 
-                        if (!isset($weeklyMetrics[$weekKey])) {
-                            $weeklyMetrics[$weekKey] = [
-                                "updatet_at"   => Carbon::now(),
-                                "group_id"     => $this->id_group,
-                                "week_start"   => $weekStartDate->format('Y-m-d'),
-                                "week_end"     => $weekEndDate->format('Y-m-d'),
-                                "subscribers"  => $subscribers,
-                                "posts"        => 0,
-                                "likes"        => 0,
-                                "reposts"      => 0,
-                                "views"        => 0,
-                                "comments"     => 0,
-                            ];
-                        }
-                        $weeklyMetrics[$weekKey]["posts"]++;
-                        $weeklyMetrics[$weekKey]["likes"] += $now_post->likes->count ?? 0;
-                        $weeklyMetrics[$weekKey]["reposts"] += $now_post->reposts->count ?? 0;
-                        $weeklyMetrics[$weekKey]["views"] += $now_post->views->count ?? 0;
-                        $weeklyMetrics[$weekKey]["comments"] += $now_post->comments->count ?? 0;
+                    if (!isset($weeklyMetrics[$weekKey])) {
+                        $weeklyMetrics[$weekKey] = [
+                            "updatet_at"   => Carbon::now(),
+                            "group_id"     => $this->id_group,
+                            "week_start"   => $weekStartDate->format('Y-m-d'),
+                            "week_end"     => $weekEndDate->format('Y-m-d'),
+                            "subscribers"  => $subscribers,
+                            "posts"        => 0,
+                            "likes"        => 0,
+                            "reposts"      => 0,
+                            "views"        => 0,
+                            "comments"     => 0,
+                        ];
+                    }
+                    $weeklyMetrics[$weekKey]["posts"]++;
+                    $weeklyMetrics[$weekKey]["likes"] += $now_post->likes->count ?? 0;
+                    $weeklyMetrics[$weekKey]["reposts"] += $now_post->reposts->count ?? 0;
+                    $weeklyMetrics[$weekKey]["views"] += $now_post->views->count ?? 0;
+                    $weeklyMetrics[$weekKey]["comments"] += $now_post->comments->count ?? 0;
                     // };
                     
                     if(!isset($monthlyMetrics[$startMonth])) {
@@ -212,7 +212,9 @@ class getDetailedHourlyMetrics implements ShouldQueue
             } while( $pinned_post < 2 );
             
             Log::info("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group);
-
+            
+            
+            dd("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group . "; количество: " . count($detailedHourlyMetrics));
             DB::beginTransaction();
             try {
                 Log::info("DetailedHourlyMetrics count: " . count($detailedHourlyMetrics));

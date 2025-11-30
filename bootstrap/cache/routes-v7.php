@@ -91,7 +91,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::VqFk74atyMoFT7mm',
+            '_route' => 'generated::F4bJ5TdAeAvqGIqb',
           ),
           1 => NULL,
           2 => 
@@ -110,7 +110,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::iidqVMaVIzQlqPQB',
+            '_route' => 'generated::vCEOijizs1MStH0a',
           ),
           1 => NULL,
           2 => 
@@ -129,7 +129,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::YKjTz3TNV0A4huOj',
+            '_route' => 'generated::kICYeGvCQ2GZ5F8q',
           ),
           1 => NULL,
           2 => 
@@ -149,7 +149,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::zQNvHVDtNfzHS68M',
+            '_route' => 'generated::lhZVhqrXWim8g5FE',
           ),
           1 => NULL,
           2 => 
@@ -169,7 +169,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::2k6xvNOt3qBwIJFT',
+            '_route' => 'generated::C2XkcKrk6RJ6S2H0',
           ),
           1 => NULL,
           2 => 
@@ -189,7 +189,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::MdPgVG6jugvt4dw3',
+            '_route' => 'generated::zv63PRWH9ClLk3Cr',
           ),
           1 => NULL,
           2 => 
@@ -248,7 +248,7 @@ app('router')->setCompiledRoutes(
         array (
           0 => 
           array (
-            '_route' => 'generated::5E14D7M1XZq4aQV9',
+            '_route' => 'generated::g6N7ES9Y1Jte2pwm',
           ),
           1 => NULL,
           2 => 
@@ -946,7 +946,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::VqFk74atyMoFT7mm' => 
+    'generated::F4bJ5TdAeAvqGIqb' => 
     array (
       'methods' => 
       array (
@@ -966,7 +966,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::VqFk74atyMoFT7mm',
+        'as' => 'generated::F4bJ5TdAeAvqGIqb',
       ),
       'fallback' => false,
       'defaults' => 
@@ -982,7 +982,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::iidqVMaVIzQlqPQB' => 
+    'generated::vCEOijizs1MStH0a' => 
     array (
       'methods' => 
       array (
@@ -1002,7 +1002,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::iidqVMaVIzQlqPQB',
+        'as' => 'generated::vCEOijizs1MStH0a',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1018,7 +1018,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::YKjTz3TNV0A4huOj' => 
+    'generated::kICYeGvCQ2GZ5F8q' => 
     array (
       'methods' => 
       array (
@@ -1040,7 +1040,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::YKjTz3TNV0A4huOj',
+        'as' => 'generated::kICYeGvCQ2GZ5F8q',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1056,7 +1056,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::zQNvHVDtNfzHS68M' => 
+    'generated::lhZVhqrXWim8g5FE' => 
     array (
       'methods' => 
       array (
@@ -1078,7 +1078,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::zQNvHVDtNfzHS68M',
+        'as' => 'generated::lhZVhqrXWim8g5FE',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1094,7 +1094,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::2k6xvNOt3qBwIJFT' => 
+    'generated::C2XkcKrk6RJ6S2H0' => 
     array (
       'methods' => 
       array (
@@ -1116,7 +1116,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::2k6xvNOt3qBwIJFT',
+        'as' => 'generated::C2XkcKrk6RJ6S2H0',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1132,7 +1132,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::MdPgVG6jugvt4dw3' => 
+    'generated::zv63PRWH9ClLk3Cr' => 
     array (
       'methods' => 
       array (
@@ -1153,7 +1153,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::MdPgVG6jugvt4dw3',
+        'as' => 'generated::zv63PRWH9ClLk3Cr',
       ),
       'fallback' => false,
       'defaults' => 
@@ -1243,7 +1243,7 @@ app('router')->setCompiledRoutes(
       'waitSeconds' => NULL,
       'withTrashed' => false,
     ),
-    'generated::5E14D7M1XZq4aQV9' => 
+    'generated::g6N7ES9Y1Jte2pwm' => 
     array (
       'methods' => 
       array (
@@ -1270,7 +1270,7 @@ app('router')->setCompiledRoutes(
         'where' => 
         array (
         ),
-        'as' => 'generated::5E14D7M1XZq4aQV9',
+        'as' => 'generated::g6N7ES9Y1Jte2pwm',
       ),
       'fallback' => false,
       'defaults' => 
@@ -2238,7 +2238,7 @@ app('router')->setCompiledRoutes(
         'uses' => 'O:55:"Laravel\\SerializableClosure\\UnsignedSerializableClosure":1:{s:12:"serializable";O:46:"Laravel\\SerializableClosure\\Serializers\\Native":5:{s:3:"use";a:0:{}s:8:"function";s:195:"function (string $token, \\Illuminate\\Http\\Request $request) {
         $email = $request->query(\'email\');
         return \\view(\'auth.reset-password\', [\'token\' => $token, \'email\' => $email]);
-    }";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000005e00000000000000000";}}',
+    }";s:5:"scope";s:37:"Illuminate\\Routing\\RouteFileRegistrar";s:4:"this";N;s:4:"self";s:32:"00000000000005940000000000000000";}}',
         'namespace' => NULL,
         'prefix' => '',
         'where' => 
