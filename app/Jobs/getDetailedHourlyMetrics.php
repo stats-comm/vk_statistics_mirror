@@ -300,12 +300,12 @@ class getDetailedHourlyMetrics implements ShouldQueue
             $now_date = new DateTime($date);
             $formattedDate = $now_date->format('Y-m-d');
 
-            $metrics = DetailedHourlyMetrics::where('group_id', $data['group_id'])
-                ->where("metric_date", $formattedDate)
-                ->where("metric_hour", $data['metric_hour'])
-                ->first();
+            // $metrics = DetailedHourlyMetrics::where('group_id', $data['group_id'])
+            //     ->where("metric_date", $formattedDate)
+            //     ->where("metric_hour", $data['metric_hour'])
+            //     ->first();
             
-            if ($metrics) {
+            // if ($metrics) {
                 NewDetailedHourlyMetrics::Create([
                         'group_id'    => $data['group_id'],
                         'metric_date' => $formattedDate,
@@ -331,26 +331,25 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 //         'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
                 //         'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
                 // ]);
-            }
-            else {
-                DetailedHourlyMetrics::Create(
-                    [
-                        'group_id'    => $data['group_id'],
-                        'metric_date' => $formattedDate,
-                        'metric_hour' => $data['metric_hour'],
+            // } else {
+            //     DetailedHourlyMetrics::Create(
+            //         [
+            //             'group_id'    => $data['group_id'],
+            //             'metric_date' => $formattedDate,
+            //             'metric_hour' => $data['metric_hour'],
                             
-                        'subscribers' => $data['subscribers'],
-                        'posts'       => $data['posts'],
+            //             'subscribers' => $data['subscribers'],
+            //             'posts'       => $data['posts'],
                         
-                        'likes'       => $data['likes'],
-                        'views'       => $data['views'],
-                        'comments'    => $data['comments'],
-                        'reposts'     => $data['reposts'],
-                        'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
-                        'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
-                    ]
-                );    
-            }
+            //             'likes'       => $data['likes'],
+            //             'views'       => $data['views'],
+            //             'comments'    => $data['comments'],
+            //             'reposts'     => $data['reposts'],
+            //             'engagement'  => $data['subscribers'] == 0 ? 0 : round($data['views'] / $data['subscribers'], 10),
+            //             'response'    => $data['views'] == 0 ? 0 : round(($data['likes'] + $data['comments'] + $data['reposts']) / $data['views'], 10),
+            //         ]
+            //     );    
+            // }
         }
     }
 
