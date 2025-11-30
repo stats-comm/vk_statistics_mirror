@@ -50,11 +50,16 @@ class APIAuthController extends BaseController
     {
         $validator = Validator::make($request->all(), [
             'email' => 'required|email|unique:users,email',
+            'gender' => 'required|in:male,female',
             'password' => 'required|string|min:6|confirmed|regex:/^\S*$/'
         ], [
             'email.required' => 'Поле Email обязательно для заполнения.',
             'email.email' => 'Введите корректный адрес электронной почты.',
             'email.unique' => 'Этот адрес электронной почты уже зарегистрирован.',
+            
+            'gender.required' => 'Поле gender обязательно для передачи.',
+            'gender.in' => 'Возможные варианты: male или female',
+
             'password.required' => 'Поле Пароль обязательно для заполнения.',
             'password.min' => 'Пароль должен содержать минимум 6 символов.',
             'password.confirmed' => 'Пароли не совпадают.',
@@ -65,10 +70,11 @@ class APIAuthController extends BaseController
         }
 
         $user = User::create([
-            'name' => $request->login,
-            'login' => $request->login,
-            'email' => $request->login,
-            'role_id' => $request->rate,
+            'name' => $request->email,
+            'login' => $request->email,
+            'email' => $request->email,
+            'gender' => $request->gender,
+            'role_id' => 3,
             'password' => Hash::make($request->password)
         ]);
 
