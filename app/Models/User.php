@@ -15,10 +15,6 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
 {
     use HasApiTokens, HasFactory, Notifiable, \Illuminate\Auth\Passwords\CanResetPassword;
 
-    /**
-     * The attributes that are mass assignable.
-     *
-     */
     protected $fillable = [
         'name',
         'login',
@@ -28,19 +24,11 @@ class User extends Authenticatable implements MustVerifyEmail, CanResetPassword
         'role_id',
     ];
 
-    /**
-     * The attributes that should be hidden for serialization.
-     *
-     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
-    /**
-     * The attributes that should be cast.
-     *
-     */
     protected $casts = [
         'email_verified_at' => 'datetime',
     ];

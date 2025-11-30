@@ -36,10 +36,9 @@ class SendQueueForCollection extends Command
         foreach ($shedule_tasks as $task) {
             $time_start_task = $task->shedule_for;
             $shedule_for = Carbon::parse($time_start_task);
-            // $need_time = abs($now->diffInMinutes($shedule_for)) <= 5;
-            $difMin = $now->diffInMinutes($shedule_for);
-            $need_time = 1 <= $difMin && $difMin <= 20;
-
+            $difMin = $now->diffInMinutes($shedule_for, false);
+            $need_time = 0 <= $difMin && $difMin <= 20;
+            
             if (!$need_time) {
                 continue;
             }
