@@ -212,9 +212,9 @@ class getDetailedHourlyMetrics implements ShouldQueue
             } while( $pinned_post < 2 );
             
             Log::info("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group);
+            // dd("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group . "; количество: " . count($detailedHourlyMetrics));
             
             
-            dd("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group . "; количество: " . count($detailedHourlyMetrics));
             DB::beginTransaction();
             try {
                 Log::info("DetailedHourlyMetrics count: " . count($detailedHourlyMetrics));

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class NewDetailedHourlyMetrics extends Model
 {
     use HasFactory;
-    protected $table = 'new_detailed_hourly_metrics';
+    protected $table = 'new_detiled_hourly_metrics';
 
     protected $fillable = [
         'group_id',
