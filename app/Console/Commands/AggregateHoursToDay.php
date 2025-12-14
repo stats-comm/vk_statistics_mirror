@@ -19,7 +19,9 @@ class AggregateHoursToDay extends Command
     public function handle()
     {
         try {
-
+            dump("Запуск переливания метрик");
+            Log::info("Запуск переливания метрик");
+            
             DB::transaction(function () {
                 $newMetrics = NewDetailedHourlyMetrics::cursor();
 
@@ -80,9 +82,12 @@ class AggregateHoursToDay extends Command
 
         } catch (\Exception $e) {
             Log::error("Ошибка в команде AggregateHoursToDay: " . $e->getMessage());
-            $this->error("Произошла ошибка: " . $e->getMessage());
-            return 0; 
+            $this->error("Произошла ошибка: " . $e->getMessage()); 
         }
+        
+        dump("Переливание метрик завершено");
+        Log::info("Переливание метрик завершено");
+        
         return 0;
     }
 }

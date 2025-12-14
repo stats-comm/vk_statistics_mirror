@@ -36,7 +36,7 @@ class NotificationService
             ->exists();
 
         if ($exists) {
-            Log::info("Уведомление уже существует, повторно не отправляем.");
+            // Log::info("Уведомление уже существует, повторно не отправляем.");
         } else {
             Log::info("Отправляем новое уведомление: " . json_encode($data));
             $notifiable->notify($notification);

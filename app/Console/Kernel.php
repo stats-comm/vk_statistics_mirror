@@ -14,7 +14,7 @@ class Kernel extends ConsoleKernel
         $schedule->command("schedule:generate-schedule")->everyMinute();    // генерируем, а также проверяем наличие заявок к обновлению на сегодня - завтра
         $schedule->command("schedule:send-queue-for-collection")->everyMinute()->withoutOverlapping();  // отправка задачи (на основе заявки) к обновлению
 
-        $schedule->command("schedule:aggregate-hours-to-day")->dailyAt('01^00');
+        $schedule->command("schedule:aggregate-hours-to-day")->dailyAt('01:00');
 
         $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');
         $schedule->command('schedule:deleting_old_metrics_posts')->dailyAt('00:00');
