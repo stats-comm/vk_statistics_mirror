@@ -18,7 +18,7 @@ class GroupsRepository
                 MAX(mm.subscribers) as subscribers,
                 MAX(mm.subscribers) - MIN(mm.subscribers) as subscribersGrowth, 
                 SUM(mm.posts) as posts, 
-                mm.updated_at
+                MAX(mm.updated_at) as updated_at
 
             FROM users_groups ug
                 LEFT JOIN `groups` g 
@@ -29,9 +29,8 @@ class GroupsRepository
             GROUP BY
                 g.id,
                 g.name,
-                g.link,
-                mm.updated_at
-        ", [$userId]);
+                g.link
+            ", [$userId]);
         
         // return DB::select("
         //     SELECT 

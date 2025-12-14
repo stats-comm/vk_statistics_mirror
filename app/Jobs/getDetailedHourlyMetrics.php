@@ -214,7 +214,6 @@ class getDetailedHourlyMetrics implements ShouldQueue
             Log::info("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group);
             // dd("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group . "; количество: " . count($detailedHourlyMetrics));
             
-            
             DB::beginTransaction();
             try {
                 Log::info("DetailedHourlyMetrics count: " . count($detailedHourlyMetrics));
