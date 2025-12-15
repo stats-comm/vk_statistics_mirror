@@ -237,8 +237,20 @@ function renderTables(minDate, maxDate, mode) {
             layout: "fitColumns",
             data: rows,
             columns: columns,
-            height: "400px"
+            autoResize: true,
+            // height: "400px"
         });    
+        
+        setTimeout(() => {
+            const rowHeight = 28; 
+            const headerHeight = 50; 
+            const tableElement = document.querySelector(`#${tableDiv.id} .tabulator`);
+            if (tableElement) {
+                const tableHeight = rowHeight * rows.length + headerHeight;
+                tableElement.style.height = `${tableHeight}px`;
+                table.setHeight(`${tableHeight}px`);
+            }
+        }, 100);
     });
 
 }
