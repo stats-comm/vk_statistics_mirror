@@ -1,25 +1,17 @@
 <?php return array (
-  'concurrency' => 
-  array (
-    'default' => 'process',
-  ),
   'app' => 
   array (
     'name' => 'Laravel',
     'env' => 'local',
     'debug' => true,
     'url' => 'http://localhost',
-    'frontend_url' => 'http://localhost:3000',
     'asset_url' => '/',
     'timezone' => 'Europe/Moscow',
     'locale' => 'ru',
     'fallback_locale' => 'ru',
     'faker_locale' => 'ru_RU',
-    'cipher' => 'AES-256-CBC',
     'key' => 'base64:Y5wbjZ7jjp7aPP6KciAyeynZZDyJvm0SLGurZ0hqmWY=',
-    'previous_keys' => 
-    array (
-    ),
+    'cipher' => 'AES-256-CBC',
     'maintenance' => 
     array (
       'driver' => 'file',
@@ -61,14 +53,11 @@
       'Arr' => 'Illuminate\\Support\\Arr',
       'Artisan' => 'Illuminate\\Support\\Facades\\Artisan',
       'Auth' => 'Illuminate\\Support\\Facades\\Auth',
-      'Benchmark' => 'Illuminate\\Support\\Benchmark',
       'Blade' => 'Illuminate\\Support\\Facades\\Blade',
       'Broadcast' => 'Illuminate\\Support\\Facades\\Broadcast',
       'Bus' => 'Illuminate\\Support\\Facades\\Bus',
       'Cache' => 'Illuminate\\Support\\Facades\\Cache',
-      'Concurrency' => 'Illuminate\\Support\\Facades\\Concurrency',
       'Config' => 'Illuminate\\Support\\Facades\\Config',
-      'Context' => 'Illuminate\\Support\\Facades\\Context',
       'Cookie' => 'Illuminate\\Support\\Facades\\Cookie',
       'Crypt' => 'Illuminate\\Support\\Facades\\Crypt',
       'Date' => 'Illuminate\\Support\\Facades\\Date',
@@ -93,13 +82,11 @@
       'Request' => 'Illuminate\\Support\\Facades\\Request',
       'Response' => 'Illuminate\\Support\\Facades\\Response',
       'Route' => 'Illuminate\\Support\\Facades\\Route',
-      'Schedule' => 'Illuminate\\Support\\Facades\\Schedule',
       'Schema' => 'Illuminate\\Support\\Facades\\Schema',
       'Session' => 'Illuminate\\Support\\Facades\\Session',
       'Storage' => 'Illuminate\\Support\\Facades\\Storage',
       'Str' => 'Illuminate\\Support\\Str',
       'URL' => 'Illuminate\\Support\\Facades\\URL',
-      'Uri' => 'Illuminate\\Support\\Uri',
       'Validator' => 'Illuminate\\Support\\Facades\\Validator',
       'View' => 'Illuminate\\Support\\Facades\\View',
       'Vite' => 'Illuminate\\Support\\Facades\\Vite',
@@ -151,23 +138,6 @@
     'default' => 'database',
     'connections' => 
     array (
-      'reverb' => 
-      array (
-        'driver' => 'reverb',
-        'key' => NULL,
-        'secret' => NULL,
-        'app_id' => NULL,
-        'options' => 
-        array (
-          'host' => NULL,
-          'port' => 443,
-          'scheme' => 'https',
-          'useTLS' => true,
-        ),
-        'client_options' => 
-        array (
-        ),
-      ),
       'pusher' => 
       array (
         'driver' => 'pusher',
@@ -191,19 +161,19 @@
         'driver' => 'ably',
         'key' => NULL,
       ),
-      'log' => 
-      array (
-        'driver' => 'log',
-        'path' => 'C:\\projects\\vk_statistics\\storage\\logs/laravel-broadcasting.log',
-      ),
-      'null' => 
-      array (
-        'driver' => 'null',
-      ),
       'redis' => 
       array (
         'driver' => 'redis',
         'connection' => 'default',
+      ),
+      'log' => 
+      array (
+        'driver' => 'log',
+        'path' => 'C:\\OSPanel\\home\\sp_analis\\storage\\logs/laravel-broadcasting.log',
+      ),
+      'null' => 
+      array (
+        'driver' => 'null',
       ),
     ),
   ),
@@ -212,6 +182,10 @@
     'default' => 'file',
     'stores' => 
     array (
+      'apc' => 
+      array (
+        'driver' => 'apc',
+      ),
       'array' => 
       array (
         'driver' => 'array',
@@ -227,7 +201,7 @@
       'file' => 
       array (
         'driver' => 'file',
-        'path' => 'C:\\projects\\vk_statistics\\storage\\framework/cache/data',
+        'path' => 'C:\\OSPanel\\home\\sp_analis\\storage\\framework/cache/data',
       ),
       'memcached' => 
       array (
@@ -270,10 +244,6 @@
       array (
         'driver' => 'octane',
       ),
-      'apc' => 
-      array (
-        'driver' => 'apc',
-      ),
     ),
     'prefix' => 'laravel_cache_',
   ),
@@ -314,7 +284,7 @@
       array (
         'driver' => 'sqlite',
         'url' => NULL,
-        'database' => 'shadrim9_test',
+        'database' => 'shadrim9_vk_sc',
         'prefix' => '',
         'foreign_key_constraints' => true,
       ),
@@ -324,8 +294,8 @@
         'url' => NULL,
         'host' => 'shadrim9.beget.tech',
         'port' => '3306',
-        'database' => 'shadrim9_test',
-        'username' => 'shadrim9_test',
+        'database' => 'shadrim9_vk_sc',
+        'username' => 'shadrim9_vk_sc',
         'password' => 'Aaa-slosno0312',
         'unix_socket' => '',
         'charset' => 'utf8mb4',
@@ -341,34 +311,14 @@
           1002 => 'SET SESSION wait_timeout=28800',
         ),
       ),
-      'mariadb' => 
-      array (
-        'driver' => 'mariadb',
-        'url' => NULL,
-        'host' => 'shadrim9.beget.tech',
-        'port' => '3306',
-        'database' => 'shadrim9_test',
-        'username' => 'shadrim9_test',
-        'password' => 'Aaa-slosno0312',
-        'unix_socket' => '',
-        'charset' => 'utf8mb4',
-        'collation' => 'utf8mb4_unicode_ci',
-        'prefix' => '',
-        'prefix_indexes' => true,
-        'strict' => true,
-        'engine' => NULL,
-        'options' => 
-        array (
-        ),
-      ),
       'pgsql' => 
       array (
         'driver' => 'pgsql',
         'url' => NULL,
         'host' => 'shadrim9.beget.tech',
         'port' => '3306',
-        'database' => 'shadrim9_test',
-        'username' => 'shadrim9_test',
+        'database' => 'shadrim9_vk_sc',
+        'username' => 'shadrim9_vk_sc',
         'password' => 'Aaa-slosno0312',
         'charset' => 'utf8',
         'prefix' => '',
@@ -382,8 +332,8 @@
         'url' => NULL,
         'host' => 'shadrim9.beget.tech',
         'port' => '3306',
-        'database' => 'shadrim9_test',
-        'username' => 'shadrim9_test',
+        'database' => 'shadrim9_vk_sc',
+        'username' => 'shadrim9_vk_sc',
         'password' => 'Aaa-slosno0312',
         'charset' => 'utf8',
         'prefix' => '',
@@ -427,13 +377,13 @@
       'local' => 
       array (
         'driver' => 'local',
-        'root' => 'C:\\projects\\vk_statistics\\storage\\app',
+        'root' => 'C:\\OSPanel\\home\\sp_analis\\storage\\app',
         'throw' => false,
       ),
       'public' => 
       array (
         'driver' => 'local',
-        'root' => 'C:\\projects\\vk_statistics\\storage\\app/public',
+        'root' => 'C:\\OSPanel\\home\\sp_analis\\storage\\app/public',
         'url' => 'http://localhost/storage',
         'visibility' => 'public',
         'throw' => false,
@@ -453,8 +403,8 @@
     ),
     'links' => 
     array (
-      'C:\\projects\\vk_statistics\\public\\storage' => 'C:\\projects\\vk_statistics\\storage\\app/public',
-      'C:\\projects\\vk_statistics\\public_html' => 'C:\\projects\\vk_statistics\\public',
+      'C:\\OSPanel\\home\\sp_analis\\public\\storage' => 'C:\\OSPanel\\home\\sp_analis\\storage\\app/public',
+      'C:\\OSPanel\\home\\sp_analis\\public_html' => 'C:\\OSPanel\\home\\sp_analis\\public',
     ),
   ),
   'hashing' => 
@@ -470,7 +420,6 @@
       'threads' => 1,
       'time' => 4,
     ),
-    'rehash_on_login' => true,
   ),
   'logging' => 
   array (
@@ -494,13 +443,13 @@
       'single' => 
       array (
         'driver' => 'single',
-        'path' => 'C:\\projects\\vk_statistics\\storage\\logs/laravel.log',
+        'path' => 'C:\\OSPanel\\home\\sp_analis\\storage\\logs/laravel.log',
         'level' => 'debug',
       ),
       'daily' => 
       array (
         'driver' => 'daily',
-        'path' => 'C:\\projects\\vk_statistics\\storage\\logs/laravel.log',
+        'path' => 'C:\\OSPanel\\home\\sp_analis\\storage\\logs/laravel.log',
         'level' => 'debug',
         'days' => 14,
       ),
@@ -552,7 +501,7 @@
       ),
       'emergency' => 
       array (
-        'path' => 'C:\\projects\\vk_statistics\\storage\\logs/laravel.log',
+        'path' => 'C:\\OSPanel\\home\\sp_analis\\storage\\logs/laravel.log',
       ),
     ),
   ),
@@ -576,13 +525,13 @@
       array (
         'transport' => 'ses',
       ),
+      'mailgun' => 
+      array (
+        'transport' => 'mailgun',
+      ),
       'postmark' => 
       array (
         'transport' => 'postmark',
-      ),
-      'resend' => 
-      array (
-        'transport' => 'resend',
       ),
       'sendmail' => 
       array (
@@ -607,20 +556,6 @@
           1 => 'log',
         ),
       ),
-      'roundrobin' => 
-      array (
-        'transport' => 'roundrobin',
-        'mailers' => 
-        array (
-          0 => 'ses',
-          1 => 'postmark',
-        ),
-        'retry_after' => 60,
-      ),
-      'mailgun' => 
-      array (
-        'transport' => 'mailgun',
-      ),
     ),
     'from' => 
     array (
@@ -632,13 +567,13 @@
       'theme' => 'default',
       'paths' => 
       array (
-        0 => 'C:\\projects\\vk_statistics\\resources\\views/vendor/mail',
+        0 => 'C:\\OSPanel\\home\\sp_analis\\resources\\views/vendor/mail',
       ),
     ),
   ),
   'queue' => 
   array (
-    'default' => 'sync',
+    'default' => 'database',
     'connections' => 
     array (
       'sync' => 
@@ -683,11 +618,6 @@
         'after_commit' => false,
       ),
     ),
-    'batching' => 
-    array (
-      'database' => 'mysql',
-      'table' => 'job_batches',
-    ),
     'failed' => 
     array (
       'driver' => 'database-uuids',
@@ -720,34 +650,22 @@
   ),
   'services' => 
   array (
-    'postmark' => 
-    array (
-      'token' => NULL,
-    ),
-    'resend' => 
-    array (
-      'key' => NULL,
-    ),
-    'ses' => 
-    array (
-      'key' => '',
-      'secret' => '',
-      'region' => 'us-east-1',
-    ),
-    'slack' => 
-    array (
-      'notifications' => 
-      array (
-        'bot_user_oauth_token' => NULL,
-        'channel' => NULL,
-      ),
-    ),
     'mailgun' => 
     array (
       'domain' => NULL,
       'secret' => NULL,
       'endpoint' => 'api.mailgun.net',
       'scheme' => 'https',
+    ),
+    'postmark' => 
+    array (
+      'token' => NULL,
+    ),
+    'ses' => 
+    array (
+      'key' => '',
+      'secret' => '',
+      'region' => 'us-east-1',
     ),
   ),
   'session' => 
@@ -756,7 +674,7 @@
     'lifetime' => '120',
     'expire_on_close' => true,
     'encrypt' => false,
-    'files' => 'C:\\projects\\vk_statistics\\storage\\framework/sessions',
+    'files' => 'C:\\OSPanel\\home\\sp_analis\\storage\\framework/sessions',
     'connection' => NULL,
     'table' => 'sessions',
     'store' => NULL,
@@ -771,15 +689,14 @@
     'secure' => NULL,
     'http_only' => true,
     'same_site' => 'lax',
-    'partitioned' => false,
   ),
   'view' => 
   array (
     'paths' => 
     array (
-      0 => 'C:\\projects\\vk_statistics\\resources\\views',
+      0 => 'C:\\OSPanel\\home\\sp_analis\\resources\\views',
     ),
-    'compiled' => 'C:\\projects\\vk_statistics\\storage\\framework\\views',
+    'compiled' => 'C:\\OSPanel\\home\\sp_analis\\storage\\framework\\views',
   ),
   'flare' => 
   array (
@@ -865,7 +782,7 @@
     array (
     ),
     'enable_runnable_solutions' => NULL,
-    'remote_sites_path' => 'C:\\projects\\vk_statistics',
+    'remote_sites_path' => 'C:\\OSPanel\\home\\sp_analis',
     'local_sites_path' => '',
     'housekeeping_endpoint_prefix' => '_ignition',
     'settings_file_path' => '',

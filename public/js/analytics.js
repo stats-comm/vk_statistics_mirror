@@ -77,7 +77,17 @@ window.get_metrics = function get_metrics(button) {
     }
 
     const colors = getDistinctColors(series.length);    
+    // CreateStaked_linear_chart(series, colors);
+
+    let minDate = new Date(Math.min(...series.flatMap(s => s.data.map(d => new Date(d.x)))));
+    let maxDate = new Date(Math.max(...series.flatMap(s => s.data.map(d => new Date(d.x)))));
+
+    const diffDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
+    let mode = diffDays <= 7 ? 'daily' : 'weekly';
+
     CreateStaked_linear_chart(series, colors);
+    renderTables(minDate, maxDate, mode);
+
 }
 
 function CreateStaked_linear_chart (series, colors) {
@@ -248,8 +258,9 @@ function initColumns (minDate, maxDate, mode) {
                 hozAlign: "center",
                 headerHozAlign: "center",
                 headerWordWrap: true,
-                formatter: "money",
-                formatterParams: { precision: 0 }
+                // formatter: "money",
+                formatter: customFormatter,
+                // formatterParams: { precision: 0 }
             });
 
             current.setDate(current.getDate() + 1);
@@ -271,8 +282,9 @@ function initColumns (minDate, maxDate, mode) {
                 hozAlign: "center",
                 headerHozAlign: "center",
                 headerWordWrap: true,
-                formatter: "money",
-                formatterParams: { precision: 0 }
+                // formatter: "money",
+                formatter: customFormatter,
+                // formatterParams: { precision: 0 }
             });
 
             start.setDate(start.getDate() + 7);
@@ -344,11 +356,15 @@ function initRows (filteredData, minDate, maxDate, mode) {
     }
 
     // Преобразование данных для Tabulator
-    const tabulatorData = hoursData.map(hourData => {
+    const tabulatorData = hoursData.map((hourData, index ) => {
         const row = { hour: hourData.hour + 1 }; // Часы с 1 до 24
         for (const key in hourData) {
             if (hourData.hasOwnProperty(key) && key !== 'hour') {
                 row[key] = hourData[key];
+                if (index > 0) {
+                   const previousKeyValue = hoursData[index - 1][key];
+                    row['previous_' + key] = previousKeyValue;
+                }
             }
         }
         return row;
@@ -356,6 +372,30 @@ function initRows (filteredData, minDate, maxDate, mode) {
 
     return tabulatorData;
 }
+
+
+function customFormatter(cell) {
+    const value = cell.getValue();
+    const previousValue = cell.getRow().getData()['previous_' + cell.getField()];
+
+    if (previousValue === undefined) {
+        return value;
+    }
+
+    const percentageChange = ((value - previousValue) / previousValue) * 100;
+    const color = percentageChange >= 0 ? 'green' : 'red';
+    const position = percentageChange >= 0 ? '+' : '-';
+    return `
+        <div style="display: flex; justify-content: center; align-items: center;">
+            <span style="color: black;">${value}</span>
+            <span style="color: ${color}; font-size: 0.8em; margin-left: 5px;">
+                ${position}${ Math.abs(percentageChange.toFixed(2))}%
+            </span>
+        </div>
+    `;
+}
+
+
 
 function createMostPopularPosts (minDate, maxDate) {
     const allPoints = chart.w.config.series.flatMap(serie =>
