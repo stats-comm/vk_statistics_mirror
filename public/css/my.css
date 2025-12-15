@@ -337,10 +337,16 @@ line {
     /* background-color: var(--main-bg-color);
     color: var(--text-color);
     border-color: var(--text-color); */
-    color: var(--main-bg-color);
+    /* color: var(--main-bg-color);
     background-color: var(--text-color);
-    border-color: var(--text-color);
+    border-color: var(--text-color); */
 
+    background-color: rgba(255, 255, 255, 0.2);
+    color: var(--text-color);
+
+    border-color: var(--text-color);
+    border-radius: 10px;
+  
 }
 
 .list-group h5 {
@@ -352,6 +358,12 @@ line {
     color: var(--text-color);
     background-color: rgba(var(--thrid-bg-color-rgb), 0);
     border: none;
+}
+
+.list-group-item.list-group-item-action:hover {
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
+    border-color: var(--text-color);
 }
 
 .list-group-item.list-group-item-action.active {
