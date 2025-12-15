@@ -61,6 +61,13 @@ function toggleActive(button) {
 
 window.get_metrics = function get_metrics(button) {
     typeMetric = button.value;
+    const metricButtons = document.querySelectorAll('.metric-btn');
+
+    metricButtons.forEach(button => {
+        button.classList.remove('active');
+    });
+    button.classList.add('active');
+    
 
     const series = [...SelectedGroups.entries()].map(([group, records]) => ({
         name: group,
