@@ -19,9 +19,11 @@
         {{-- <li class="nav-item" role="presentation">
             <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button" role="tab" aria-controls="schedule" aria-selected="false"><span>Расписание</span></button>
         </li> --}}
-        <li class="nav-item" role="presentation">
-            <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false"><span>История обновления</span></button>
-        </li>
+        @if ($role_id == 2)
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false"><span>История обновления</span></button>
+            </li>
+        @endif
     </ul>
 
     <div class="tab-content mt-3" id="myTabContent">
@@ -237,44 +239,46 @@
                 @endif
             </section>
         </div> --}}
-
-        <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
-            <section class="row mt-4">   
-                    @if ((count($ScheduledJobsLog) == 0)) 
-                        <div class="alert alert-info">
-                            обновлений еще не было
-                        </div>
-                    @else 
-                        
-                        <div class="table-responsive" style="min-height: 700px;">
-                            <table class="table table-striped table-hover transparent-table">
-                                <thead class="table-sm">
-                                    <tr>
-                                        <th scope="col" class="text-center align-middle" style="border-left: hidden;">ид</th>
-                                        <th scope="col" class="text-center align-middle group-name">группа</th>
-                                        <th scope="col" class="text-center align-middle">обновление к</th>
-                                        <th scope="col" class="text-center align-middle">запись задания обновлена</th>
-                                        <th scope="col" class="text-center align-middle">комментарий фонового обработчика</th>
-
-                                    </tr>
-                                </thead>
-                                <tbody> 
-                                    @foreach($ScheduledJobsLog as $Schedule)
+        @if ($role_id == 2)
+            <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
+                <section class="row mt-4">   
+                        @if ((count($ScheduledJobsLog) == 0)) 
+                            <div class="alert alert-info">
+                                обновлений еще не было
+                            </div>
+                        @else 
+                            
+                            <div class="table-responsive" style="min-height: 700px;">
+                                <table class="table table-striped table-hover transparent-table">
+                                    <thead class="table-sm">
                                         <tr>
-                                            <th scope="row">{{ $Schedule['id'] }}</th>
-                                            <td class="group-name-cell"> <a target="_blank"  href="{{ $Schedule['link'] }}">{{ $Schedule['name'] }}</a> </td>
-                                            <td class="text-center">{{ $Schedule['user_shedule_for'] }}</td>
-                                            <td class="text-center">{{ $Schedule['user_updated_at'] }}</td>
-                                            <td class="text-center">{{ $Schedule['comment'] }}</td>
+                                            <th scope="col" class="text-center align-middle" style="border-left: hidden;">ид</th>
+                                            <th scope="col" class="text-center align-middle group-name">группа</th>
+                                            <th scope="col" class="text-center align-middle">обновление к</th>
+                                            <th scope="col" class="text-center align-middle">запись задания обновлена</th>
+                                            <th scope="col" class="text-center align-middle">комментарий фонового обработчика</th>
 
                                         </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    @endif
-            </section>
-        </div>
+                                    </thead>
+                                    <tbody> 
+                                        @foreach($ScheduledJobsLog as $Schedule)
+                                            <tr>
+                                                <th scope="row">{{ $Schedule['id'] }}</th>
+                                                <td class="group-name-cell"> <a target="_blank"  href="{{ $Schedule['link'] }}">{{ $Schedule['name'] }}</a> </td>
+                                                <td class="text-center">{{ $Schedule['user_shedule_for'] }}</td>
+                                                <td class="text-center">{{ $Schedule['user_updated_at'] }}</td>
+                                                <td class="text-center">{{ $Schedule['comment'] }}</td>
+
+                                            </tr>
+                                        @endforeach
+                                    </tbody>
+                                </table>
+                            </div>
+                        @endif
+                </section>
+            </div>    
+        @endif
+        
     </div>
 </section>
 

@@ -15,7 +15,8 @@ storage/logs
 /storage/*.key
 /vendor
 .env
-env.txt
+.env_double.txt
+.env.txt
 .env.backup
 .env.production
 Homestead.json

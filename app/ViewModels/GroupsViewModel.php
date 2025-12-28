@@ -21,6 +21,7 @@ class GroupsViewModel
     public function toArray() {
         return [
             'selected_timezone'     => $this->user->timezone,
+            'role_id'               => $this->user->role_id,
             'allowed_refresh_rate'  => $this->user->get_allowed_refresh_rate(),
             "allowed_number_days"   => $this->user->get_allowed_number_days(),
             
