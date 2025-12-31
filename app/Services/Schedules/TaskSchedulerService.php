@@ -43,7 +43,7 @@ class TaskSchedulerService
                 }
                 $key = "{$group->user_id}_{$group->group_id}_{$shedule_for}";
                 if (!isset($plannedTasks[$key])) {
-                    logger("Создаю задачу: user={$group->user_id}, group={$group->group_id}, time={$shedule_for}");
+                    // logger("Создаю задачу: user={$group->user_id}, group={$group->group_id}, time={$shedule_for}");
                     dump("Создаю задачу: user={$group->user_id}, group={$group->group_id}, time={$shedule_for}");
 
                     DB::table('scheduled_jobs_log')->insert([
@@ -55,7 +55,7 @@ class TaskSchedulerService
                         'comment' => "создана автообновлением",
                         'updated_at' => now(),                        
                     ]);
-                    logger("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
+                    // logger("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
                     dump("предопределена задача пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
                 } else{
                     // logger("задача есть пользователь: {$group->user_id}; группа: {$group->group_id}; время: {$shedule_for}.");
