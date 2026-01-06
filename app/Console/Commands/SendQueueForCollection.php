@@ -16,7 +16,8 @@ use App\Jobs\getDetailedHourlyMetrics;
 
 use App\Models\ScheduledJobsLog;
 
-
+use App\Services\Observability\TelegramNotifier;
+use App\Services\Observability\LogLevel;
 
 class SendQueueForCollection extends Command
 {
@@ -26,7 +27,9 @@ class SendQueueForCollection extends Command
     protected $description = 'Command description';
 
     // берем заявку к обновлению и ставим задачу к обновлению
-    public function handle()
+    public function handle(
+        TelegramNotifier $notifier
+    )
     {
         $start_now_day = Carbon::now()->startOfDay();
         $now = Carbon::now();
@@ -37,7 +40,7 @@ class SendQueueForCollection extends Command
             $time_start_task = $task->shedule_for;
             $shedule_for = Carbon::parse($time_start_task);
             $difMin = $now->diffInMinutes($shedule_for, false);
-            $need_time = 0 <= $difMin && $difMin <= 20;
+            $need_time = 0 <= $difMin && $difMin <= 5;
             
             if (!$need_time) {
                 continue;
@@ -69,6 +72,11 @@ class SendQueueForCollection extends Command
 
             $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
             logger("ставлю задачу по расписанию $id_group ко $shedule_for");
+            $notifier->notify(
+                LogLevel::CRITICAL,
+               'Ошибка в команде AggregateHoursToDay',
+               ['lvl' => 'AggregateHoursToDay', "shedule_for" => $shedule_for, "time_start_task" => $time_start_task],
+            );
         }
     }
 }

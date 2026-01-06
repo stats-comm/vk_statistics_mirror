@@ -9,19 +9,22 @@ use Illuminate\Support\Facades\DB;
 use App\Models\DetailedHourlyMetrics;
 use App\Models\NewDetailedHourlyMetrics;
 
+use App\Services\Observability\TelegramNotifier;
+use App\Services\Observability\LogLevel;
+
 class AggregateHoursToDay extends Command
 {
 
     protected $signature = 'schedule:aggregate-hours-to-day';
-
     protected $description = 'Command description';
 
-    public function handle()
+    public function handle(
+        TelegramNotifier $notifier
+    )
     {
+        dump("Запуск переливания метрик");
+        Log::info("Запуск переливания метрик");
         try {
-            dump("Запуск переливания метрик");
-            Log::info("Запуск переливания метрик");
-            
             DB::transaction(function () {
                 $newMetrics = NewDetailedHourlyMetrics::cursor();
 
@@ -60,12 +63,9 @@ class AggregateHoursToDay extends Command
                             
                             dump("группа $gr_id на дату: $gr_metric_date час: $gr_metric_hour была создана из новой записи.");
                             Log::info("группа $gr_id на дату: $gr_metric_date час: $gr_metric_hour была создана из новой записи.");
+                            
                         }
-
-
-                    
                     } catch (\Exception $e) {
-                        Log::error("Ошибка при агрегации метрик для группы $ на дату: $gr_metric_date час: $gr_metric_hour: " . $e->getMessage());
                         continue;
                     }
                 }
@@ -83,11 +83,20 @@ class AggregateHoursToDay extends Command
         } catch (\Exception $e) {
             Log::error("Ошибка в команде AggregateHoursToDay: " . $e->getMessage());
             $this->error("Произошла ошибка: " . $e->getMessage()); 
+            $notifier->notify(
+                LogLevel::CRITICAL,
+               'Ошибка в команде AggregateHoursToDay',
+               ['lvl' => 'AggregateHoursToDay', "error" => $e->getMessage()],
+            );
         }
         
         dump("Переливание метрик завершено");
         Log::info("Переливание метрик завершено");
-        
+        $notifier->notify(
+            LogLevel::CRITICAL,
+            'Переливание метрик завершено AggregateHoursToDay',
+            ['lvl' => 'AggregateHoursToDay'],
+        );
         return 0;
     }
 }

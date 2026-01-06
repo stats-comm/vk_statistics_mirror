@@ -39,7 +39,7 @@ class CollectGroupMetricsJob implements ShouldQueue
         HourlyAggregator $hourly,
         WeeklyAggregator $weekly,
         MonthlyAggregator $monthly,
-        TelegramNotifier $notifier // ← сюда Laravel умеет инжектить через сервис-контейнер
+        TelegramNotifier $notifier
     )
     {
         $vkFetcher = app()->make(VkPostsFetcher::class, [
