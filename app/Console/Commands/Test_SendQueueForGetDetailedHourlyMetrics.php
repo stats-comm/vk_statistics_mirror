@@ -21,19 +21,20 @@ class Test_SendQueueForGetDetailedHourlyMetrics extends Command
         
         $token  = "vk1.a.boeyNDB_Gk3651mA2aITuN9w8oMDZ8jyXmep8rpRsjFbgUIsHfKA63iGUxJRH3W0nj_kHjM4616X0fbQGGIziFj2DFhtACL3L6iPoALsKla6eaT0KjYUNqlNm898QM52669x50RWFdK2WuL_uFM89xsjkSMTeZJp1B6GqYM5bqPPW-g71aGBsaqu9lDXtOUUbsvSZzrNC73NgUAvCX1wgg";
         
-        // $screen = "smorodina_studio";
-        // $group  = 57;
-        $screen = "bizmotiv_vk";
-        $group  = 50;
+        $screen = "smorodina_studio";
+        $group  = 57;
+        // $screen = "bizmotiv_vk";
+        // $group  = 50;
         $user   = 9;         
         
         // $job =  new getDetailedHourlyMetrics($screen, $token, $group, $user);
-        $job =  new CollectGroupMetricsJob($screen, $token, $group, $user);
 
         $this->info("Запуск тестового job-а...");
+        // $job =  new CollectGroupMetricsJob($screen, $token, $group, $user);
+        // $job->handle();
         
-        $job->handle();
-        
+        app()->call([new CollectGroupMetricsJob($screen, $token, $group, $user), 'handle']);
+
         $this->info("Job выполнен успешно");
         return 0;
 

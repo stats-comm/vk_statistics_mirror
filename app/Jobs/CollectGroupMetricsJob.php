@@ -4,6 +4,7 @@ namespace App\Jobs;
 
 use App\Models\User;
 
+use Exception;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -19,37 +20,32 @@ use App\Services\Metrics\MonthlyAggregator;
 
 use App\Services\VK\VkPostsFetcher;
 
+use App\Services\Observability\TelegramNotifier;
+use App\Services\Observability\LogLevel;
+
 class CollectGroupMetricsJob implements ShouldQueue 
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    
-    protected $screen_name;
-    protected $vk_access_token;
-    protected $id_group;
-    public    $user_id;
-    protected $interval_days;    
-    protected VkPostsFetcher $vkFetcher;
+    public function __construct(
+        protected string $screen_name,
+        protected string $vk_access_token,
+        protected int $id_group,
+        protected int $user_id,
+    )
+    {}
 
-    public function __construct($screen_name, $vk_access_token, $id_group, $user_id)
+    public function handle(
+        HourlyAggregator $hourly,
+        WeeklyAggregator $weekly,
+        MonthlyAggregator $monthly,
+        TelegramNotifier $notifier // ← сюда Laravel умеет инжектить через сервис-контейнер
+    )
     {
-        $this->screen_name      = $screen_name;
-        $this->vk_access_token  = $vk_access_token;
-        
-        $this->id_group         = $id_group;
-        $this->user_id          = $user_id;
-        
-        $this->vkFetcher = new VkPostsFetcher($this->screen_name, $this->vk_access_token);
-
-    }
-
-    public function handle()
-    {
-
-        $vkFetcher = new VkPostsFetcher(
-            $this->screen_name,
-            $this->vk_access_token
-        );
+        $vkFetcher = app()->make(VkPostsFetcher::class, [
+            'screenName' => $this->screen_name,
+            'vk_access_token' => $this->vk_access_token,
+        ]);
 
         $group = DB::table('groups')->find($this->id_group);
         $user  = User::find($this->user_id);
@@ -64,14 +60,26 @@ class CollectGroupMetricsJob implements ShouldQueue
             posts: $posts
         );
 
-        // $hourlyAggregator = new HourlyAggregator();
-        // $hourlyAggregator->handle($context);
+        try {
+            $hourly->handle($context);
+            $weekly->handle($context);
+            $monthly->handle($context);
+            
+            $notifier->notify(
+                LogLevel::INFO,
+                'Метрики записаны',
+                ['group_id' => $this->id_group, 'lvl' => 'CollectGroupMetricsJob'],
+                $this->id_group
+            );
         
-        // $WeeklyAggregator = new WeeklyAggregator();
-        // $WeeklyAggregator->handle($context);
-
-        $MonthlyAggregator = new MonthlyAggregator();
-        $MonthlyAggregator->handle($context);
+        } catch (Exception $e) {
+            $notifier->notify(
+                LogLevel::CRITICAL,
+                'Ошибка записи метрик',
+                ['group_id' => $this->id_group, 'lvl' => 'CollectGroupMetricsJob', 'exc' => $e->getMessage()],
+                $this->id_group
+            );
+        }
 
         DB::table('users_groups')
             ->where('user_id', $this->user_id)

@@ -5,13 +5,21 @@ namespace App\Services\Metrics;
 use App\Services\Metrics\MetricsContext;
 use App\Repositories\Metrics\DetailedHourlyRepository;
 
+use App\Services\Observability\TelegramNotifier;
+use App\Services\Observability\LogLevel;
+
 use Carbon\Carbon;
+use Exception;
 
 class HourlyAggregator
 {   
+    public function __construct(
+        protected DetailedHourlyRepository $repository,
+        protected TelegramNotifier $notifier,
+    ) {}
+    
     public function handle(MetricsContext $ctx): void
     {
-        $repository = new DetailedHourlyRepository();
         $metrics = [];
 
         foreach ($ctx->posts as $post) {
@@ -25,6 +33,24 @@ class HourlyAggregator
             $metrics[$date]['reposts']   = ($metrics[$date]['reposts'] ?? 0) + ($post->reposts->count ?? 0);
         }
         // dump($metrics);
-        $repository->save($ctx, $metrics);
+        try {
+            $this->repository->save($ctx, $metrics);
+
+            // $this->notifier->notify(
+            //     LogLevel::INFO,
+            //     'Метрики записаны',
+            //     ['group_id' => $ctx->groupId, 'lvl' => 'HourlyAggregator'],
+            //     $ctx->groupId
+            // );
+        } catch (Exception $e) {
+            
+            // $this->notifier->notify(
+            //     LogLevel::CRITICAL,
+            //     'Ошибка записи метрик',
+            //     ['group_id' => $ctx->groupId, 'lvl' => 'HourlyAggregator', 'exc' => $e->getMessage()],
+            //     $ctx->groupId
+            // );
+        }
+
     }
 }
