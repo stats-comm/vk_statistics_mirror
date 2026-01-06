@@ -41,8 +41,6 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
     protected $shedule_log_id; 
 
-    protected $bot_token = '8282311522:AAGo7sz07i2yRtj_JRJtFTfsrmgOfG4-HLc';
-
 
     public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $shedule_log_id = null)
     {

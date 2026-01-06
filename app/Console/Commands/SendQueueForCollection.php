@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Log;
 use App\Jobs\ProcessVkMetrics;
 use App\Jobs\ProcessVkPostsMetrics;
 use App\Jobs\getDetailedHourlyMetrics;
+use App\Jobs\CollectGroupMetricsJob;
 
 use App\Models\ScheduledJobsLog;
 
@@ -57,25 +58,21 @@ class SendQueueForCollection extends Command
             
             $days = DB::table("users_groups")->where("group_id", $id_group)->where("user_id", $id_user)->first()->given_number_days;
 
-            $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
-            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("metrics", $job);
-            
-            $job = new getDetailedHourlyMetrics($screen_name, $vk_access_token, $id_group, $id_user, $task->id);
-            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("getDetailedHourlyMetrics", $job);
-            
-            // $job = new ProcessVkPostsMetrics($screen_name, $vk_access_token, $id_group, $id_user, $days, $task->id);
-            // $now_job_id = Queue::connection(config('queue.connection'))->pushOn("posts_metrics", $job);
-            
+            $job = new CollectGroupMetricsJob($screen_name, $vk_access_token, $id_group, $id_user);
+            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("CollectGroupMetricsJob", $job);
+
             $task->status = "awaitingUpdate";
             $task->updated_at = now();
             $task->save();
 
             $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
             logger("ставлю задачу по расписанию $id_group ко $shedule_for");
+            
             $notifier->notify(
                 LogLevel::CRITICAL,
-               'Ошибка в команде AggregateHoursToDay',
-               ['lvl' => 'AggregateHoursToDay', "shedule_for" => $shedule_for, "time_start_task" => $time_start_task],
+               'ставлю задачу по расписанию',
+               ['lvl' => 'SendQueueForCollection', "shedule_for" => $shedule_for, "time_start_task" => $time_start_task],
+               $id_group
             );
         }
     }

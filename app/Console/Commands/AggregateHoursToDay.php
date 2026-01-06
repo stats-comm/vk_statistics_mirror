@@ -83,20 +83,10 @@ class AggregateHoursToDay extends Command
         } catch (\Exception $e) {
             Log::error("Ошибка в команде AggregateHoursToDay: " . $e->getMessage());
             $this->error("Произошла ошибка: " . $e->getMessage()); 
-            $notifier->notify(
-                LogLevel::CRITICAL,
-               'Ошибка в команде AggregateHoursToDay',
-               ['lvl' => 'AggregateHoursToDay', "error" => $e->getMessage()],
-            );
         }
         
         dump("Переливание метрик завершено");
         Log::info("Переливание метрик завершено");
-        $notifier->notify(
-            LogLevel::CRITICAL,
-            'Переливание метрик завершено AggregateHoursToDay',
-            ['lvl' => 'AggregateHoursToDay'],
-        );
         return 0;
     }
 }
