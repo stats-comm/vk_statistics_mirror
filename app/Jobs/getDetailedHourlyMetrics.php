@@ -41,6 +41,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
 
     protected $shedule_log_id; 
 
+    protected $bot_token = '8282311522:AAGo7sz07i2yRtj_JRJtFTfsrmgOfG4-HLc';
 
 
     public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $shedule_log_id = null)
@@ -211,24 +212,28 @@ class getDetailedHourlyMetrics implements ShouldQueue
                 
             } while( $pinned_post < 2 );
             
-            Log::info("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group);
-            // dd("Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group . "; количество: " . count($detailedHourlyMetrics));
+            $msg = "Обработано постов: " . $cnt . " для пользователя: " . $this->user_id . " для группы: " . $this->id_group;
+            $msg = $msg . "DetailedHourlyMetrics count: " . count($detailedHourlyMetrics)  . ";\n" 
+                        . "WeeklyMetrics count: " . count($weeklyMetrics)
+                        . "MonthlyMetrics count: " . count($monthlyMetrics);            
             
             DB::beginTransaction();
             try {
-                Log::info("DetailedHourlyMetrics count: " . count($detailedHourlyMetrics));
-                Log::info("WeeklyMetrics count: " . count($weeklyMetrics));
-                Log::info("MonthlyMetrics count: " . count($monthlyMetrics));
-
                 $this->writeDetailedHourlyMetrics($detailedHourlyMetrics);
                 $this->writeWeeklyMetrics($weeklyMetrics, $now);
                 $this->writeMonthlyMetrics($monthlyMetrics, $now);
                 DB::commit();
+                $msg = $msg . "\n transction is complete;" ; 
+                Log::info($msg);
                 dump('transction is complete');
+            
             } catch (\Exception $e) {
                 DB::rollBack();
-                Log::error("Ошибка при записи метрик: " . $e->getMessage());
+                $eMsg = $e->getMessage();
+                $msg = $msg . "\n transction isn`t complete. Error: $eMsg"; 
+                Log::error("Ошибка при записи метрик: $eMsg");
                 dump('transction isn`t complete');
+
                 throw $e;
             }            
 
@@ -264,7 +269,7 @@ class getDetailedHourlyMetrics implements ShouldQueue
                     $shed_log->status = $status;
                     $shed_log->comment = $comment;
                     $shed_log->save();
-                } else {
+                } else { 
                     Log::error("Запись с shedule_log_id={$this->shedule_log_id} не найдена.");
                 }
             }

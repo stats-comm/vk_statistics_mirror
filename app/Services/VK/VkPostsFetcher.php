@@ -1,6 +1,6 @@
 <?php 
 
-namespace App\Services\VkPostsFetcher;
+namespace App\Services\VK;
 
 use App\Repositories\VKMetricsRepository;
 use Illuminate\Support\Facades\DB;
@@ -10,6 +10,7 @@ use App\Repositories\GroupsRepository;
 use App\Notifications\UserNotification;
 use NotificationService;
 use DateTime;
+use Carbon\Carbon;
 
 class VkPostsFetcher
 {
@@ -17,6 +18,7 @@ class VkPostsFetcher
     protected $vk_access_token;
     protected $databaseName; 
     protected $offset;
+    protected int $outOfRangeCount = 0;
 
     public function __construct($screenName, $vk_access_token)
     {
@@ -41,7 +43,7 @@ class VkPostsFetcher
             $items = json_decode($response[0])->response->items ?? [];
 
             foreach ($items as $post) {
-                if ($this->offset > 5) {
+                if ($this->outOfRangeCount > 5) {
                     return $posts;
                 }
                 if ($this->isOutOfRange($post->date, $intervalDays)) {
@@ -54,14 +56,15 @@ class VkPostsFetcher
             usleep(200_000);
 
         } while (count($items) === 100);
-
         return $posts;
     }
     
     public function isOutOfRange ($datePost, $intervalDays) {
-        $days_diff = (new DateTime())->diff($datePost)->days;
-        if ($days_diff > $intervalDays) {
-            $this->offset ++;
+        $date = Carbon::createFromTimestamp($datePost, 'Europe/Moscow');
+        $daysDiff = $date->diffInDays(now('Europe/Moscow'));
+        
+        if ($daysDiff > $intervalDays) {
+            $this->outOfRangeCount ++;
             return true;
         }   
         return false;
@@ -79,7 +82,7 @@ class VkPostsFetcher
         } else {
             if (isset($result_members->response)) {
                 if ($result_members->error->error_code == 9) {
-                    // del_vk_token($user);
+                    del_vk_token($user);
                     NotificationService::notifyOnce($user, new UserNotification("Подписчики группы: {$this->screenName} не получены! Код: 9, попробуйте обновить токен ВК в настройках"));
                 }
             } else {

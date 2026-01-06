@@ -9,24 +9,15 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Contracts\Encryption\DecryptException;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Queue\SerializesModels;
-
-use App\Exceptions\ErrorException;
-use App\Notifications\UserNotification;
-use App\Models\ScheduledJobsLog;
-use App\Models\DetailedHourlyMetrics;
-use App\Models\WeeklyMetrics;
-use App\Models\MonthlyMetrics;
-use App\Models\NewDetailedHourlyMetrics;
 use Carbon\Carbon;
-use DateTime;
-use NotificationService;
-use Date;
 
-use App\Services\VkPostsFetcher;
-use App\Services\VkPostsFetcher\VkPostsFetcher as ServicesVkPostsFetcher;
+use App\Services\Metrics\MetricsContext;
+use App\Services\Metrics\HourlyAggregator;
+use App\Services\Metrics\WeeklyAggregator;
+use App\Services\Metrics\MonthlyAggregator;
+
+use App\Services\VK\VkPostsFetcher;
 
 class CollectGroupMetricsJob implements ShouldQueue 
 {
@@ -36,34 +27,35 @@ class CollectGroupMetricsJob implements ShouldQueue
     protected $screen_name;
     protected $vk_access_token;
     protected $id_group;
-    public    int $user_id;
-    protected $interval_days;
-    protected $databaseName; 
-    protected $shedule_log_id; 
-    protected $vkFetcher;
+    public    $user_id;
+    protected $interval_days;    
+    protected VkPostsFetcher $vkFetcher;
 
-    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $shedule_log_id = null)
+    public function __construct($screen_name, $vk_access_token, $id_group, $user_id)
     {
         $this->screen_name      = $screen_name;
         $this->vk_access_token  = $vk_access_token;
+        
         $this->id_group         = $id_group;
         $this->user_id          = $user_id;
-        $this->shedule_log_id   = $shedule_log_id; 
-        $this->databaseName    = env("DB_DATABASE");
+        
+        $this->vkFetcher = new VkPostsFetcher($this->screen_name, $this->vk_access_token);
 
-        $this->vkFetcher = new ServicesVkPostsFetcher($this->screen_name, $this->vk_access_token);
     }
 
     public function handle()
     {
+
+        $vkFetcher = new VkPostsFetcher(
+            $this->screen_name,
+            $this->vk_access_token
+        );
+
         $group = DB::table('groups')->find($this->id_group);
         $user  = User::find($this->user_id);
 
-        $posts = $this->vkFetcher->fetchPosts(
-            $this->intervalDays()
-        );
-
-        $subscribers = $this->vkFetcher->fetchSubscribersCount($user);
+        $posts       = $vkFetcher->fetchPosts($this->intervalDays());
+        $subscribers = $vkFetcher->fetchSubscribersCount($user);
 
         $context = new MetricsContext(
             groupId: $this->id_group,
@@ -72,9 +64,14 @@ class CollectGroupMetricsJob implements ShouldQueue
             posts: $posts
         );
 
-        $this->hourlyAggregator->handle($context);
-        $this->weeklyAggregator->handle($context);
-        $this->monthlyAggregator->handle($context);
+        // $hourlyAggregator = new HourlyAggregator();
+        // $hourlyAggregator->handle($context);
+        
+        // $WeeklyAggregator = new WeeklyAggregator();
+        // $WeeklyAggregator->handle($context);
+
+        $MonthlyAggregator = new MonthlyAggregator();
+        $MonthlyAggregator->handle($context);
 
         DB::table('users_groups')
             ->where('user_id', $this->user_id)
