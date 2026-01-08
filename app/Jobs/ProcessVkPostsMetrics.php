@@ -22,23 +22,7 @@ class ProcessVkPostsMetrics implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    protected $screen_name;
-    protected $vk_access_token;
-    protected $id_group;
-    public     int $user_id;
-    protected $interval_days;
-    protected $databaseName; 
-
-    public function __construct($screen_name, $vk_access_token, $id_group, $user_id, $interval_days)
-    {
-        $this->screen_name      = $screen_name;
-        $this->vk_access_token  = $vk_access_token;
-        $this->id_group         = $id_group;
-        $this->user_id          = $user_id;
-        $this->interval_days    = $interval_days;
-
-        $this->databaseName    = env("DB_DATABASE");
-    }
+    public function __construct(protected $screen_name, protected $vk_access_token, protected $id_group, protected $user_id, protected $interval_days) {}
 
     public function get_id_group(): string{return $this->id_group;}
 
@@ -154,7 +138,7 @@ class ProcessVkPostsMetrics implements ShouldQueue
                 foreach ($result_metrics as $data) {    
                     $datetime_post = Carbon::createFromFormat('Y-m-d H:i:s', $data["datetime_post"]);
 
-                    DB::table("$this->databaseName.vk_posts_metrics")->insert($data);
+                    DB::table("vk_posts_metrics")->insert($data);
                 }            
             } while( $offset != 0 );
 

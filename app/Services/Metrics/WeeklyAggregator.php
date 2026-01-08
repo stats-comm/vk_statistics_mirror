@@ -51,12 +51,12 @@ class WeeklyAggregator
 
         } catch (Exception $e) {
             
-            // $this->notifier->notify(
-            //     LogLevel::CRITICAL,
-            //     'Ошибка записи метрик',
-            //     ['group_id' => $ctx->groupId, 'lvl' => 'WeeklyAggregator', 'exc' => $e->getMessage()],
-            //     $ctx->groupId
-            // );
+            $this->notifier->notify(
+                LogLevel::CRITICAL,
+                'Ошибка записи метрик',
+                ['group_id' => $ctx->groupId, 'user_id' => $ctx->userId, 'lvl' => 'WeeklyAggregator', 'exc' => $e->getMessage()],
+                $ctx->groupId
+            );
         }
     }
 }

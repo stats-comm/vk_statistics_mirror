@@ -2,31 +2,22 @@
 
 namespace App\Services\VK;
 
-use App\Repositories\VKMetricsRepository;
-use Illuminate\Support\Facades\DB;
 
-use App\Repositories\GroupsRepository;
+use App\Services\Observability\TelegramNotifier;
+use App\Services\Observability\LogLevel;
 
 use App\Notifications\UserNotification;
 use NotificationService;
-use DateTime;
 use Carbon\Carbon;
+use Exception;
 
 class VkPostsFetcher
 {
-    protected $screenName;
-    protected $vk_access_token;
-    protected $databaseName; 
-    protected $offset;
+    protected $offset = 0;
     protected int $outOfRangeCount = 0;
 
-    public function __construct($screenName, $vk_access_token)
-    {
-        $this->screenName      = $screenName;
-        $this->vk_access_token  = $vk_access_token;
-        $this->databaseName    = env("DB_DATABASE");
-        $this->offset = 0;
-    }
+    public function __construct(protected $screenName, protected $vk_access_token, protected TelegramNotifier $notifier,)
+    {}
 
     public function fetchPosts(int $intervalDays): array
     {
@@ -41,6 +32,7 @@ class VkPostsFetcher
             );
 
             $items = json_decode($response[0])->response->items ?? [];
+            $postsWithoutHash = [];
 
             foreach ($items as $post) {
                 if ($this->outOfRangeCount > 5) {
@@ -49,13 +41,47 @@ class VkPostsFetcher
                 if ($this->isOutOfRange($post->date, $intervalDays)) {
                     continue;
                 }
+               if (!isset($post->hash)) {
+                    $postsWithoutHash[] = $post;
+                }
                 $posts[] = $post;
             }
-            
+                
+            if (!empty($postsWithoutHash)) {
+                $addresses = array_map(
+                    fn($p) => $p->from_id . '_' . $p->id,
+                    $postsWithoutHash
+                );
+
+                $params = 'posts=' . implode(',', $addresses) . '&v=5.199';
+
+                $response = connect_to_vk_api(
+                    'wall.getById',
+                    $params,
+                    $this->vk_access_token
+                );
+
+                $fetched = json_decode($response[0])->response->items ?? [];
+
+                $hashMap = [];
+                foreach ($fetched as $item) {
+                    $hashMap[$item->from_id . '_' . $item->id] = $item->hash;
+                }
+
+                foreach ($posts as $post) {
+                    $key = $post->from_id . '_' . $post->id;
+                    if (!isset($post->hash) && isset($hashMap[$key])) {
+                        $post->hash = $hashMap[$key];
+                    }
+                }
+            }
+
+
             $offset += 100;
             usleep(200_000);
 
         } while (count($items) === 100);
+        
         return $posts;
     }
     

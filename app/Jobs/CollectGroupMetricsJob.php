@@ -17,6 +17,7 @@ use App\Services\Metrics\MetricsContext;
 use App\Services\Metrics\HourlyAggregator;
 use App\Services\Metrics\WeeklyAggregator;
 use App\Services\Metrics\MonthlyAggregator;
+use App\Services\Metrics\MostPosts;
 
 use App\Services\VK\VkPostsFetcher;
 
@@ -39,7 +40,8 @@ class CollectGroupMetricsJob implements ShouldQueue
         HourlyAggregator $hourly,
         WeeklyAggregator $weekly,
         MonthlyAggregator $monthly,
-        TelegramNotifier $notifier
+        MostPosts $mostPost,
+        TelegramNotifier $notifier,
     )
     {
         $vkFetcher = app()->make(VkPostsFetcher::class, [
@@ -50,10 +52,25 @@ class CollectGroupMetricsJob implements ShouldQueue
         $group = DB::table('groups')->find($this->id_group);
         $user  = User::find($this->user_id);
 
-        $posts       = $vkFetcher->fetchPosts($this->intervalDays());
-        $subscribers = $vkFetcher->fetchSubscribersCount($user);
+        try {
+            $posts       = $vkFetcher->fetchPosts($this->intervalDays());
+            $subscribers = $vkFetcher->fetchSubscribersCount($user);
+        } catch (Exception $e) {
+            $notifier->notify(
+                LogLevel::CRITICAL,
+                'Ошибка получения данных VK',
+                [
+                    'group_id' => $this->id_group,
+                    'user_id'  => $this->user_id,
+                    'exc'      => $e->getMessage(),
+                ],
+                $this->id_group
+            );
+            return;
+        }
 
         $context = new MetricsContext(
+            userId: $this->user_id,
             groupId: $this->id_group,
             subscribers: $subscribers,
             now: Carbon::now('Europe/Moscow'),
@@ -64,13 +81,14 @@ class CollectGroupMetricsJob implements ShouldQueue
             $hourly->handle($context);
             $weekly->handle($context);
             $monthly->handle($context);
-            
-            $notifier->notify(
-                LogLevel::INFO,
-                'Метрики записаны',
-                ['group_id' => $this->id_group, 'lvl' => 'CollectGroupMetricsJob'],
-                $this->id_group
-            );
+            $mostPost->handle($context);
+
+            // $notifier->notify(
+            //     LogLevel::INFO,
+            //     'Метрики записаны',
+            //     ['group_id' => $this->id_group, 'lvl' => 'CollectGroupMetricsJob'],
+            //     $this->id_group
+            // );
         
         } catch (Exception $e) {
             $notifier->notify(

@@ -44,12 +44,12 @@ class HourlyAggregator
             // );
         } catch (Exception $e) {
             
-            // $this->notifier->notify(
-            //     LogLevel::CRITICAL,
-            //     'Ошибка записи метрик',
-            //     ['group_id' => $ctx->groupId, 'lvl' => 'HourlyAggregator', 'exc' => $e->getMessage()],
-            //     $ctx->groupId
-            // );
+            $this->notifier->notify(
+                LogLevel::CRITICAL,
+                'Ошибка записи метрик',
+                ['group_id' => $ctx->groupId, 'user_id' => $ctx->userId, 'lvl' => 'HourlyAggregator', 'exc' => $e->getMessage()],
+                $ctx->groupId
+            );
         }
 
     }
