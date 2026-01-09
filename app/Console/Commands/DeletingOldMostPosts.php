@@ -19,7 +19,7 @@ class DeletingOldMostPosts extends Command
     public function __construct(TelegramNotifier $notifier)
     {
         $this->notifier = $notifier;
-        parent::__construct(); // обязательно!
+        parent::__construct(); 
     }
 
     public function handle()
