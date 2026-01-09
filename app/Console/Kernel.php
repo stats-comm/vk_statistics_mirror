@@ -19,6 +19,7 @@ class Kernel extends ConsoleKernel
         // AggregateHoursToDay
         $schedule->command("schedule:aggregate-hours-to-day")->dailyAt('00:00');
 
+        $schedule->command("schedule:deleting_old_MostPosts")->dailyAt('00:00');
         $schedule->command("schedule:deleting_old_notifications")->dailyAt('00:00');
         $schedule->command('schedule:deleting_old_metrics_posts')->dailyAt('00:00');
     }

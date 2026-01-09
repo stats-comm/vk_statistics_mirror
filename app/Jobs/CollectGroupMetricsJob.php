@@ -82,13 +82,6 @@ class CollectGroupMetricsJob implements ShouldQueue
             $weekly->handle($context);
             $monthly->handle($context);
             $mostPost->handle($context);
-
-            // $notifier->notify(
-            //     LogLevel::INFO,
-            //     'Метрики записаны',
-            //     ['group_id' => $this->id_group, 'lvl' => 'CollectGroupMetricsJob'],
-            //     $this->id_group
-            // );
         
         } catch (Exception $e) {
             $notifier->notify(
@@ -107,7 +100,7 @@ class CollectGroupMetricsJob implements ShouldQueue
 
 
     public function intervalDays() {
-        $now = Carbon::now()->setTimezone('Europe/Moscow');;
+        $now = Carbon::now()->setTimezone('Europe/Moscow');
         $startOfMonthTwoMonthsAgo = $now->copy()->subMonths(2)->startOfMonth();
         $time_interval_days = abs($now->diffInDays($startOfMonthTwoMonthsAgo)); 
         return $time_interval_days;
