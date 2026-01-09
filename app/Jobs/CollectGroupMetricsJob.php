@@ -14,6 +14,7 @@ use Illuminate\Queue\SerializesModels;
 use Carbon\Carbon;
 
 use App\Services\Metrics\MetricsContext;
+use App\Services\Metrics\HourlyMetricsSnapshotter;
 use App\Services\Metrics\HourlyAggregator;
 use App\Services\Metrics\WeeklyAggregator;
 use App\Services\Metrics\MonthlyAggregator;
@@ -37,6 +38,7 @@ class CollectGroupMetricsJob implements ShouldQueue
     {}
 
     public function handle(
+        HourlyMetricsSnapshotter $history, 
         HourlyAggregator $hourly,
         WeeklyAggregator $weekly,
         MonthlyAggregator $monthly,
@@ -78,6 +80,7 @@ class CollectGroupMetricsJob implements ShouldQueue
         );
 
         try {
+            $history->handle($context);
             $hourly->handle($context);
             $weekly->handle($context);
             $monthly->handle($context);
