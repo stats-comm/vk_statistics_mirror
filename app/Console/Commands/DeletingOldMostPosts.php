@@ -10,7 +10,7 @@ use App\Services\Observability\LogLevel;
 
 use Exception;
 
-class deleting_old_MostPosts extends Command
+class Deleting_old_MostPosts extends Command
 {
     protected $signature = 'schedule:deleting_old_MostPosts';
 
