@@ -23,16 +23,23 @@ class HourlyMetricsSnapshotter
         $metrics = [];
 
         foreach ($ctx->posts as $post) {
-            $date = Carbon::parse($post->date)->format('Y-m-d');
+            $date = Carbon::createFromTimestamp($post->date, 'Europe/Moscow');
+            $start_day_now_post = clone $date; 
+            $start_day_now_post->setTime(0, 0, 0); // Устанавливаем начало дня
+            $str_start_day_now_post = $start_day_now_post->format('Y-m-d');
+            
+            if ($date->lt(now('Europe/Moscow')->subDays(7)->startOfDay())) {
+                continue;
+            }
 
-            $metrics[$date]['timestamp']     = $post->date;
-            $metrics[$date]['posts']     = ($metrics[$date]['posts'] ?? 0) + 1;
-            $metrics[$date]['likes']     = ($metrics[$date]['likes'] ?? 0) + ($post->likes->count ?? 0);
-            $metrics[$date]['views']     = ($metrics[$date]['views'] ?? 0) + ($post->views->count ?? 0);
-            $metrics[$date]['comments']  = ($metrics[$date]['comments'] ?? 0) + ($post->comments->count ?? 0);
-            $metrics[$date]['reposts']   = ($metrics[$date]['reposts'] ?? 0) + ($post->reposts->count ?? 0);
+            $metrics[$str_start_day_now_post]['timestamp']     = $post->date;
+            $metrics[$str_start_day_now_post]['posts']     = ($metrics[$str_start_day_now_post]['posts'] ?? 0) + 1;
+            $metrics[$str_start_day_now_post]['likes']     = ($metrics[$str_start_day_now_post]['likes'] ?? 0) + ($post->likes->count ?? 0);
+            $metrics[$str_start_day_now_post]['views']     = ($metrics[$str_start_day_now_post]['views'] ?? 0) + ($post->views->count ?? 0);
+            $metrics[$str_start_day_now_post]['comments']  = ($metrics[$str_start_day_now_post]['comments'] ?? 0) + ($post->comments->count ?? 0);
+            $metrics[$str_start_day_now_post]['reposts']   = ($metrics[$str_start_day_now_post]['reposts'] ?? 0) + ($post->reposts->count ?? 0);
         }
-        // dump($metrics);
+
         try {
             $this->repository->save($ctx, $metrics);
 

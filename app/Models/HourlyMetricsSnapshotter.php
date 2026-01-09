@@ -12,6 +12,7 @@ class HourlyMetricsSnapshotter extends Model
 
     protected $fillable = [
         'group_id',
+        'snapshot_at',
         'metric_date',
         'metric_hour',
         'subscribers',
