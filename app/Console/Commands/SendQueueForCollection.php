@@ -65,15 +65,15 @@ class SendQueueForCollection extends Command
             $task->updated_at = now();
             $task->save();
 
-            $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
-            logger("ставлю задачу по расписанию $id_group ко $shedule_for");
+            // $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
+            // logger("ставлю задачу по расписанию $id_group ко $shedule_for");
             
-            $notifier->notify(
-                LogLevel::CRITICAL,
-               'ставлю задачу по расписанию',
-               ['lvl' => 'SendQueueForCollection', "shedule_for" => $shedule_for, "time_start_task" => $time_start_task],
-               $id_group
-            );
+            // $notifier->notify(
+            //     LogLevel::CRITICAL,
+            //    'ставлю задачу по расписанию',
+            //    ['lvl' => 'SendQueueForCollection', "shedule_for" => $shedule_for, "time_start_task" => $time_start_task],
+            //    $id_group
+            // );
         }
     }
 }
