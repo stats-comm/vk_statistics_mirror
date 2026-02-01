@@ -32,6 +32,27 @@ class SendQueueForCollection extends Command
         TelegramNotifier $notifier
     )
     {
+        try {
+            $this->process($notifier);
+        } catch (\Throwable $e) {
+            Log::critical('SendQueueForCollection failed', [
+                'exception' => $e,
+            ]);
+
+            $notifier->notify(
+                LogLevel::CRITICAL,
+                $e->getMessage(),
+                ['command' => self::class]
+            );
+
+            return self::FAILURE;
+        }
+        return self::SUCCESS;
+    }
+
+    
+    protected function process(TelegramNotifier $notifier): void
+    {
         $start_now_day = Carbon::now()->startOfDay();
         $now = Carbon::now();
         $shedule_tasks = ScheduledJobsLog::where("shedule_for", ">", $start_now_day)
@@ -65,7 +86,7 @@ class SendQueueForCollection extends Command
             $task->updated_at = now();
             $task->save();
 
-            // $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
+            $this->info("ставлю задачу по расписанию $id_group ко $shedule_for");
             // logger("ставлю задачу по расписанию $id_group ко $shedule_for");
             
             // $notifier->notify(
