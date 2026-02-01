@@ -13,8 +13,15 @@ class Kernel extends ConsoleKernel
     {
         // GenerateSchedule
         $schedule->command("schedule:generate-schedule")->everyMinute();    // генерируем, а также проверяем наличие заявок к обновлению на сегодня - завтра
+        
+        // отправка задачи (на основе заявки) к обновлению
         // SendQueueForCollection
-        $schedule->command("schedule:send-queue-for-collection")->everyMinute()->withoutOverlapping(); // отправка задачи (на основе заявки) к обновлению
+        $schedule
+            ->command("schedule:send-queue-for-collection")
+            ->everyMinute()
+            ->withoutOverlapping() 
+            ->onOneServer()
+            ->timeout(50);
 
         // AggregateHoursToDay
         $schedule->command("schedule:aggregate-hours-to-day")->dailyAt('00:00');

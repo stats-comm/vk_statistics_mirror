@@ -51,12 +51,14 @@ class SendQueueForCollection extends Command
     }
 
     
-    protected function process(TelegramNotifier $notifier): void
+    protected function process(): void
     {
         $start_now_day = Carbon::now()->startOfDay();
         $now = Carbon::now();
         $shedule_tasks = ScheduledJobsLog::where("shedule_for", ">", $start_now_day)
-                                        ->where("status", "new")->get();
+            ->where("status", "new")
+            ->orderBy('shedule_for')
+            ->limit(10);
         
         foreach ($shedule_tasks as $task) {
             $time_start_task = $task->shedule_for;
