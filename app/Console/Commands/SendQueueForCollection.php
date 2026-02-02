@@ -33,7 +33,7 @@ class SendQueueForCollection extends Command
     )
     {
         try {
-            $this->process($notifier);
+            $this->process();
         } catch (\Throwable $e) {
             Log::critical('SendQueueForCollection failed', [
                 'exception' => $e,
@@ -58,7 +58,8 @@ class SendQueueForCollection extends Command
         $shedule_tasks = ScheduledJobsLog::where("shedule_for", ">", $start_now_day)
             ->where("status", "new")
             ->orderBy('shedule_for')
-            ->limit(10);
+            ->limit(10)
+            ->get();
         
         foreach ($shedule_tasks as $task) {
             $time_start_task = $task->shedule_for;
@@ -81,8 +82,15 @@ class SendQueueForCollection extends Command
             
             $days = DB::table("users_groups")->where("group_id", $id_group)->where("user_id", $id_user)->first()->given_number_days;
 
-            $job = new CollectGroupMetricsJob($screen_name, $vk_access_token, $id_group, $id_user);
-            $now_job_id = Queue::connection(config('queue.connection'))->pushOn("CollectGroupMetricsJob", $job);
+            CollectGroupMetricsJob::dispatch(
+                    $screen_name,
+                    $vk_access_token,
+                    $id_group,
+                    $id_user
+                )->onQueue('CollectGroupMetricsJob');
+
+            // $job = new CollectGroupMetricsJob($screen_name, $vk_access_token, $id_group, $id_user);
+            // $now_job_id = Queue::connection(config('queue.connection'))->pushOn("CollectGroupMetricsJob", $job);
 
             $task->status = "awaitingUpdate";
             $task->updated_at = now();
