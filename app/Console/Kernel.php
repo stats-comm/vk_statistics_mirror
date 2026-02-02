@@ -20,8 +20,7 @@ class Kernel extends ConsoleKernel
             ->command("schedule:send-queue-for-collection")
             ->everyMinute()
             ->withoutOverlapping() 
-            ->onOneServer()
-            ->timeout(50);
+            ->onOneServer();
 
         // AggregateHoursToDay
         $schedule->command("schedule:aggregate-hours-to-day")->dailyAt('00:00');
