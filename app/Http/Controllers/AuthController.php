@@ -98,7 +98,7 @@ class AuthController extends Controller
             // $name  = $request->name;
             // $surname  = $request->surname;
             // $FI = "$surname $name";
-            $role = $request->rate;
+            // $role = $request->rate;
             $exist_user = DB::table('users')
                             ->where('login', $login)->get();
 
@@ -110,7 +110,7 @@ class AuthController extends Controller
                 'name'              => $login,
                 'login'             => $login,
                 'email'             => $login,
-                'role_id'           => $role,
+                'role_id'           => 3,
                 'password'          => bcrypt($request['password']),
             ]);
             

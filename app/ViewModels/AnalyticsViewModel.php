@@ -19,6 +19,7 @@ class AnalyticsViewModel
     public function toArray(): array
     {
         // dd(app(GroupsMetricsService::class)->getSortedGroups($this->user->id));
+        // dd(app(GroupsMetricsService::class)->getHourlyMetrics($this->user->id)[ 'Творческая студия "SMORODINA"'][  "2026-01-05"]);
         return [
             'allowed_number_days' => $this->user->allowed_number_days,
             'groups' => app(GroupsMetricsService::class)->getSortedGroups($this->user->id),

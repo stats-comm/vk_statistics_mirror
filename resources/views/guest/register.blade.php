@@ -48,18 +48,16 @@
       
         <div class="form-outline" data-mdb-input-initialized="true">
             <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта" >
-            <select class="form-control  mt-3" name="rate" aria-label="Default select example">
+            {{-- <select class="form-control  mt-3" name="rate" aria-label="Default select example" style="display:none">
                         <option value="3" selected>free</option>
-                        <option value="4">basic</option>
-                        <option value="5">pro</option>
-            </select>
+            </select> --}}
             <input class="form-control mt-3" type="password" name="password" id="password" placeholder="пароль" >
             <input class="form-control mt-3" type="password" name="password_confirmation" id="password_confirmation" placeholder="пароль повторно" >
         </div>
 
         <div class="row">
             <div class="col-12">
-                <button type="submit" name="register" value="register" class="btn btn-outline-info w-100 mt-3 mb-3">зарегестрироваться</button>        
+                <button type="submit" name="resgister" value="register" class="btn btn-outline-info w-100 mt-3 mb-3">зарегестрироваться</button>        
             </div>
         </div>
 
