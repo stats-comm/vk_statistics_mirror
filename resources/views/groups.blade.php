@@ -10,19 +10,20 @@
     
 
 
-<section> 
+<section>   
 
     <ul class="nav nav-tabs" id="myTab" role="tablist">
-        <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="groups-tab" data-bs-toggle="tab" data-bs-target="#groups" type="button" role="tab" aria-controls="groups" aria-selected="true"><span>Группы</span></button>
-        </li>
-        {{-- <li class="nav-item" role="presentation">
-            <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button" role="tab" aria-controls="schedule" aria-selected="false"><span>Расписание</span></button>
-        </li> --}}
         @if ($role_id == 2)
             <li class="nav-item" role="presentation">
-                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false"><span>История обновления</span></button>
+                <button class="nav-link active" id="groups-tab" data-bs-toggle="tab" data-bs-target="#groups" type="button" role="tab" aria-controls="groups" aria-selected="true"><span>Группы</span></button>
             </li>
+            {{-- <li class="nav-item" role="presentation">
+                <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button" role="tab" aria-controls="schedule" aria-selected="false"><span>Расписание</span></button>
+            </li> --}}
+        
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab" aria-controls="history" aria-selected="false"><span>История обновления</span></button>
+            </li>    
         @endif
     </ul>
 
@@ -239,7 +240,7 @@
                 @endif
             </section>
         </div> --}}
-        @if ($role_id == 2)
+        {{-- @if ($role_id == 2)
             <div class="tab-pane fade" id="history" role="tabpanel" aria-labelledby="history-tab">
                 <section class="row mt-4">   
                         @if ((count($ScheduledJobsLog) == 0)) 
@@ -277,7 +278,7 @@
                         @endif
                 </section>
             </div>    
-        @endif
+        @endif --}}
         
     </div>
 </section>
