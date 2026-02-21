@@ -36,6 +36,7 @@ class UserSchedulesService
         $jobs = ScheduledJobsLog::query()
             ->leftJoin('groups', 'groups.id', '=', 'scheduled_jobs_log.group_id')
             ->where('user_id', $user->id)
+            ->where('updated_at', '>',Carbon::now()->subDays(7)->format("Y-m-d H:i"))
             ->whereNotIn('status', ['pending', 'new'])
             ->select('scheduled_jobs_log.*', 'groups.name', 'groups.link')
             ->orderByDesc('shedule_for')

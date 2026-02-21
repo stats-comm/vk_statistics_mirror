@@ -13,6 +13,17 @@
     @include('layouts.notifications.notification')
 
     <section class="row user-section">
+        <h5 class="text-center mb-3">Профиль</h5>
+        <article class="d-flex flex-wrap justify-content-start gap-3">
+            <div>
+                @foreach ($user_info as $field)
+                    
+                @endforeach
+            </div>
+        </article>
+    </section>
+    
+    <section class="row user-section">
         <h5 class="text-center mb-3">выбор темы</h5>
         <article class="d-flex flex-wrap justify-content-start gap-3">
 

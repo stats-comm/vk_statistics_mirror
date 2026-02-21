@@ -31,8 +31,8 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
     
     Route::get('home', [MetricsController::class, 'index']) -> name('groups.index');    
     Route::get('analytics', [AnalyticsController::class, 'index']) -> name('analytics_index');    
-    Route::get('user', [UserController::class, 'index']) -> name('user.index');
     
+    Route::get('user', [UserController::class, 'index']) -> name('user.index');
     Route::get('user/processing_info', [UserController::class, 'processing_info']) -> name('user.processing_info');     // Обновление данных учетки через ВК апи
     Route::post('user/upd_info', [UserController::class, 'user_info_update']) -> name('user.update_info');              // Обновление данных учетки через ВК апи. Запись токена уже из вк  
     Route::post('user/add_timezone', [UserController::class, 'add_timezone']) -> name('user.add_timezone');             // Обновление временной зоны аккаунта 
@@ -66,7 +66,7 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    // Route::redirect('/', '/lending', 301);
+    Route::redirect('/', '/lending', 301);
 
     Route::redirect('/', '/login', 301);
     
