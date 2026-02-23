@@ -73,8 +73,20 @@ class AggregateHoursToDay extends Command
                 
             if (NewDetailedHourlyMetrics::count() > 0) {
                 NewDetailedHourlyMetrics::truncate();
-                dump("NewDetailedHourlyMetrics очищена.");
-                Log::info("NewDetailedHourlyMetrics очищена.");
+                if (NewDetailedHourlyMetrics::count() > 0) {
+
+                    dump("NewDetailedHourlyMetrics очищена.");
+                    Log::info("NewDetailedHourlyMetrics очищена.");
+                } else 
+                {
+                    dump("NewDetailedHourlyMetrics очищена.");
+                    Log::info("NewDetailedHourlyMetrics очищена.");
+                    $notifier->notify(
+                        LogLevel::CRITICAL,
+                        "truncate NewDetailedHourlyMetrics не прошел, требуется проверка",
+                        ['command' => self::class]
+                    );
+                }
             } else {
                 dump("NewDetailedHourlyMetrics пуста, очистка не требуется.");
                 Log::info("NewDetailedHourlyMetrics пуста, очистка не требуется.");
@@ -83,6 +95,11 @@ class AggregateHoursToDay extends Command
         } catch (\Exception $e) {
             Log::error("Ошибка в команде AggregateHoursToDay: " . $e->getMessage());
             $this->error("Произошла ошибка: " . $e->getMessage()); 
+            $notifier->notify(
+                LogLevel::CRITICAL,
+                $e->getMessage(),
+                ['command' => self::class]
+            );
         }
         
         dump("Переливание метрик завершено");
