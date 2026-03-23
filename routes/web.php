@@ -3,6 +3,7 @@
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\MetricsController; 
 use App\Http\Controllers\AuthController; 
+use App\Http\Controllers\PublicDocumentsController; 
 use App\Http\Controllers\ForgotPasswordController;
  
 use App\Http\Controllers\UserController;
@@ -66,16 +67,21 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    // Route::redirect('/', '/lending', 301);
+    Route::redirect('/', '/lending', 301);
 
-    Route::redirect('/', '/login', 301);
+    // Route::redirect('/', '/login', 301);
     
     Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');
     Route::post('/login', [AuthController::class, 'login']) -> name('login.store');
 
     Route::get('/register', [AuthController::class, 'ShowRegisterForm']) -> name('register');
     Route::post('/register', [AuthController::class, 'register']) -> name('register.store');    
-
+    
+    //документация 
+    Route::get('/PublicOfferta', [PublicDocumentsController::class, 'PublicOfferta']) -> name('PublicOfferta');
+    Route::get('/UsersAgreement', [PublicDocumentsController::class, 'UsersAgreement']) -> name('UsersAgreement');
+    
+    
     //сброс пароля
     Route::get('/forgot-password', [ForgotPasswordController::class, 'index']) -> name ('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'email']) -> name('password.email');    

@@ -6,9 +6,9 @@
     /* --second-bg-color: #DADADA;   */
 
     --text-color: #7FE7EB;
-    /* --text-color: #7fe7eb; */
-    /* --text-color: #13988a; */
+    /* --text-color: #e5e5e5; */
 
+    
     --great-color: #02b82c;
     --fail-color: #FF4D00
         /*#dc3545*/
@@ -27,7 +27,8 @@
 [data-theme="neon"] {
     --main-bg-color: #333333;
     --second-bg-color: #2A4041;
-    --text-color: #7FE7EB;
+    /* --text-color: #7FE7EB; */
+    --text-color: #e5e5e5;
 }
 
 
@@ -35,7 +36,33 @@ html,
 body {
     min-height: 100%;
     position: relative;
+    scroll-behavior: smooth; /*плавный скролл*/
 }
+
+/* DARK MODE */
+body[data-theme="dark"] {
+    background-color: #121212;
+    color: #e5e5e5;
+}
+
+body[data-theme="dark"] .card {
+    background-color: #1e1e1e;
+    color: #e5e5e5;
+}
+
+body[data-theme="dark"] .text-muted {
+    color: #aaa !important;
+}
+
+body[data-theme="dark"] a {
+    color: #9ecbff;
+}
+
+/* TOC hover */
+#toc a:hover {
+    color: #0d6efd;
+}
+
 
 .row {
     margin: 0;
@@ -700,3 +727,7 @@ input[type="radio"]:checked+.theme-card {
     margin: 0 auto;
 }
 /*  */
+
+
+
+
