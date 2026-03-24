@@ -2,7 +2,6 @@
 
 @section('content')
     <div class="col-12">
-
         <div class="row my-4">
 
             {{-- Sidebar --}}
@@ -21,7 +20,13 @@
             <div class="col-12 col-lg-9">
                 <div class="shadow-sm border-0">
                     <div class="card-body p-4 p-md-5">
-
+                        <nav style="width: 22rem;" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="{{ route('lending') }}">lending</a></li>
+                                <li class="breadcrumb-item"><a href="{{ route('wellcome') }}">wellcome</a></li>
+                                <li class="breadcrumb-item active" aria-current="page">users agreement</li>
+                            </ol>
+                        </nav>
                         <div class="d-flex justify-content-between align-items-center mb-4">
                             <h1 class="fw-bold mb-0">
                                 Согласие на обработку персональных данных
@@ -140,5 +145,4 @@
 
         });
     </script>
-
 @endsection

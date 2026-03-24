@@ -23,8 +23,6 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
-Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
 
 
 Route::middleware(['auth', 'restrict.demo'])->group(function () {
@@ -67,13 +65,12 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::redirect('/', '/lending', 301);
+    Route::redirect('/', '/lending', 301) -> name('lending');
 
-    // Route::redirect('/', '/login', 301);
+    Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
+    Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
     
-    Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');
-    Route::post('/login', [AuthController::class, 'login']) -> name('login.store');
-
+    //регистрация
     Route::get('/register', [AuthController::class, 'ShowRegisterForm']) -> name('register');
     Route::post('/register', [AuthController::class, 'register']) -> name('register.store');    
     
@@ -81,7 +78,10 @@ Route::middleware('guest')->group(function () {
     Route::get('/PublicOfferta', [PublicDocumentsController::class, 'PublicOfferta']) -> name('PublicOfferta');
     Route::get('/UsersAgreement', [PublicDocumentsController::class, 'UsersAgreement']) -> name('UsersAgreement');
     
-    
+    //авторизация
+    Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');
+    Route::post('/login', [AuthController::class, 'login']) -> name('login.store');
+
     //сброс пароля
     Route::get('/forgot-password', [ForgotPasswordController::class, 'index']) -> name ('password.request');
     Route::post('/forgot-password', [ForgotPasswordController::class, 'email']) -> name('password.email');    
