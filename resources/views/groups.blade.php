@@ -33,8 +33,20 @@
                     <form method="post" action="/groups" class="mb-4">
                         @csrf
                         <div class="form-group mb-3">
-                            <input class="form-control" type="text" name="url_group" id="url_group" placeholder="ссылка на группу">
+                            {{-- <input class="form-control" type="text" name="url_group" id="url_group" placeholder="ссылка на группу"> --}}
+                            <input 
+                                class="form-control" 
+                                type="text" 
+                                id="group_search" 
+                                placeholder="Начните вводить название группы"
+                                autocomplete="off"
+                            >
+                            <input type="hidden" name="url_group" id="url_group">
+                            <div id="search_results" class="list-group"></div>
+
+                        
                         </div>
+                        
                         <div class="form-group mb-3">
                             <input class="form-control" type="text" name="date" id="date" value="{{ $allowed_number_days }}" placeholder="количество дней сбора статистики">
                         </div>
@@ -43,6 +55,8 @@
                         </div>
                         <button type="submit" class="btn btn-outline-info w-100" name="add" value="add">добавить группу</button>
                     </form>
+
+                    
 
                     {{-- <form method="post" action="{{ route('groups.update') }}" class="mb-4">
                         @csrf

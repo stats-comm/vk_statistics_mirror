@@ -11,6 +11,8 @@ use NotificationService;
 use Carbon\Carbon;
 use Exception;
 
+use Illuminate\Support\Facades\Crypt;
+
 class VkPostsFetcher
 {
     protected $offset = 0;
@@ -119,6 +121,11 @@ class VkPostsFetcher
         return $subscribers;
     }
 
+    public function searchGroups ($query) {
+        $parametrs          = "q=$query&v=5.199";
+        $result             = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);
+
+    }
 
 }
 
