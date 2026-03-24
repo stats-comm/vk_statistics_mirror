@@ -28,8 +28,8 @@
                     </label>
                 </div>
                 <div class="mt-3">
-                    <a href="{{ route('PublicOfferta') }}">публичная оферта (оказание услуг)</a><br>
-                    <a href="{{ route('UsersAgreement') }}">согласие на обработку персональных данных</a>
+                    <a href="{{ route('PublicOfferta') }}"  target="_blank">публичная оферта (оказание услуг)</a><br>
+                    <a href="{{ route('UsersAgreement') }}" target="_blank">согласие на обработку персональных данных</a>
                 </div>
             </div>
             <div class="p-0">
