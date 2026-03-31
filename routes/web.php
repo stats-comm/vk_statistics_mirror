@@ -65,7 +65,7 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::redirect('/', '/lending', 301) -> name('lending');
+    Route::redirect('/', '/lending', 301);
 
     Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
     Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
@@ -77,6 +77,7 @@ Route::middleware('guest')->group(function () {
     //документация 
     Route::get('/PublicOfferta', [PublicDocumentsController::class, 'PublicOfferta']) -> name('PublicOfferta');
     Route::get('/UsersAgreement', [PublicDocumentsController::class, 'UsersAgreement']) -> name('UsersAgreement');
+    Route::get('/FAQs', [PublicDocumentsController::class, 'FAQs']) -> name('FAQs');
     
     //авторизация
     Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');

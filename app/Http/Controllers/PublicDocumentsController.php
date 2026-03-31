@@ -24,4 +24,7 @@ class PublicDocumentsController extends Controller
     public function UsersAgreement () {
         return view('PublicDocuments.UsersAgreement');
     }
+    public function FAQs () {
+        return view('PublicDocuments.FAQs');
+    }
 }
