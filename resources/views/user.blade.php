@@ -16,9 +16,15 @@
         <h5 class="text-center mb-3">Профиль</h5>
         <article class="d-flex flex-wrap justify-content-start gap-3">
             <div>
-                @foreach ($user_info as $field)
-                    
-                @endforeach
+                <span>Email: {{ $user_info->user_email }}</span><br>
+                <span>FI: {{ $user_info->user_name }}</span><br>s
+                <span>BDate: {{ $user_info->user_bdate }}</span><br>
+                <span>vk_id: {{ $user_info->user_vk_user_id }}</span><br>
+                <span>Часовой пояс: {{ $user_info->user_timezone }}</span><br>
+                <span>Доступ: {{ $user_info->role_name }}</span><br>
+                <span>Разрешено групп: {{ $user_info->role_allowed_number_groups }}</span><br>
+                <span>Глубина дней: {{ $user_info->role_allowed_number_days }}</span><br>
+                <span>role_allowed_refresh_rate: {{ $user_info->role_allowed_refresh_rate }}</span><br>
             </div>
         </article>
     </section>

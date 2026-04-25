@@ -39,11 +39,7 @@ class UserController extends Controller
         $user = Auth::user();
         $user_id = $user->id;
         
-        $info_role = $this->repository->getAllUserInfo($user->role_id);
-
-        
-
-        dd($info_role);
+        $info_role = $this->repository->getAllUserInfo($user->id);
 
         $notifications = $user->unreadNotifications;
         showNotifications();

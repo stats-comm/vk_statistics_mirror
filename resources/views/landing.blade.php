@@ -1,0 +1,69 @@
+@extends('layouts.landing')
+
+@section('lending')
+    <section class="container-fluid d-flex flex-column justify-content-center align-items-center min-vh-100 p-4 screen">
+        <div class="row w-100 align-items-center">
+            <div class="d-flex flex-column">
+                <h1 style="font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.15em;
+                                   text-shadow: 
+                                       0 0 8px rgba(64, 224, 208, 0.6),
+                                       0 0 20px rgba(64, 224, 208, 0.3),
+                                       0 0 35px rgba(64, 224, 208, 0.15);" class="m-0 p-0 display-4">STATS.COMM</h1>
+                <span style="font-size: 20px; margin-top: 5%">Данные — это пульс вашего сообщества. <br> Мы помогаем его
+                    услышать</span>
+            </div> {{-- анализируй | понимай | улучшай --}}
+        </div>
+    </section>
+
+    <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4 screen">
+        <div class="row w-100 align-items-center justify-content-center">
+            <div class="w-auto">
+
+                <ul class="list-unstyled">
+                    {{-- <li class="pt-3" style="font-size: 20px"> — надоело гадать, когда постить, чтобы их хоть кто-то видел?</li>
+                    <li class="pt-3" style="font-size: 20px"> — хочешь знать, когда твоя аудитория живая, а не спит?</li>
+                    <li class="pt-3" style="font-size: 20px"> — хочешь сравнить свою группу с конкурентом?</li> --}}
+                    <li class="pt-3" style="font-size: 20px">Понятная аналитика ВК</li>
+                    <li class="pt-3" style="font-size: 20px">Графики метрик постов</li>
+                    <li class="pt-3" style="font-size: 20px">Почасовая детализация</li>
+                </ul>
+            </div>
+        </div>
+    </section>
+
+
+
+    <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4 screen">
+        <div class="d-flex flex-wrap justify-content-around gap-3">
+
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+                <h3 style="font-size: 20px;">Добавляешь ссылку</h3>
+                <img class="img-fluid" src="{{ asset('imgs/l_1.png') }}" alt="...">
+            </article>
+
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+                <h3 style="font-size: 20px;">Настраиваешь частоту</h3>
+                <img class="img-fluid" src="{{ asset('imgs/l_2.png') }}" alt="">
+            </article>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-around gap-3">
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+                <h3 style="font-size: 20px;">Ждешь</h3>
+                <img class="img-fluid" src="{{ asset('imgs/l_3.png') }}" alt="">
+            </article>
+
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+                <h3 style="font-size: 20px;">Смотришь графики, понимаешь, работает/нет → принимаешь решения</h3>
+                <img class="img-fluid" src="{{ asset('imgs/l_4.png') }}" alt="">
+            </article>
+        </div>
+    </section>
+
+    <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4 screen">
+        <a href=" {{ route('wellcome') }} " class="col-sm-6 text-center">
+            <button type="button" name="password_request" value="password_request" class="btn btn-outline-info w-100"
+                style="font-size: 20px;">добавь группу сейчас</button>
+        </a>
+    </section>
+@endsection
