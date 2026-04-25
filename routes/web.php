@@ -3,6 +3,7 @@
 use App\Http\Controllers\AnalyticsController;
 use App\Http\Controllers\MetricsController; 
 use App\Http\Controllers\AuthController; 
+use App\Http\Controllers\PublicDocumentsController; 
 use App\Http\Controllers\ForgotPasswordController;
  
 use App\Http\Controllers\UserController;
@@ -22,8 +23,6 @@ use Illuminate\Foundation\Auth\EmailVerificationRequest;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
-Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
-Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
 
 
 Route::middleware(['auth', 'restrict.demo'])->group(function () {
@@ -66,15 +65,23 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::redirect('/', '/lending', 301);
 
-    Route::redirect('/', '/login', 301);
+    Route::redirect('/', '/landing', 301);
+
+    Route::get('/landing', [AuthController::class, 'ShowLanding']) -> name('landing');
     
+    //регистрация
+    Route::get('/wellcome', [AuthController::class, 'ShowRegisterForm']) -> name('wellcome');
+    Route::post('/register', [AuthController::class, 'register']) -> name('register.store');    
+    
+    //документация 
+    Route::get('/PublicOfferta', [PublicDocumentsController::class, 'PublicOfferta']) -> name('PublicOfferta');
+    Route::get('/UsersAgreement', [PublicDocumentsController::class, 'UsersAgreement']) -> name('UsersAgreement');
+    Route::get('/FAQs', [PublicDocumentsController::class, 'FAQs']) -> name('FAQs');
+    
+    //авторизация
     Route::get('/login', [AuthController::class, 'ShowLoginForm']) -> name('login');
     Route::post('/login', [AuthController::class, 'login']) -> name('login.store');
-
-    Route::get('/register', [AuthController::class, 'ShowRegisterForm']) -> name('register');
-    Route::post('/register', [AuthController::class, 'register']) -> name('register.store');    
 
     //сброс пароля
     Route::get('/forgot-password', [ForgotPasswordController::class, 'index']) -> name ('password.request');

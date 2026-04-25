@@ -39,12 +39,12 @@ class UserController extends Controller
         $user = Auth::user();
         $user_id = $user->id;
         
-        $info_role = $this->repository->getAllUserInfo($user->id);
+        $info_role = $this->repository->getAllUserInfo($user_id);
 
         $notifications = $user->unreadNotifications;
         showNotifications();
 
-        return view('user', [
+        return view('app.user', [
             'user_info' => $info_role,
             'notifications' => $notifications,
             'selected_timezone' => $user->timezone,
@@ -105,7 +105,7 @@ class UserController extends Controller
     }
 
     public function processing_info () {
-        return view('layouts.proc_info');
+        return view('auth.redirection.proc_info');
     }
 
     public function user_info_update (Request $request) {

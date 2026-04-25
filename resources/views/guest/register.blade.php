@@ -3,8 +3,6 @@
 @section('content')
 
 
-
-
 <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4">
     <div class="d-flex flex-wrap justify-content-around gap-3">
 

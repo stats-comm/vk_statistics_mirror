@@ -1,6 +1,6 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
-@extends('layouts.navbar')
+@extends('layouts.components.navbar')
 
 @section('title') Обработка токена @endsection
 
@@ -50,4 +50,4 @@
 
 @endsection
 
-@extends('layouts.footer')
+@extends('layouts.components.footer')

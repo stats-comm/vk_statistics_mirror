@@ -1,6 +1,6 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
-@extends('layouts.navbar')
+@extends('layouts.components.navbar')
 
 @section('title') Настройки @endsection
 
@@ -181,7 +181,7 @@
 
                 <form method="post" action=" {{ route('user.upd_password') }}" style="min-width: 22rem; display: flex; align-items: center;">
                     @csrf
-                    <div class="form-outline w-100" data-mdb-input-initialized="true">
+                    <div class="form-outline w-100">
                         <select class="form-select w-100" name="timezone" id="timezone" >
                             @php
                                 $asiaTimezones = DateTimeZone::listIdentifiers(DateTimeZone::ASIA);
@@ -219,7 +219,7 @@
                 <form method="post" action=" {{ route('user.upd_password') }} ">
                     @csrf
                     {{-- @method('PUT') --}}
-                    <div class="form-outline" data-mdb-input-initialized="true">
+                    <div class="form-outline">
                         <input class="form-control" type="password" name="password" id="password"
                             placeholder="Введите новый пароль">
                         <input class="form-control mt-3" class="form-control" type="password" name="password_confirmation"
