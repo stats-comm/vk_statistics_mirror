@@ -175,7 +175,20 @@ function CreateStaked_linear_chart (series, colors) {
         dataLabels: {
             enabled: false
         },
-        legend: { position: 'top' },
+        // legend: { 
+        //     position: 'top', 
+        //     useSeriesColors: true, // Использовать цвета серий для текста
+        //     markers: { fillColors: colors } // Убедитесь, что маркеры также соответствуют
+        // },
+        legend: {
+           position: 'top',
+            useSeriesColors: false,
+            formatter: function(seriesName, opts) {
+                // Получаем цвет серии по индексу
+                const color = colors[opts.seriesIndex];
+                return `<span style="color: ${color};">${seriesName}</span>`;
+            }
+        },
         tooltip: {
             x: { format: 'dd MMM' }
         }
