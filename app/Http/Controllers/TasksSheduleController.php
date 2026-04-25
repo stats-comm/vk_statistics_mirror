@@ -51,7 +51,7 @@ class TasksSheduleController extends Controller
             $notifications[$key]->created_at = $UserTime;
         }
         
-        return view('tasks', [
+        return view('app.tasks', [
             'notifications' => $notifications,
             'list_shedule' => $list_shedule,
             'selected_timezone' => $user->timezone

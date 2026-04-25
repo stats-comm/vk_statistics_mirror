@@ -28,7 +28,7 @@ class JobController extends Controller
         $notifications = $user->unreadNotifications;
         showNotifications();
         
-        return view('jobs', [
+        return view('app.jobs', [
             'notifications' => $notifications,
             'jobs'          => $jobs_metrics,
             'filed_jobs'    => $filed_jobs_metrics,

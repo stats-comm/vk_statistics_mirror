@@ -65,13 +65,12 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 });
 
 Route::middleware('guest')->group(function () {
-    Route::redirect('/', '/lending', 301);
+    Route::redirect('/', '/landing', 301);
 
-    Route::get('/lending', [AuthController::class, 'ShowLending']) -> name('lending');
-    Route::get('/wellcome', [AuthController::class, 'ShowregisterFormWithCatalog']) -> name('wellcome');
+    Route::get('/landing', [AuthController::class, 'ShowLanding']) -> name('landing');
     
     //регистрация
-    Route::get('/register', [AuthController::class, 'ShowRegisterForm']) -> name('register');
+    Route::get('/wellcome', [AuthController::class, 'ShowRegisterForm']) -> name('wellcome');
     Route::post('/register', [AuthController::class, 'register']) -> name('register.store');    
     
     //документация 

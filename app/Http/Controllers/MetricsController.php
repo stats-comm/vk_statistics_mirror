@@ -46,7 +46,7 @@ class MetricsController extends Controller
     {        
         show_defects();
         $ViewModel =  new GroupsViewModel(auth()->user());
-        return view('groups', $ViewModel->toArray());
+        return view('app.groups', $ViewModel->toArray());
     }
 
 

@@ -1,10 +1,10 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
 @section('title')  Подтверждение e-mail @endsection
 
 @section('nav_link') Подтверждение e-mail @endsection
 
-@extends('layouts.navbar')
+@extends('layouts.components.navbar')
 
 @section('content')
 
@@ -22,4 +22,4 @@
 
 @endsection
 
-@extends('layouts.footer')
+@extends('layouts.components.footer')

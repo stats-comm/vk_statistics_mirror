@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
 
 @section('content')
@@ -8,7 +8,7 @@
             <div class="card-body p-4 p-md-5">
                 <nav style="width: 22rem;" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
                     <ol class="breadcrumb">
-                        <li class="breadcrumb-item"><a href="{{ route('lending') }}">lending</a></li>
+                        <li class="breadcrumb-item"><a href="{{ route('landing') }}">landing</a></li>
                         <li class="breadcrumb-item"><a href="{{ route('wellcome') }}">wellcome</a></li>
                         <li class="breadcrumb-item active" aria-current="page">FAQs</li>
                     </ol>

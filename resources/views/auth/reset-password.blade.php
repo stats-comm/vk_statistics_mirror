@@ -1,4 +1,4 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
 @section('content')
     <section class="w-100 p-4 d-flex justify-content-center pb-4">
@@ -6,7 +6,7 @@
         <form method="post" action=" {{ route('password.update') }} " style="width: 22rem;">
             @csrf
 
-            <div class="form-outline" data-mdb-input-initialized="true">
+            <div class="form-outline">
                 <input class="form-control mt-3" type="text" name="login" id="login" placeholder="логин-почта"
                     value="{{ $email }}" readonly>
 

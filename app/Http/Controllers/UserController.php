@@ -38,7 +38,7 @@ class UserController extends Controller
         $notifications = $user->unreadNotifications;
         showNotifications();
 
-        return view('user', [
+        return view('app.user', [
             'notifications' => $notifications,
             'selected_timezone' => $user->timezone,
         ]);
@@ -98,7 +98,7 @@ class UserController extends Controller
     }
 
     public function processing_info () {
-        return view('layouts.proc_info');
+        return view('auth.redirection.proc_info');
     }
 
     public function user_info_update (Request $request) {
