@@ -12,8 +12,9 @@
     @include('layouts.notifications.messages')
     @include('layouts.notifications.notification')
 
+    {{-- card of user --}}
     <section class="row user-section">
-        <h5 class="text-center mb-3">Профиль</h5>
+        <h5 class="text-center mb-3">Профиль</h5> 
         <article class="d-flex flex-wrap justify-content-start gap-3">
 
 
