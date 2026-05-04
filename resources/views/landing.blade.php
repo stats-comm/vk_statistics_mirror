@@ -4,11 +4,13 @@
     <section class="container-fluid d-flex flex-column justify-content-center align-items-center min-vh-100 p-4 screen">
         <div class="row w-100 align-items-center">
             <div class="d-flex flex-column">
-                <h1 style="font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.15em;
-                                   text-shadow: 
-                                       0 0 8px rgba(64, 224, 208, 0.6),
-                                       0 0 20px rgba(64, 224, 208, 0.3),
-                                       0 0 35px rgba(64, 224, 208, 0.15);" class="m-0 p-0 display-4">STATS.COMM</h1>
+                {{-- <h1 style="font-family: 'Inter', sans-serif; font-weight: 500; letter-spacing: 0.15em;
+                                       text-shadow: 
+                                           0 0 8px rgba(64, 224, 208, 0.6),
+                                           0 0 20px rgba(64, 224, 208, 0.3),
+                                           0 0 35px rgba(64, 224, 208, 0.15);" class="m-0 p-0 display-4">STATS.COMM</h1>
+                --}}
+                <h1 class="m-0 p-0 display-4 glow-title">STATS.COMM</h1>
                 <span style="font-size: 20px; margin-top: 5%">Данные — это пульс вашего сообщества. <br> Мы помогаем его
                     услышать</span>
             </div> {{-- анализируй | понимай | улучшай --}}
@@ -20,7 +22,8 @@
             <div class="w-auto">
 
                 <ul class="list-unstyled">
-                    {{-- <li class="pt-3" style="font-size: 20px"> — надоело гадать, когда постить, чтобы их хоть кто-то видел?</li>
+                    {{-- <li class="pt-3" style="font-size: 20px"> — надоело гадать, когда постить, чтобы их хоть кто-то
+                        видел?</li>
                     <li class="pt-3" style="font-size: 20px"> — хочешь знать, когда твоя аудитория живая, а не спит?</li>
                     <li class="pt-3" style="font-size: 20px"> — хочешь сравнить свою группу с конкурентом?</li> --}}
                     <li class="pt-3" style="font-size: 20px">Понятная аналитика ВК</li>

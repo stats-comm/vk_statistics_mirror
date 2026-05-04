@@ -15,20 +15,27 @@
     <section class="row user-section">
         <h5 class="text-center mb-3">Профиль</h5>
         <article class="d-flex flex-wrap justify-content-start gap-3">
+
+
             <div>
                 <span>Email: {{ $user_info->user_email }}</span><br>
-                <span>FI: {{ $user_info->user_name }}</span><br>s
+                <span>FI: {{ $user_info->user_name }}</span><br>
                 <span>BDate: {{ $user_info->user_bdate }}</span><br>
                 <span>vk_id: {{ $user_info->user_vk_user_id }}</span><br>
                 <span>Часовой пояс: {{ $user_info->user_timezone }}</span><br>
                 <span>Доступ: {{ $user_info->role_name }}</span><br>
                 <span>Разрешено групп: {{ $user_info->role_allowed_number_groups }}</span><br>
                 <span>Глубина дней: {{ $user_info->role_allowed_number_days }}</span><br>
-                <span>role_allowed_refresh_rate: {{ $user_info->role_allowed_refresh_rate }}</span><br>
+                {{-- <span>role_allowed_refresh_rate: {{ $user_info->role_allowed_refresh_rate }}</span><br> --}} 
+                {{--Пережитки прошлого --}}
             </div>
+
+
+
+
         </article>
     </section>
-    
+
     <section class="row user-section">
         <h5 class="text-center mb-3">выбор темы</h5>
         <article class="d-flex flex-wrap justify-content-start gap-3">
@@ -54,8 +61,8 @@
         </article>
     </section>
 
-    <script type="text/javascript"> 
-        document.addEventListener('DOMContentLoaded', function() {
+    <script type="text/javascript">
+        document.addEventListener('DOMContentLoaded', function () {
             if (savedThemeColors) {
                 const themeColors = JSON.parse(savedThemeColors);
 
@@ -68,39 +75,50 @@
 
             // Обработчики для кнопок метрик
             document.querySelectorAll('.SetThemeColor').forEach(btn => {
-                btn.addEventListener('click', function() {
+                btn.addEventListener('click', function () {
                     SetThemeColor(this);
                 });
             });
 
             function SetThemeColor(button) {
                 let theme = button.value;
-                let themeColors = {}; 
+                let themeColors = {};
 
                 switch (theme) {
-                    case "coffee" :  
+                    case "coffee":
                         themeColors = {
-                            '--main-bg-color': '#E5E0D8', 
-                            '--second-bg-color': '#E5E0D8', 
-                            '--text-color': '#725C3A'};
+                            '--main-bg-color': '#E5E0D8',
+                            '--second-bg-color': '#E5E0D8',
+                            '--text-color': '#725C3A',
+
+                            '--glow-1': 'rgba(114, 92, 58, 0.5)',
+                            '--glow-2': 'rgba(114, 92, 58, 0.25)',
+                            '--glow-3': 'rgba(114, 92, 58, 0.1)'
+                        };
                         break;
-                    case "neon" :    
+                    case "neon":
                         themeColors = {
-                            '--main-bg-color': '#333333', 
-                            '--second-bg-color': '#2A4041', 
-                            '--text-color': '#7FE7EB'};
+                            '--main-bg-color': '#333333',
+                            '--second-bg-color': '#2A4041',
+                            '--text-color': '#7FE7EB',
+
+                            '--glow-1': 'rgba(64, 224, 208, 0.6)',
+                            '--glow-2': 'rgba(64, 224, 208, 0.3)',
+                            '--glow-3': 'rgba(64, 224, 208, 0.15)'
+                        };
                         break;
-                    case "light" :   
+                    case "light":
                         themeColors = {
-                            '--main-bg-color': '#E5E0D8', 
-                            '--second-bg-color': '#E5E0D8', 
-                            '--text-color': '#725C3A'};
+                            '--main-bg-color': '#E5E0D8',
+                            '--second-bg-color': '#E5E0D8',
+                            '--text-color': '#725C3A'
+                        };
                         break;
-                    default: 
+                    default:
                         console.warn("Неизвестная тема" + theme);
                         return;
                 };
-                
+
                 Object.entries(themeColors).forEach(([key, value]) => {
                     document.documentElement.style.setProperty(key, value);
                 });
@@ -110,8 +128,8 @@
                 if (button.type === "radio") button.checked = true;
             }
         })
-        </script>   
-    
+    </script>
+
     <section class="row user-section">
 
         <!-- Подтверждение почты -->
@@ -169,7 +187,7 @@
                 @endif
                 <p></p>
             </div>
-            </article>
+        </article>
     </section>
 
     <section class="row user-section">
@@ -179,10 +197,11 @@
 
             <div class="col-sm-6">
 
-                <form method="post" action=" {{ route('user.upd_password') }}" style="min-width: 22rem; display: flex; align-items: center;">
+                <form method="post" action=" {{ route('user.upd_password') }}"
+                    style="min-width: 22rem; display: flex; align-items: center;">
                     @csrf
                     <div class="form-outline w-100">
-                        <select class="form-select w-100" name="timezone" id="timezone" >
+                        <select class="form-select w-100" name="timezone" id="timezone">
                             @php
                                 $asiaTimezones = DateTimeZone::listIdentifiers(DateTimeZone::ASIA);
                                 $europeTimezones = DateTimeZone::listIdentifiers(DateTimeZone::EUROPE);

@@ -13,8 +13,7 @@
     @include('layouts.notifications.notification')
     
     <div class="tab-content" id="myTabContent">        
-        <h5>График постов</h5>
-        <h5>не соблюдение графика обновлений</h5>
+
     </div>
     
     <div class="mt-3">
