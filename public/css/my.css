@@ -1,6 +1,7 @@
 @font-face {
     font-family: 'Inter';
     src: url('/public/fonts/InterVariable.ttf') format('ttf');
+    src: url('../fonts/InterVariable.ttf') format('ttf');
     font-weight: normal;
     font-style: normal;
 }
@@ -9,26 +10,19 @@
     --main-bg-color: #333333;
     --second-bg-color: #2A4041;
     --thrid-bg-color-rgb: rgb(255, 255, 255);
-    /* --second-bg-color: #333333; */
-    /* --second-bg-color: #DADADA;   */
 
     --glow-1: rgba(64, 224, 208, 0.6);
     --glow-2: rgba(64, 224, 208, 0.3);
     --glow-3: rgba(64, 224, 208, 0.15);
 
     --text-color: #7FE7EB;
-    /* --text-color: #e5e5e5; */
 
 
     --great-color: #02b82c;
-    --fail-color: #FF4D00
-        /*#dc3545*/
-    ;
+    --fail-color: #FF4D00;
 }
 
 [data-theme="coffee"] {
-    /* Carob  - #725C3A */
-    /* Almond - #E5E0D8 */
     --main-bg-color: #E5E0D8;
     --second-bg-color: #E5E0D8;
 
@@ -42,7 +36,6 @@
 [data-theme="neon"] {
     --main-bg-color: #333333;
     --second-bg-color: #2A4041;
-    /* --text-color: #7FE7EB; */
     --text-color: #e5e5e5;
 
     --glow-1: rgba(64, 224, 208, 0.6);
@@ -51,25 +44,23 @@
 }
 
 
-html,
-body {
+html, body {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    
     background: linear-gradient(180deg,
             var(--main-bg-color) 0px,
             var(--second-bg-color) 500px,
             var(--main-bg-color) 1200px,
             var(--second-bg-color) 2000px);
     font-family: "Jost", sans-serif;
-    min-height: 100%;
     position: relative;
-    height: 100%;
-    margin: 0;
-    padding: 0;
 }
 
 body::before {
     content: "";
     position: fixed;
-    /* или absolute, если body не обрезается */
     top: 0;
     left: 0;
     width: 100%;
@@ -81,6 +72,25 @@ body::before {
     background-repeat: repeat;
 }
 
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh; 
+}
+.app-wrapper {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+}
+main {
+    flex: 1;
+}
+footer {
+    flex-shrink: 0;
+}
+.app-footer {
+    flex-shrink: 0;
+}
 
 .glow-title {
     font-family: 'Inter', sans-serif;
@@ -92,7 +102,6 @@ body::before {
         0 0 35px var(--glow-3);
 }
 
-/* контейнер с прокруткой (scrollbar) */
 .scrollable-table::-webkit-scrollbar {
     width: 8px;
 }
@@ -105,15 +114,11 @@ body::before {
 
 .scrollable-table::-webkit-scrollbar-track {
     background: var(--main-bg-color);
-    /* цвет дорожки */
 }
 
-/* Контейнер с привязкой */
 .scroll-container {
-    height: 100vh;               /* видимая область */
-    /* overflow-y: scroll; */
+    height: 100vh;            
     overflow-y: auto;
-
     scroll-snap-type: y mandatory;
     scroll-behavior: smooth;
     scroll-padding: 0; /* убираем лишние отступы */
@@ -152,17 +157,9 @@ body[data-theme="dark"] a {
     color: #0d6efd;
 }
 
-
 .row {
     margin: 0;
 }
-
-footer {
-    margin-top: auto;
-
-    background-color: var(--main-bg-color);
-}
-
 
 
 h1,
@@ -353,44 +350,31 @@ td form {
 }
 
 /* Настрйоки -- */
-
-
 p {
     color: var(--text-color);
 }
-
 a,
 li {
     color: var(--text-color);
 }
-
 label {
     color: var(--text-color);
 }
-
 span {
-    /* color: var(--second-bg-color); */
     color: var(--text-color);
 }
-
 text {
     color: var(--text-color);
 
 }
-
 path {
     color: var(--text-color);
 
 }
-
 line {
     color: var(--text-color);
-
 }
 
-/*#great {
-    color: var(--great-color);
-} */
 #fail {
     color: var(--fail-color);
 }
@@ -413,8 +397,11 @@ line {
     border-bottom: 1px solid var(--text-color);
 }
 
-/* кнопки */
+#footer_container {
+    border-top: 1px solid var(--text-color);
+}
 
+/* кнопки */
 .btn-outline-info {
     color: var(--text-color);
     border-color: var(--text-color);
@@ -424,27 +411,14 @@ line {
     color: var(--main-bg-color);
     background-color: var(--text-color);
     border-color: var(--text-color);
-    /* border-color: var(--text-color);  */
-
-    /* color: var(--second-bg-color); 
-    background-color: var(--main-bg-color);
-    border-color: var(--main-bg-color); */
 }
 
 .btn-outline-info.active {
-    /* background-color: var(--main-bg-color);
-    color: var(--text-color);
-    border-color: var(--text-color); */
-    /* color: var(--main-bg-color);
-    background-color: var(--text-color);
-    border-color: var(--text-color); */
-
     background-color: rgba(255, 255, 255, 0.2);
     color: var(--text-color);
 
     border-color: var(--text-color);
     border-radius: 10px;
-
 }
 
 .list-group h5 {
@@ -626,17 +600,19 @@ svg {
 .axis line {
     fill: none;
     stroke: var(--text-color);
-    /* stroke: #7FE7EB; */
     shape-rendering: crispEdges;
 }
 
 .axis text {
-    /* fill: #7FE7EB; */
     fill: var(--text-color);
     font-size: 12px;
 }
 
 .line {
+    stroke-width: 2px;
+
+    fill: none;
+    stroke: var(--main-bg-color);
     stroke-width: 2px;
 }
 
@@ -662,11 +638,6 @@ svg {
     stroke: var(--second-bg-color);
 }
 
-.line {
-    fill: none;
-    stroke: var(--main-bg-color);
-    stroke-width: 2px;
-}
 
 .dot {
     /* fill: steelblue; */
@@ -677,17 +648,12 @@ svg {
 #tooltip {
     position: absolute;
     display: none;
-
-    /* background: #fff; */
-
     border: 1px solid var(--second-bg-color);
     padding: 5px 10px;
     border-radius: 4px;
-    /* box-shadow: 0 2px 5px var(--text-color); */
     font-size: 12px;
     pointer-events: none;
     z-index: 50;
-
     color: var(--text-color);
 }
 
@@ -729,32 +695,25 @@ svg {
     transition-delay: 0.1s;
 }
 
-/* риски на  графике #staked_linear_chart*/
+/* риски на графике #staked_linear_chart*/
 #staked_linear_chart .apexcharts-xaxis text,
 #staked_linear_chart .apexcharts-yaxis text {
     fill: var(--text-color);
-    /* Цвет текста на осях */
 }
 
 #staked_linear_chart .apexcharts-xaxis line,
 #staked_linear_chart .apexcharts-yaxis line,
 #staked_linear_chart .apexcharts-grid line {
     stroke: var(--text-color);
-    /* Цвет линий сетки и осей */
     opacity: 0.2;
-    /* (по желанию) сделать линии мягче */
 }
 
 #staked_linear_chart .apexcharts-legend-text {
     fill: var(--text-color);
-    /* Цвет подписей в легенде */
 }
-
-/* риски на  графике #staked_linear_chart*/
 
 
 /* иконки смены тем */
-
 .theme-option {
     text-align: center;
 }
@@ -786,4 +745,3 @@ input[type="radio"]:checked+.theme-card {
     margin: 0 auto;
 }
 
-/*  */

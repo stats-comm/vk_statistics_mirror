@@ -5,3 +5,7 @@
         @yield('content')
     </div>
 @endsection
+
+@section('footer')
+    @include('layouts.components.footer')
+@endsection

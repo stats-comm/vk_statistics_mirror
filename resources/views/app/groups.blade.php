@@ -19,10 +19,6 @@
                     <button class="nav-link active" id="groups-tab" data-bs-toggle="tab" data-bs-target="#groups" type="button"
                         role="tab" aria-controls="groups" aria-selected="true"><span>Группы</span></button>
                 </li>
-                {{-- <li class="nav-item" role="presentation">
-                    <button class="nav-link" id="schedule-tab" data-bs-toggle="tab" data-bs-target="#schedule" type="button"
-                        role="tab" aria-controls="schedule" aria-selected="false"><span>Расписание</span></button>
-                </li> --}}
 
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button"
