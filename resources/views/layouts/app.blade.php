@@ -1,11 +1,10 @@
 @extends('layouts.base')
 
 @section('main')
-    <div class="container my-4">
-        @yield('content')
+    <div class="d-flex flex-column min-vh-100">
+        <div class="container my-4 flex-grow-1">
+            @yield('content')
+        </div>
+        @include('layouts.components.footer')
     </div>
-@endsection
-
-@section('footer')
-    @include('layouts.components.footer')
 @endsection

@@ -37,17 +37,9 @@
 
 <body>
 
-    <div class="app-wrapper">
-        <main>
-            @yield('main')
-        </main>
-        <div class="app-footer">
-            @yield('footer')
-        </div>
-    </div>
-    {{-- <main>
+    <main>
         @yield('main')
-    </main> --}}
+    </main>
 
     <script type="text/javascript">
         const savedThemeColors = localStorage.getItem('themeColors');

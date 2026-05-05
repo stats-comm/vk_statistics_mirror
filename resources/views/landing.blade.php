@@ -69,8 +69,8 @@
                 style="font-size: 20px;">добавь группу сейчас</button>
         </a>
     </section>
-    
-    <section class="screen d-flex flex-column justify-content-end align-items-center pb-4">
+
+    <section class="d-flex flex-column justify-content-end align-items-center pb-4 screen footer-screen">
         @include('layouts.components.footer')
     </section>
 @endsection
