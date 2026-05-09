@@ -63,6 +63,62 @@ body {
     font-family: "Jost", sans-serif;
 }
 
+
+
+.form-group {
+    position: relative;
+}
+
+/* #search-results {
+    max-height: 300px;
+    overflow-y: auto;
+    margin-top: 10px;
+
+    background-color: rgba(var(--second-bg-color), 0.9);
+    padding: 10px 12px;
+    border-radius: 10px;
+    box-sizing: border-box;
+} */
+#search-results.dropdown-menu {
+    top: 100%;          
+    position: absolute;
+    left: 0;
+    right: auto;
+    width: 100%;
+    min-width: 0;       
+    max-height: 300px;
+    overflow-y: auto;
+
+    background-color: var(--second-bg-color);
+    /* padding: 10px 12px; */
+    padding: 0;
+    margin-top: 5px;
+
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+
+
+}
+
+/* Стили элементов списка */
+#search-results .dropdown-item {
+    white-space: normal;
+    word-break: break-word;
+    padding: 8px 12px;
+
+    color: var(--text-color);
+}
+
+#search-results .dropdown-item:hover {
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+}
+
+
+
+
 body::before {
     content: "";
     position: fixed;

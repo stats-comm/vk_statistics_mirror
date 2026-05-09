@@ -33,12 +33,22 @@
                     <div class="col-sm-4">
                         <form method="post" action="/groups" class="mb-4">
                             @csrf
-                            <div class="form-group mb-3">
+                            {{-- <div class="form-group mb-3">
                                 <input class="form-control" type="text" name="url_group" id="url_group"
                                     placeholder="ссылка на группу">
-                            </div>
+                            </div> --}}
+
                             <div class="form-group mb-3">
-                                <input class="form-control" type="text" name="date" id="date"
+                                <input type="text" class="form-control" name="group_search" id="group_search"
+                                    placeholder="Начните вводить название группы" autocomplete="off">
+
+                                <div id="search-results" class="dropdown-menu w-100" style="display: none;"></div>
+
+                            </div>
+                            <input type="hidden" name="selected_group_id" id="selected_group_id">
+
+                            <div class="form-group mb-3">
+                                <input class="form-control" type="hidden" name="date" id="date"
                                     value="{{ $allowed_number_days }}" placeholder="количество дней сбора статистики">
                             </div>
                             <div class="form-check mb-3">
