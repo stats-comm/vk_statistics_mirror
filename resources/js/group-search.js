@@ -29,7 +29,7 @@ document.addEventListener('DOMContentLoaded', function() {
             .then(groups => {
                 resultsContainer.innerHTML = '';
                 if (groups.length === 0) {
-                    resultsContainer.innerHTML = '<div class="dropdown-item text-muted">Ничего не найдено</div>';
+                    resultsContainer.innerHTML = '<div class="dropdown-item text-danger">Ничего не найдено</div>';
                 } else {
                     groups.forEach(group => {
                         const btn = document.createElement('button');

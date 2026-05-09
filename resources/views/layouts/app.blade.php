@@ -8,4 +8,4 @@
         @include('layouts.components.footer')
     </div>
 @endsection
-@vite(['resources/js/app.js', 'resources/js/group-search.js'])ы
+@vite(['resources/js/app.js', 'resources/js/group-search.js'])

@@ -45,10 +45,46 @@
 
 
 html {
-    /* height: 100%; */
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color, rgb(159, 159, 159)) var(--bg-color, rgb(241, 241, 241));
+    
     margin: 0;
     padding: 0;
 }
+
+html, body, 
+.table-responsive, 
+.scrollable-table,
+.dropdown-menu,
+.modal-content,
+.list-group {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color, #9f9f9f) var(--bg-color, #f1f1f1);
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar,
+.scrollable-table::-webkit-scrollbar,
+.dropdown-menu::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar,
+.list-group::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+/* *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+*::-webkit-scrollbar-track {
+    background: var(--bg-color, rgb(241, 241, 241));
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--accent-color, rgb(159, 159, 159));
+    border-radius: 8px;
+} */
+
 
 body {
     min-height: 100%;
@@ -69,16 +105,6 @@ body {
     position: relative;
 }
 
-/* #search-results {
-    max-height: 300px;
-    overflow-y: auto;
-    margin-top: 10px;
-
-    background-color: rgba(var(--second-bg-color), 0.9);
-    padding: 10px 12px;
-    border-radius: 10px;
-    box-sizing: border-box;
-} */
 #search-results.dropdown-menu {
     top: 100%;          
     position: absolute;
@@ -147,7 +173,6 @@ footer {
     height: auto;
     min-height: auto;
     scroll-snap-align: start;
-    /* оставляем привязку */
 }
 
 .footer-screen footer {
@@ -162,20 +187,6 @@ footer {
         0 0 8px var(--glow-1),
         0 0 20px var(--glow-2),
         0 0 35px var(--glow-3);
-}
-
-.scrollable-table::-webkit-scrollbar {
-    width: 8px;
-}
-
-.scrollable-table::-webkit-scrollbar-thumb {
-    background-color: var(--text-color);
-    /* цвет ползунка */
-    border-radius: 4px;
-}
-
-.scrollable-table::-webkit-scrollbar-track {
-    background: var(--main-bg-color);
 }
 
 .scroll-container {
