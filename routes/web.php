@@ -56,7 +56,6 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 
         Route::post('/groups/search', [MetricsController::class, 'search'])->name('groups.search');
         Route::post('groups', [MetricsController::class, 'store'])->name('groups.store');
-        Route::put('groups', [MetricsController::class, 'update'])->name('groups.update');
         Route::delete('groups/{id_group}/delete', [MetricsController::class, 'delete'])->name('group.delete');
     });
 

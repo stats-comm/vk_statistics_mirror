@@ -36,6 +36,7 @@ class MetricsController extends Controller
         return view('app.groups', $ViewModel->toArray());
     }
 
+    // динамический поиск группы 
     public function search(Request $request)
     {
         $query = $request->input('q');
@@ -215,62 +216,6 @@ class MetricsController extends Controller
         } catch (ErrorException $error) {
             Log::error('user_id: '.$user_id.'; '.$error->getMessage().'; url_group: '.$request->url_group); // Логируем ошибку
             NotificationService::notifyOnce($user, new UserNotification('Ошибка при записи группы'));
-        } finally {
-            return redirect('home');
-        }
-    }
-
-    // обновить все группы
-    public function update()
-    {
-        $user = Auth::user();
-
-        try {
-            $user_id = $user->id;
-            $users_groups = get_users_group($user_id);
-
-            if (count($users_groups) == 0) {
-                NotificationService::notifyOnce($user, new UserNotification('У вас нет добавленных групп.'));
-
-                return redirect('home');
-            }
-
-            $vk_access_token = Crypt::decrypt($user->vk_access_token);
-            $vk_access_token = json_decode($vk_access_token, true);
-
-            foreach ($users_groups as $group) {
-                $days = $user->get_allowed_number_days();
-
-                $now_group = DB::table('groups')
-                    ->where('id', $group->group_id)
-                    ->first();
-
-                $id_group = $now_group->id;
-                $screen_name = $now_group->screen_name;
-
-                $queueExist = Job::exists($user_id, $id_group, 'metrics');
-                if ($queueExist) {
-                    NotificationService::notifyOnce($user, new UserNotification("Задача сбора метрик группы $screen_name уже стоит"));
-
-                    continue;
-                }
-
-                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
-                $now_job_id = Queue::connection(config('queue.default'))->pushOn('metrics', $job);
-                // dispatch_sync($job);
-                DB::table('jobs')
-                    ->where('id', $now_job_id)
-                    ->update(['user_id' => $user_id]);
-            }
-            NotificationService::notifyOnce($user, new UserNotification('Задача обновления поставлена'));
-        } catch (DecryptException $error) {
-            // Ошибка декодирования:
-            del_vk_token($user);
-            Log::error('user_id: '.$user_id.'; Ошиббка декодирования: '.$error->getMessage());
-            NotificationService::notifyOnce($user, new UserNotification('Ошибка расшифровки токена. Попробуйте обновить токен доступа.'));
-        } catch (ErrorException $error) {
-            Log::error('user_id: '.$user_id.'; Неизвестная ошибка: '.$error->getMessage()); // Логируем ошибку
-            NotificationService::notifyOnce($user, new UserNotification('Неизвестная ошибка.'));
         } finally {
             return redirect('home');
         }

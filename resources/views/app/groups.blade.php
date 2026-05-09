@@ -40,12 +40,13 @@
 
                             <div class="form-group mb-3">
                                 <input type="text" class="form-control" name="group_search" id="group_search"
-                                    placeholder="Начните вводить название группы" autocomplete="off">
+                                    placeholder="Введите название группы или ссылку VK" autocomplete="off">
 
                                 <div id="search-results" class="dropdown-menu w-100" style="display: none;"></div>
 
                             </div>
                             <input type="hidden" name="selected_group_id" id="selected_group_id">
+                            <input type="hidden" name="url_group"         id="url_group" placeholder="ссылка на группу">
 
                             <div class="form-group mb-3">
                                 <input class="form-control" type="hidden" name="date" id="date"
@@ -104,10 +105,10 @@
                                                         href="{{ $group->link }}">{{ $group->name }}</a> </td>
                                                 <td class="text-center">{{ $group->likes                }}</td>
                                                 <td class="text-center">{{ $group->views                }}</td>
-                                                <td class="text-center">{{ $group->comments         }}</td>
+                                                <td class="text-center">{{ $group->comments             }}</td>
                                                 <td class="text-center">{{ $group->subscribers          }}</td>
-                                                <td class="text-center">{{ $group->posts            }}</td>
-                                                <td class="text-center">{{ $group->updated_at            }}</td>
+                                                <td class="text-center">{{ $group->posts                }}</td>
+                                                <td class="text-center">{{ $group->updated_at           }}</td>
                                                 <td class="text-center" style="border-right: hidden;">
                                                     <form method="POST" action="{{ route('group.delete', $group->id) }}">
                                                         @csrf
