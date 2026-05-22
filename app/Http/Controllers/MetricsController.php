@@ -101,20 +101,17 @@ class MetricsController extends Controller
 
         if ($user->allowed_count_groups != 0 && $user->allowed_count_groups <= count($users_groups)) {
             $success = NotificationService::notifyOnce($user, new UserNotification('Допущен лимит по количеству групп'));
-
             return redirect('home');
         }
 
         try {
             $validation_response = Validator::make($request->all(), [
                 'url_group' => 'required|url|max:2083',
-                // 'date' => 'required|integer|min:1',
             ], [
                 'url_group.required' => "Поле 'URL группы' обязательно для заполнения.",
                 'url_group.url' => "Поле 'URL группы' должно содержать корректную ссылку.",
                 'url_group.max' => "Поле 'URL группы' не должно превышать 2083 символов.",
-                // 'date.required'         => "Поле 'Дни' обязательно для заполнения.",
-                // 'date.integer'          => "Поле 'Дни' должно быть числом.",
+
             ]);
 
             $validation_response->validate();
@@ -134,6 +131,8 @@ class MetricsController extends Controller
             $parametrs = "group_id=$vk_group_id&v=5.199";
             $info_bygroup = connect_to_vk_api('groups.getById', $parametrs, $vk_access_token);
             $info_bygroup = json_decode($info_bygroup[0]);
+
+            dd($info_bygroup);
 
             if (isset($info_bygroup->response) && isset($info_bygroup->response->groups)) {
                 $info_bygroup = $info_bygroup->response->groups[0];
@@ -188,21 +187,26 @@ class MetricsController extends Controller
             ];
             write_users_group(env('DB_DATABASE'), $date_for_users_groups);
 
+            
+            // логика далее не особо нужна т.к. имеется schedule:generate-schedule, который сам проверит и поставит необходимые задачи к обновлению
+            // тем более, что ProcessVkMetrics сейчас уже не работает 
+            // ++
             // основные метрики
             // проверяем поставлена ли задача
-            $queueExist = Job::exists($user_id, $id_group, 'metrics');
-            if (! $queueExist) {
+            // $queueExist = Job::exists($user_id, $id_group, 'metrics');
+            // if (! $queueExist) {
 
-                $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
-                $now_job_id = Queue::connection(config('queue.connection'))->pushOn('metrics', $job);
-                // dispatch_sync($job);
-                DB::table('jobs')
-                    ->where('id', $now_job_id)
-                    ->update(['user_id' => $user_id]);
-                NotificationService::notifyOnce($user, new UserNotification('Задача сбора метрик поставлена'));
-            } else {
-                NotificationService::notifyOnce($user, new UserNotification('Задача сбора метрик уже стоит'));
-            }
+            //     $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
+            //     $now_job_id = Queue::connection(config('queue.connection'))->pushOn('metrics', $job);
+            //     // dispatch_sync($job);
+            //     DB::table('jobs')
+            //         ->where('id', $now_job_id)
+            //         ->update(['user_id' => $user_id]);
+            //     NotificationService::notifyOnce($user, new UserNotification('Задача сбора метрик поставлена'));
+            // } else {
+            //     NotificationService::notifyOnce($user, new UserNotification('Задача сбора метрик уже стоит'));
+            // }
+            // --
         } catch (ValidationException $error) {
 
             foreach ($error->errors() as $er) {
