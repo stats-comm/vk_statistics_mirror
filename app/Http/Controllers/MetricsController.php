@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\ErrorException;
+
 use App\Jobs\ProcessVkMetrics;
+use App\Jobs\CollectGroupInfoJob;
+
 use App\Models\Job;
 use App\Notifications\UserNotification;
 use App\ViewModels\GroupsViewModel;
@@ -12,11 +14,14 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
+
 use NotificationService;
+use Illuminate\Support\Facades\Log;
+use App\Exceptions\ErrorException;
+
 
 class MetricsController extends Controller
 {
@@ -128,85 +133,12 @@ class MetricsController extends Controller
             $vk_access_token = Crypt::decrypt($user->vk_access_token);
             $vk_access_token = json_decode($vk_access_token, true);
 
-            $parametrs = "group_id=$vk_group_id&v=5.199";
-            $info_bygroup = connect_to_vk_api('groups.getById', $parametrs, $vk_access_token);
-            $info_bygroup = json_decode($info_bygroup[0]);
+            CollectGroupInfoJob::dispatch(
+                    $vk_group_id,
+                    $vk_access_token,
+                    $user_id
+                )->onQueue('CollectGroupInfoJob');
 
-            dd($info_bygroup);
-
-            if (isset($info_bygroup->response) && isset($info_bygroup->response->groups)) {
-                $info_bygroup = $info_bygroup->response->groups[0];
-
-                $vk_group_name = $info_bygroup->name;
-                $link = $request->url_group;
-                $vk_group_id = $info_bygroup->id;
-                $screen_name = $info_bygroup->screen_name;
-                $is_closed = $info_bygroup->is_closed;
-
-                $group_data = [
-                    'name' => $vk_group_name,
-                    'link' => $link,
-                    'vk_group_id' => $vk_group_id,
-                    'screen_name' => $screen_name,
-                    'is_closed' => $is_closed,
-                ];
-
-                $id_group = write_to_db('groups', ['vk_group_id' => $vk_group_id], $group_data);
-
-            } else {
-                $error_code = $info_bygroup->error->error_code;
-                if ($error_code == 5) {
-                    NotificationService::notifyOnce($user, new UserNotification('Ответ вк: токен не авторизирован. Попробуйте его сменить.'));
-
-                    return redirect('home');
-                } elseif ($error_code == 100) {
-                    NotificationService::notifyOnce($user, new UserNotification('Группы с таким ид не существует, проверьте корректность ссылки.'));
-
-                    return redirect('home');
-                } else {
-                    NotificationService::notifyOnce($user, new UserNotification('Произошла нефиксирванная ошибка обмена.'));
-
-                    return redirect('home');
-                }
-            }
-
-            $allowed_number_days = $user->get_allowed_number_days();
-            $days = (int) ($request->date) >= $allowed_number_days ? $allowed_number_days : (int) $request->date;
-
-            $date_end = date('Y-m-d');
-            $date_start = date('Y-m-d', strtotime($date_end." - $days days"));
-
-            // присвоение пользователю группы
-            $date_for_users_groups = [
-                'group_id' => $id_group,
-                'user_id' => $user_id,
-                'date_start' => $date_start,
-                'date_end' => $date_end,
-                'given_number_days' => $days,
-                'update_shedule' => json_encode(['22:00']),
-            ];
-            write_users_group(env('DB_DATABASE'), $date_for_users_groups);
-
-            
-            // логика далее не особо нужна т.к. имеется schedule:generate-schedule, который сам проверит и поставит необходимые задачи к обновлению
-            // тем более, что ProcessVkMetrics сейчас уже не работает 
-            // ++
-            // основные метрики
-            // проверяем поставлена ли задача
-            // $queueExist = Job::exists($user_id, $id_group, 'metrics');
-            // if (! $queueExist) {
-
-            //     $job = new ProcessVkMetrics($screen_name, $vk_access_token, $id_group, $user_id, $days);
-            //     $now_job_id = Queue::connection(config('queue.connection'))->pushOn('metrics', $job);
-            //     // dispatch_sync($job);
-            //     DB::table('jobs')
-            //         ->where('id', $now_job_id)
-            //         ->update(['user_id' => $user_id]);
-            //     NotificationService::notifyOnce($user, new UserNotification('Задача сбора метрик поставлена'));
-            // } else {
-            //     NotificationService::notifyOnce($user, new UserNotification('Задача сбора метрик уже стоит'));
-            // }
-            // --
         } catch (ValidationException $error) {
 
             foreach ($error->errors() as $er) {

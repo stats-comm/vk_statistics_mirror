@@ -29,7 +29,7 @@ class Test_SendQueueForGetGroupInfo extends Command
         
         $this->info("Запуск тестового job-а...");
         
-        $res = app()->call([new CollectGroupInfoJob($screen, $token, $group_id, $user_id), 'handle']);
+        $res = app()->call([new CollectGroupInfoJob($screen, $token, $user_id), 'handle']);
 
         $this->info($res);
         $this->info("Job выполнен успешно");

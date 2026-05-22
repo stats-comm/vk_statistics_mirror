@@ -24,7 +24,7 @@ class CollectGroupInfoJob implements ShouldQueue
     public function __construct(
         protected string $screen_name,
         protected string $vk_access_token,
-        protected int $id_group,
+        // protected int $id_group,
         protected int $user_id,
     ) {}
 
@@ -78,18 +78,18 @@ class CollectGroupInfoJob implements ShouldQueue
             ];
             write_users_group(env('DB_DATABASE'), $date_for_users_groups);
 
-            return 'sucsess';
+            return true;
 
         } catch (Exception $e) {
             $notifier->notify(
                 LogLevel::CRITICAL,
                 'Ошибка получения данных VK VkGroupInfoFetcher',
                 [
-                    'group_id' => $this->id_group,
+                    'group_id' => $this->screen_name,
                     'user_id' => $this->user_id,
                     'exc' => $e->getMessage(),
                 ],
-                $this->id_group
+                $this->screen_name
             );
 
             return $e;
