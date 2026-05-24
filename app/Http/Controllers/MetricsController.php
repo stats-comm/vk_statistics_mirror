@@ -98,14 +98,13 @@ class MetricsController extends Controller
     // добавить новую группу пользователю
     public function store(Request $request)
     {
-        $id_group = 0;
         $user = Auth::user();
         $user_id = $user->id;
 
         $users_groups = get_users_group($user_id);
 
         if ($user->allowed_count_groups != 0 && $user->allowed_count_groups <= count($users_groups)) {
-            $success = NotificationService::notifyOnce($user, new UserNotification('Допущен лимит по количеству групп'));
+            NotificationService::notifyOnce($user, new UserNotification('Допущен лимит по количеству групп'));
             return redirect('home');
         }
 
@@ -121,7 +120,7 @@ class MetricsController extends Controller
 
             $validation_response->validate();
             $url_group = $request->url_group;
-
+        
             if (strpos($url_group, 'https://vk.com/') !== false || strpos($url_group, 'http://vk.com/') !== false) {
                 $parsed_url = parse_url($url_group);
                 $path = $parsed_url['path'];
@@ -129,7 +128,6 @@ class MetricsController extends Controller
             } else {
                 $vk_group_id = $url_group;
             }
-
             $vk_access_token = Crypt::decrypt($user->vk_access_token);
             $vk_access_token = json_decode($vk_access_token, true);
 
@@ -138,6 +136,7 @@ class MetricsController extends Controller
                     $vk_access_token,
                     $user_id
                 )->onQueue('CollectGroupInfoJob');
+            NotificationService::notifyOnce($user, new UserNotification('Группа добавлена к обновлению'));
 
         } catch (ValidationException $error) {
 
@@ -146,7 +145,7 @@ class MetricsController extends Controller
             }
         } catch (DecryptException $error) {
             del_vk_token($user);
-            Log::error('user_id: '.$user_id.'; Ошиббка декодирования: '.$error->getMessage());
+            Log::error('user_id: '.$user_id.'; Ошибка декодирования: '.$error->getMessage());
             NotificationService::notifyOnce($user, new UserNotification('Ошибка расшифровки токена. Попробуйте обновить токен доступа.'));
 
         } catch (ErrorException $error) {
