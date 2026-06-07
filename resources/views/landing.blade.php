@@ -64,13 +64,36 @@
     </section>
 
     <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4 screen">
-        <a href=" {{ route('wellcome') }} " class="col-sm-6 text-center">
+        
+        <div class="d-flex flex-wrap justify-content-around gap-3">
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+                <h3 style="font-size: 20px;">Free
+                    <br><br>Бесплатный пробный период 15 дней</h3>
+                    <br>
+                    <p><a href="{{ route('wellcome') }}">Зарегистрироваться</a> / <a href="{{ route('login') }}">Войти</a> </p>
+            </article>
+
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+                <h3 style="font-size: 20px;">Pro:month
+                    <br><br>При оплате на месяц 1 500 ₽ </h3><br>
+                <p>Продлить можно из <a href="{{ route('login') }}">личного кабинета</a></p>
+            </article>
+            
+            <article class="col-sm-5 m-2 text-center" style="width: 30rem;">
+
+                <h3 style="font-size: 20px;">Pro:year
+                    <br><br>При оплате на год 12 000 ₽</h3><br>
+                <p>Продлить можно из <a href="{{ route('login') }}">личного кабинета</a></p>
+            </article>
+        </div>
+        
+        {{-- <a href=" {{ route('wellcome') }} " class="col-sm-6 text-center">
             <button type="button" name="password_request" value="password_request" class="btn btn-outline-info w-100"
                 style="font-size: 20px;">добавь группу сейчас</button>
-        </a>
+        </a> --}}
     </section>
 
-    <section class="d-flex flex-column justify-content-end align-items-center pb-4 screen footer-screen">
+    <section class="d-flex flex-column justify-content-end align-items-center screen footer-screen">
         @include('layouts.components.footer')
     </section>
 @endsection

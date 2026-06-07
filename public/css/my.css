@@ -480,9 +480,18 @@ line {
     border-bottom: 1px solid var(--text-color);
 }
 
-#footer_container {
-    border-top: 1px solid var(--text-color);
+#footer_bottom {
+    border-bottom: 1px solid var(--text-color);
+    color: var(--text-color);
+    border-color: var(--text-color);
 }
+
+#footer_bottom .nav-item:hover{
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+}
+
 
 /* кнопки */
 .btn-outline-info {
