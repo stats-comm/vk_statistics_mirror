@@ -7,19 +7,18 @@ let filtered_HourlyMetrics = new Map();
 let filtered_mostPostSelectedGroups = Array();
 
 
-let chart = null; 
-let table = null;
+let chart = null;
 let typeMetric = null;
 
 function getDistinctColors(count) {
-  const colors = [];
-  const saturation = 70;
-  const lightness = 50;
-  for (let i = 0; i < count; i++) {
-    const hue = Math.floor((360 / count) * i);
-    colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
-  }
-  return colors;
+    const colors = [];
+    const saturation = 70;
+    const lightness = 50;
+    for (let i = 0; i < count; i++) {
+        const hue = Math.floor((360 / count) * i);
+        colors.push(`hsl(${hue}, ${saturation}%, ${lightness}%)`);
+    }
+    return colors;
 }
 
 
@@ -40,18 +39,23 @@ function toggleActive(button) {
     if (button.classList.contains("active")) {
         button.classList.remove('active');
         SelectedGroups.delete(btnValue);
+
+
         mostPostSelectedGroups.delete(btnValue);
         filtered_HourlyMetrics.delete(btnValue);
         // filtered_postsMetrics_HourContext.delete(btnValue);
     } else {
         button.classList.add('active');
         SelectedGroups.set(btnValue, groups[btnValue]);
-        
+        mostPostSelectedGroups.set(btnValue, groups[btnValue]);
+
+
         filtered_HourlyMetrics.set(btnValue, HourlyMetrics[btnValue]);
         // filtered_postsMetrics_HourContext.set(btnValue, postsMetrics_HourContext[btnValue]);
     }
-    
+
     // console.log([...SelectedGroups.entries()]);
+    console.log(SelectedGroups[0]);
     if (SelectedGroups.size === 0 && chart) {
         chart.destroy();
         chart = null;
@@ -67,7 +71,7 @@ window.get_metrics = function get_metrics(button) {
         button.classList.remove('active');
     });
     button.classList.add('active');
-    
+
 
     const series = [...SelectedGroups.entries()].map(([group, records]) => ({
         name: group,
@@ -76,14 +80,14 @@ window.get_metrics = function get_metrics(button) {
             y: metrics[typeMetric] ?? 0
         }))
     }));
-    
+
     if (SelectedGroups.size === 0 && chart) {
         chart.destroy();
         chart = null;
         return;
     }
 
-    const colors = getDistinctColors(series.length);    
+    const colors = getDistinctColors(series.length);
     // CreateStaked_linear_chart(series, colors);
 
     let minDate = new Date(Math.min(...series.flatMap(s => s.data.map(d => new Date(d.x)))));
@@ -97,7 +101,7 @@ window.get_metrics = function get_metrics(button) {
 
 }
 
-function CreateStaked_linear_chart (series, colors) {
+function CreateStaked_linear_chart(series, colors) {
     var options = {
         series: series,
         chart: {
@@ -113,14 +117,14 @@ function CreateStaked_linear_chart (series, colors) {
                 autoScaleYaxis: true
             },
             events: {
-                zoomed: function(chartContext, { xaxis, yaxis }) {
+                zoomed: function (chartContext, { xaxis, yaxis }) {
                     const minDate = new Date(xaxis.min);
                     const maxDate = new Date(xaxis.max);
 
                     const diffDays = (maxDate - minDate) / (1000 * 60 * 60 * 24);
-                    let mode = diffDays <= 7 ? 'daily' : 'weekly';                    
-                    
-                    renderTables(minDate, maxDate, mode); 
+                    let mode = diffDays <= 7 ? 'daily' : 'weekly';
+
+                    renderTables(minDate, maxDate, mode);
 
                     // console.log(`Таблица для диапазона ${minDate.toDateString()} - ${maxDate.toDateString()} (${mode})`);
                     //раскомментить как будет доделано
@@ -136,10 +140,10 @@ function CreateStaked_linear_chart (series, colors) {
                 format: 'dd MMM'
             },
             axisBorder: {
-            show: false
+                show: false
             },
             axisTicks: {
-            show: false
+                show: false
             }
         },
         yaxis: {
@@ -162,10 +166,10 @@ function CreateStaked_linear_chart (series, colors) {
         fill: {
             type: 'gradient',
             gradient: {
-            shadeIntensity: 1,
-            opacityFrom: 0.7,
-            opacityTo: 0.1,
-            stops: [0, 100],
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.1,
+                stops: [0, 100],
             }
         },
         grid: {
@@ -181,9 +185,9 @@ function CreateStaked_linear_chart (series, colors) {
         //     markers: { fillColors: colors } // Убедитесь, что маркеры также соответствуют
         // },
         legend: {
-           position: 'top',
+            position: 'top',
             useSeriesColors: false,
-            formatter: function(seriesName, opts) {
+            formatter: function (seriesName, opts) {
                 // Получаем цвет серии по индексу
                 const color = colors[opts.seriesIndex];
                 return `<span style="color: ${color};">${seriesName}</span>`;
@@ -202,91 +206,80 @@ function CreateStaked_linear_chart (series, colors) {
     }
 }
 
+
 function renderTables(minDate, maxDate, mode) {
     const container = document.querySelector('.table-container');
     container.innerHTML = '';
     
-    
-    filtered_HourlyMetrics.forEach((data,name) => {
-        groupId = data['group_id'] ?? null;
-        
+    filtered_HourlyMetrics.forEach((data, name) => {
         const minDateStr = minDate.toISOString().split('T')[0];
         const maxDateStr = maxDate.toISOString().split('T')[0];
-
         const filteredData = {};
-
         for (const date in data) {
             if (data.hasOwnProperty(date) && date >= minDateStr && date <= maxDateStr) {
                 filteredData[date] = data[date];
             }
         }
         
+        const safeName = name.replace(/[^a-zA-Z0-9-_]/g, '_');
+        const uniqueId = `table-${safeName}`;
+        
         const tableWrapper = document.createElement('div');
         tableWrapper.classList.add('table-wrapper');
         tableWrapper.style.marginBottom = '30px';
-
+        
         const title = document.createElement('h3');
         title.textContent = `Группа: ${name}`;
         title.style.textAlign = 'center';
         title.style.marginBottom = '10px';
         title.style.fontSize = '18px';
         title.style.fontWeight = '600';
-
+        
         const tableDiv = document.createElement('div');
-        tableDiv.id = `table-${groupId}`;   
+        tableDiv.id = uniqueId;
         tableDiv.style.border = '1px solid #ddd';
         tableDiv.style.borderRadius = '8px';
-
+        
         tableWrapper.appendChild(title);
         tableWrapper.appendChild(tableDiv);
         container.appendChild(tableWrapper);
-
-        // console.log(filteredData);
+        
         const columns = initColumns(minDate, maxDate, mode);
         const rows = initRows(filteredData, minDate, maxDate, mode);
-        // console.log(rows);
-
-        new Tabulator(`#${tableDiv.id}`, {
+        
+        const tabulatorInstance = new Tabulator(tableDiv, {
             layout: "fitColumns",
             data: rows,
             columns: columns,
             autoResize: true,
-            // height: "400px"
-        });    
+        });
         
         setTimeout(() => {
-            const rowHeight = 28; 
-            const headerHeight = 50; 
-            const tableElement = document.querySelector(`#${tableDiv.id} .tabulator`);
+            const rowHeight = 28;
+            const headerHeight = 50;
+            const tableElement = tableDiv.querySelector('.tabulator');
             if (tableElement) {
                 const tableHeight = rowHeight * rows.length + headerHeight;
-                tableElement.style.height = `${tableHeight}px`;
-                table.setHeight(`${tableHeight}px`);
+                tabulatorInstance.setHeight(tableHeight);
             }
         }, 100);
     });
-
 }
 
-function initColumns (minDate, maxDate, mode) {
-    if (table) {
-        table.destroy();
-    }
-
+function initColumns(minDate, maxDate, mode) {
     let columns = [
-        { title: "час", field: "hour", headerHozAlign:"center", headerWordWrap:true, vertAlign:"center", hozAlign:"center", frozen: true, width: 90 },
+        { title: "час", field: "hour", headerHozAlign: "center", headerWordWrap: true, vertAlign: "center", hozAlign: "center", frozen: true, width: 90 },
     ];
-    
 
     if (mode === 'daily') {
         const current = new Date(minDate);
         while (current <= maxDate) {
-            const dayName = current.toLocaleString('ru-RU', { weekday: 'short' }); 
+            const dayName = current.toLocaleString('ru-RU', { weekday: 'short' });
             const dayLabel = `${dayName.charAt(0).toUpperCase() + dayName.slice(1)} <br> (${current.toLocaleDateString()})`;
             const weekKey = current.toISOString().split('T')[0]; // формат YYYY-MM-DD
             columns.push({
                 title: dayLabel,
-                field: weekKey, 
+                field: weekKey,
                 hozAlign: "center",
                 headerHozAlign: "center",
                 headerWordWrap: true,
@@ -303,7 +296,7 @@ function initColumns (minDate, maxDate, mode) {
         let i = 1;
         while (start < maxDate) {
             const end = new Date(start);
-            end.setDate(end.getDate() + 6); 
+            end.setDate(end.getDate() + 6);
 
             // const label = `${start.toLocaleDateString()}–${end.toLocaleDateString()}`;
             const label = `${start.toLocaleDateString()}<br>${end.toLocaleDateString()}`;
@@ -322,20 +315,20 @@ function initColumns (minDate, maxDate, mode) {
             start.setDate(start.getDate() + 7);
             i++;
         }
-    }   
+    }
     return columns
 }
 
-function initRows (filteredData, minDate, maxDate, mode) {
-    
+function initRows(filteredData, minDate, maxDate, mode) {
+
     const hoursData = Array.from({ length: 24 }, (_, i) => ({ hour: i }));
-    
+
     if (mode === 'daily') {
         const current = new Date(minDate);
         while (current <= maxDate) {
             const dateKey = current.toISOString().split('T')[0];
             const data = filteredData[dateKey];
-            
+
             // console.log(current);
             if (data) {
                 for (const hour in data) {
@@ -388,13 +381,13 @@ function initRows (filteredData, minDate, maxDate, mode) {
     }
 
     // Преобразование данных для Tabulator
-    const tabulatorData = hoursData.map((hourData, index ) => {
+    const tabulatorData = hoursData.map((hourData, index) => {
         const row = { hour: hourData.hour + 1 }; // Часы с 1 до 24
         for (const key in hourData) {
             if (hourData.hasOwnProperty(key) && key !== 'hour') {
                 row[key] = hourData[key];
                 if (index > 0) {
-                   const previousKeyValue = hoursData[index - 1][key];
+                    const previousKeyValue = hoursData[index - 1][key];
                     row['previous_' + key] = previousKeyValue;
                 }
             }
@@ -421,7 +414,7 @@ function customFormatter(cell) {
         <div style="display: flex; justify-content: center; align-items: center;">
             <span style="color: black;">${value}</span>
             <span style="color: ${color}; font-size: 0.8em; margin-left: 5px;">
-                ${position}${ Math.abs(percentageChange.toFixed(2))}%
+                ${position}${Math.abs(percentageChange.toFixed(2))}%
             </span>
         </div>
     `;
@@ -429,7 +422,7 @@ function customFormatter(cell) {
 
 
 
-function createMostPopularPosts (minDate, maxDate) {
+function createMostPopularPosts(minDate, maxDate) {
     const allPoints = chart.w.config.series.flatMap(serie =>
         serie.data
             .filter(p => {
