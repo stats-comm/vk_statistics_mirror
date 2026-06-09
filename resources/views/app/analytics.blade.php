@@ -76,6 +76,7 @@
     <script type="text/javascript">
         window.groups = @json($groups);
         window.HourlyMetrics = @json($HourlyMetrics);       
+        window.MostPosts = @json($MostPosts);       
         
         // document.getElementById('dateRange').addEventListener('input', function() {
         //     const days = this.value;
