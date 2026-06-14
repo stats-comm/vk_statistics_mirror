@@ -81,9 +81,11 @@ window.get_metrics = function get_metrics(button) {
         }))
     }));
 
+    clearVkWidgets()
+
     if (SelectedGroups.size === 0 && chart) {
         chart.destroy();
-        chart = null;
+        chart = null; 
         return;
     }
 
@@ -99,6 +101,13 @@ window.get_metrics = function get_metrics(button) {
     CreateStaked_linear_chart(series, colors);
     renderTables(minDate, maxDate, mode);
 
+}
+
+function clearVkWidgets() {
+    const container = document.querySelector('.for_vk_element');
+    if (container) {
+        container.innerHTML = '';
+    }
 }
 
 function CreateStaked_linear_chart(series, colors) {
@@ -127,6 +136,7 @@ function CreateStaked_linear_chart(series, colors) {
                     renderTables(minDate, maxDate, mode);
 
                     // console.log(`Таблица для диапазона ${minDate.toDateString()} - ${maxDate.toDateString()} (${mode})`);
+                    createMostPopularPosts(minDate, maxDate);
                     //раскомментить как будет доделано
                     // renderTables(mode, minDate, maxDate); 
 
@@ -209,9 +219,32 @@ function CreateStaked_linear_chart(series, colors) {
 
 function renderTables(minDate, maxDate, mode) {
     const container = document.querySelector('.table-container');
+    if (!container) return;
+
     container.innerHTML = '';
-    
-    filtered_HourlyMetrics.forEach((data, name) => {
+
+    // Получаем массив названий групп для индикаторов
+    const groupNames = Array.from(filtered_HourlyMetrics.keys());
+
+    if (groupNames.length === 0) {
+        container.innerHTML = '<div class="alert alert-info">Нет данных для отображения</div>';
+        return;
+    }
+
+    const carouselId = 'tables-carousel-' + Date.now();
+
+    const carouselWrapper = document.createElement('div');
+    carouselWrapper.className = 'carousel slide';
+    carouselWrapper.id = carouselId;
+    carouselWrapper.setAttribute('data-bs-ride', 'carousel');
+    carouselWrapper.setAttribute('data-bs-interval', 'false');
+
+    const inner = document.createElement('div');
+    inner.className = 'carousel-inner';
+
+    let index = 0;
+    for (const [groupName, data] of filtered_HourlyMetrics.entries()) {
+        // Фильтрация данных по диапазону дат
         const minDateStr = minDate.toISOString().split('T')[0];
         const maxDateStr = maxDate.toISOString().split('T')[0];
         const filteredData = {};
@@ -220,50 +253,108 @@ function renderTables(minDate, maxDate, mode) {
                 filteredData[date] = data[date];
             }
         }
-        
-        const safeName = name.replace(/[^a-zA-Z0-9-_]/g, '_');
-        const uniqueId = `table-${safeName}`;
-        
-        const tableWrapper = document.createElement('div');
-        tableWrapper.classList.add('table-wrapper');
-        tableWrapper.style.marginBottom = '30px';
-        
+
+        // Создаём слайд
+        const carouselItem = document.createElement('div');
+        carouselItem.className = 'carousel-item';
+        if (index === 0) carouselItem.classList.add('active');
+
+        // Добавляем заголовок слайда (название группы)
         const title = document.createElement('h3');
-        title.textContent = `Группа: ${name}`;
+        title.textContent = `Группа: ${groupName}`;
         title.style.textAlign = 'center';
-        title.style.marginBottom = '10px';
-        title.style.fontSize = '18px';
+        title.style.marginBottom = '20px';
+        title.style.fontSize = '20px';
         title.style.fontWeight = '600';
-        
+
+        // Контейнер для таблицы
         const tableDiv = document.createElement('div');
+        const safeName = groupName.replace(/[^a-zA-Z0-9-_]/g, '_');
+        const uniqueId = `table-${safeName}-${index}`;
         tableDiv.id = uniqueId;
         tableDiv.style.border = '1px solid #ddd';
         tableDiv.style.borderRadius = '8px';
-        
-        tableWrapper.appendChild(title);
-        tableWrapper.appendChild(tableDiv);
-        container.appendChild(tableWrapper);
-        
-        const columns = initColumns(minDate, maxDate, mode);
-        const rows = initRows(filteredData, minDate, maxDate, mode);
-        
-        const tabulatorInstance = new Tabulator(tableDiv, {
-            layout: "fitColumns",
-            data: rows,
-            columns: columns,
-            autoResize: true,
-        });
-        
+        tableDiv.style.margin = '0 auto';
+        tableDiv.style.width = '100%';
+
+        carouselItem.appendChild(title);
+        carouselItem.appendChild(tableDiv);
+        inner.appendChild(carouselItem);
+
+        // Инициализируем Tabulator после вставки в DOM (с небольшой задержкой, чтобы элемент появился)
         setTimeout(() => {
-            const rowHeight = 28;
-            const headerHeight = 50;
-            const tableElement = tableDiv.querySelector('.tabulator');
-            if (tableElement) {
-                const tableHeight = rowHeight * rows.length + headerHeight;
-                tabulatorInstance.setHeight(tableHeight);
-            }
-        }, 100);
-    });
+            const columns = initColumns(minDate, maxDate, mode);
+            const rows = initRows(filteredData, minDate, maxDate, mode);
+
+            const tabulatorInstance = new Tabulator(`#${uniqueId}`, {
+                layout: "fitColumns",
+                data: rows,
+                columns: columns,
+                autoResize: true,
+            });
+
+            // Настройка высоты таблицы
+            setTimeout(() => {
+                const rowHeight = 28;
+                const headerHeight = 50;
+                const tableElement = document.querySelector(`#${uniqueId} .tabulator`);
+                if (tableElement) {
+                    const tableHeight = rowHeight * rows.length + headerHeight;
+                    tabulatorInstance.setHeight(tableHeight);
+                }
+            }, 100);
+        }, 50);
+
+        index++;
+    }
+
+    carouselWrapper.appendChild(inner);
+
+    // Создаём внешний контейнер для кнопок и карусели
+    const outerContainer = document.createElement('div');
+    outerContainer.className = 'd-flex align-items-center gap-2';
+
+    // Левая кнопка
+    const leftBtn = document.createElement('button');
+    leftBtn.className = 'btn btn-outline-info rounded-circle p-0';
+    leftBtn.style.width = '40px';
+    leftBtn.style.height = '40px';
+    leftBtn.style.fontSize = '24px';
+    leftBtn.style.fontWeight = 'bold';
+    leftBtn.style.flexShrink = '0';
+    leftBtn.innerHTML = '‹';
+    leftBtn.setAttribute('aria-label', 'Предыдущая группа');
+
+    // Правая кнопка
+    const rightBtn = document.createElement('button');
+    rightBtn.className = 'btn btn-outline-info rounded-circle p-0';
+    rightBtn.style.width = '40px';
+    rightBtn.style.height = '40px';
+    rightBtn.style.fontSize = '24px';
+    rightBtn.style.fontWeight = 'bold';
+    rightBtn.style.flexShrink = '0';
+    rightBtn.innerHTML = '›';
+    rightBtn.setAttribute('aria-label', 'Следующая группа');
+
+    // Карусель занимает всё оставшееся пространство
+    carouselWrapper.classList.add('flex-grow-1');
+
+    outerContainer.appendChild(leftBtn);
+    outerContainer.appendChild(carouselWrapper);
+    outerContainer.appendChild(rightBtn);
+    container.appendChild(outerContainer);
+
+    let carouselInstance = null;
+    if (typeof bootstrap !== 'undefined' && bootstrap.Carousel) {
+        carouselInstance = new bootstrap.Carousel(carouselWrapper, {
+            interval: false,
+            ride: false
+        });
+
+        // Привязываем кнопки
+        leftBtn.addEventListener('click', () => carouselInstance.prev());
+        rightBtn.addEventListener('click', () => carouselInstance.next());
+    }
 }
 
 function initColumns(minDate, maxDate, mode) {
@@ -437,5 +528,31 @@ function createMostPopularPosts(minDate, maxDate) {
     const top5 = sorted.slice(0, 5);
 
     console.log("Топ-5 точек за выбранный диапазон:", top5);
+
+    top5.forEach(item => {
+        let MostPostMetrics = MostPosts[item.group][typeMetric][item.x]
+        let parts = MostPostMetrics.vk_post.split('_');
+
+        let group_id = parts[2];
+        let id_post = parts[3];
+
+        const newElement = document.createElement('div');
+        newElement.id = id_post;
+        newElement.className = 'for_vk_element';
+
+        const container = document.getElementsByClassName('for_vk_element');
+        if (container) {
+            container[0].appendChild(newElement);
+        }
+
+        VK.Widgets.Post(
+            id_post,
+            group_id,
+            id_post,
+            MostPostMetrics.hash
+        );
+    }
+    );
+
 
 }

@@ -143,6 +143,17 @@ body {
 }
 
 
+#groupsContainer .list-group {
+    max-height: 400px;      /* Задайте нужную высоту (можно 60vh) */
+    overflow-y: auto;       /* Включаем вертикальную прокрутку */
+    padding-right: 4px;     /* Небольшой отступ для скроллбара */
+}
+
+/* Уменьшаем отступы у кнопок групп */
+#groupsContainer .list-group-item {
+    padding: 0.5rem 0.75rem; /* Было: 0.75rem 1.25rem */
+    font-size: 0.9rem;       /* Можно чуть уменьшить шрифт */
+}
 
 
 body::before {
