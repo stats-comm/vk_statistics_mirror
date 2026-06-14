@@ -550,6 +550,7 @@ function createMostPopularPosts(minDate, maxDate) {
             group_id,
             id_post,
             MostPostMetrics.hash
+            , {width: 480}
         );
     }
     );

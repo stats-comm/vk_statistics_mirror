@@ -63,7 +63,6 @@
             <div class="table-container"></div>
 
             <div class="for_vk_element d-flex flex-wrap justify-content-center mt-5 mb-5">
-                <div id='vk_post_-127462529_1200'></div>
             </div>
         </div>
     </section>
