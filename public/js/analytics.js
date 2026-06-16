@@ -81,11 +81,10 @@ window.get_metrics = function get_metrics(button) {
         }))
     }));
 
-    clearVkWidgets()
 
     if (SelectedGroups.size === 0 && chart) {
         chart.destroy();
-        chart = null; 
+        chart = null;
         return;
     }
 
@@ -103,12 +102,14 @@ window.get_metrics = function get_metrics(button) {
 
 }
 
-function clearVkWidgets() {
-    const container = document.querySelector('.for_vk_element');
-    if (container) {
-        container.innerHTML = '';
-    }
-}
+// function clearVkWidgets() {
+//         clearVkWidgets()
+
+//     const container = document.querySelector('.for_vk_element');
+//     if (container) {
+//         container.innerHTML = '';
+//     }
+// }
 
 function CreateStaked_linear_chart(series, colors) {
     var options = {
@@ -512,8 +513,118 @@ function customFormatter(cell) {
 }
 
 
+// function createMostPopularPosts(minDate, maxDate) {
+//     // 1. Получаем и фильтруем точки
+//     const allPoints = chart.w.config.series.flatMap(serie =>
+//         serie.data
+//             .filter(p => {
+//                 const date = new Date(p.x);
+//                 return date >= minDate && date <= maxDate;
+//             })
+//             .map(p => ({ ...p, group: serie.name }))
+//     );
+
+//     const sorted = allPoints.sort((a, b) => b.y - a.y);
+//     const top5 = sorted.slice(0, 5);
+
+//     console.log("Топ-5 точек за выбранный диапазон:", top5);
+
+//     // 2. Находим контейнер
+//     const container = document.querySelector('.for_vk_element');
+//     if (!container) return;
+//     container.innerHTML = '';
+
+//     if (!top5.length) {
+//         container.innerHTML = '<div class="alert alert-info">Нет постов за выбранный период</div>';
+//         return;
+//     }
+
+//     // 3. Уникальный ID для карусели
+//     const carouselId = 'vkPostsCarousel_' + Date.now();
+
+//     const carouselDiv = document.createElement('div');
+//     carouselDiv.className = 'carousel slide';
+//     carouselDiv.id = carouselId;
+//     carouselDiv.setAttribute('data-bs-ride', 'false');
+
+//     const indicatorsDiv = document.createElement('div');
+//     indicatorsDiv.className = 'carousel-indicators';
+
+//     const innerDiv = document.createElement('div');
+//     innerDiv.className = 'carousel-inner';
+
+//     // 4. Создаём слайды и индикаторы
+//     top5.forEach((item, idx) => {
+//         // Индикатор
+//         const indicator = document.createElement('button');
+//         indicator.type = 'button';
+//         indicator.setAttribute('data-bs-target', '#' + carouselId);
+//         indicator.setAttribute('data-bs-slide-to', idx);
+//         if (idx === 0) indicator.classList.add('active');
+//         indicator.setAttribute('aria-current', idx === 0 ? 'true' : 'false');
+//         indicator.setAttribute('aria-label', 'Slide ' + (idx + 1));
+//         indicatorsDiv.appendChild(indicator);
+
+//         // Слайд
+//         const slideDiv = document.createElement('div');
+//         slideDiv.className = 'carousel-item';
+//         if (idx === 0) slideDiv.classList.add('active');
+
+//         const widgetContainer = document.createElement('div');
+//         // Используем глобальные переменные MostPosts и typeMetric
+//         const postData = MostPosts[item.group][typeMetric][item.x];
+//         const parts = postData.vk_post.split('_');
+//         const group_id = parts[2];
+//         const id_post = parts[3];
+//         widgetContainer.id = id_post;
+//         widgetContainer.style.margin = '0 auto';
+//         widgetContainer.style.width = '480px';
+
+//         slideDiv.appendChild(widgetContainer);
+//         innerDiv.appendChild(slideDiv);
+//     });
+
+//     // 5. Кнопки управления
+//     const prevBtn = document.createElement('button');
+//     prevBtn.className = 'carousel-control-prev';
+//     prevBtn.type = 'button';
+//     prevBtn.setAttribute('data-bs-target', '#' + carouselId);
+//     prevBtn.setAttribute('data-bs-slide', 'prev');
+//     prevBtn.innerHTML = '<span class="carousel-control-prev-icon" aria-hidden="true"></span><span class="visually-hidden">Previous</span>';
+
+//     const nextBtn = document.createElement('button');
+//     nextBtn.className = 'carousel-control-next';
+//     nextBtn.type = 'button';
+//     nextBtn.setAttribute('data-bs-target', '#' + carouselId);
+//     nextBtn.setAttribute('data-bs-slide', 'next');
+//     nextBtn.innerHTML = '<span class="carousel-control-next-icon" aria-hidden="true"></span><span class="visually-hidden">Next</span>';
+
+//     // Сборка карусели
+//     carouselDiv.appendChild(indicatorsDiv);
+//     carouselDiv.appendChild(innerDiv);
+//     carouselDiv.appendChild(prevBtn);
+//     carouselDiv.appendChild(nextBtn);
+//     container.appendChild(carouselDiv);
+
+//     // 6. Инициализация виджетов VK
+//     top5.forEach((item) => {
+//         const postData = MostPosts[item.group][typeMetric][item.x];
+//         const parts = postData.vk_post.split('_');
+//         const group_id = parts[2];
+//         const id_post = parts[3];
+//         VK.Widgets.Post(id_post, group_id, id_post, postData.hash, { width: 480 });
+//     });
+
+//     // 7. Активация карусели Bootstrap
+//     if (typeof bootstrap !== 'undefined' && bootstrap.Carousel) {
+//         new bootstrap.Carousel(carouselDiv, { interval: false });
+//     }
+// }
 
 function createMostPopularPosts(minDate, maxDate) {
+
+
+
     const allPoints = chart.w.config.series.flatMap(serie =>
         serie.data
             .filter(p => {
@@ -528,6 +639,16 @@ function createMostPopularPosts(minDate, maxDate) {
     const top5 = sorted.slice(0, 5);
 
     console.log("Топ-5 точек за выбранный диапазон:", top5);
+
+
+    const container = document.querySelector('.for_vk_element');
+    if (!container) return;
+    container.innerHTML = '';
+
+    if (!top5.length) {
+        container.innerHTML = '<div class="alert alert-info">Нет постов за выбранный период</div>';
+        return;
+    }
 
     top5.forEach(item => {
         let MostPostMetrics = MostPosts[item.group][typeMetric][item.x]
@@ -550,7 +671,7 @@ function createMostPopularPosts(minDate, maxDate) {
             group_id,
             id_post,
             MostPostMetrics.hash
-            , {width: 480}
+            , { width: 480 }
         );
     }
     );
