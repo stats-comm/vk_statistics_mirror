@@ -109,6 +109,7 @@
                     <p>ШАДРИН ДАНИЛ ЕВГЕНЬЕВИЧ</p>
                     <p>ИНН 222410322388 </p>
                     <p>SHADRIN-2002MAIL.RU@YANDER.RU</p>
+                    <a href="https://vk.com/club215851831">Мы в ВКонтакте</a>
                 </div>
 
                 <div class="d-flex flex-column align-items-center mt-5">
