@@ -9,16 +9,20 @@ use App\Http\Controllers\MetricsController;
 use App\Http\Controllers\PublicDocumentsController;
 use App\Http\Controllers\TasksSheduleController;
 use App\Http\Controllers\UserController;
+
+use App\Http\Controllers\SubscriptionController;
+use App\Http\Controllers\PaymentController;
+
 use App\Http\Middleware\DefineRoleMiddleware;
 use App\Http\Middleware\NotVerifyed;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-
 Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->to('/home', 301); // 302, чтобы сбросить кэш 301
     }
+
     return redirect()->to('/landing', 301);
 });
 
@@ -30,9 +34,9 @@ Route::get('/UsersAgreement', [PublicDocumentsController::class, 'UsersAgreement
 Route::get('/FAQs', [PublicDocumentsController::class, 'FAQs'])->name('FAQs');
 
 Route::middleware(['auth', 'restrict.demo'])->group(function () {
-    
+
     Route::get('home', [MetricsController::class, 'index'])->name('groups.index');
-    
+
     Route::get('analytics', [AnalyticsController::class, 'index'])->name('analytics_index');
 
     Route::get('user', [UserController::class, 'index'])->name('user.index');
@@ -57,6 +61,16 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
         Route::post('/groups/search', [MetricsController::class, 'search'])->name('groups.search');
         Route::post('groups', [MetricsController::class, 'store'])->name('groups.store');
         Route::delete('groups/{id_group}/delete', [MetricsController::class, 'delete'])->name('group.delete');
+
+        
+        // user payments & subscriotions
+        Route::get('/subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
+        Route::post('/subscriptions/order', [SubscriptionController::class, 'index'])->name('subscriptions.index');
+        
+        Route::post('/payments/robokassa/result', [PaymentController::class, 'store'])->name('payment.store');
+        Route::get('/payments/robokassa/success', [PaymentController::class, 'success'])->name('payment.success');
+        Route::get('/payments/robokassa/fail', [PaymentController::class, 'fail'])->name('payment.fail');
+
     });
 
     Route::middleware(NotVerifyed::class)->group(function () {
@@ -68,10 +82,9 @@ Route::middleware(['auth', 'restrict.demo'])->group(function () {
 
 Route::middleware('guest')->group(function () {
 
-
     Route::get('/wellcome', [AuthController::class, 'ShowRegisterForm'])->name('wellcome');
     Route::post('/register', [AuthController::class, 'register'])->name('register.store');    // регистрация
-    
+
     Route::get('/login', [AuthController::class, 'ShowLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.store'); // авторизация
 
@@ -81,6 +94,7 @@ Route::middleware('guest')->group(function () {
 
     Route::get('/reset-password/{token}', function (string $token, Request $request) {
         $email = $request->query('email');
+
         return view('auth.reset-password', ['token' => $token, 'email' => $email]);
     })->name('password.reset');
 

@@ -47,13 +47,14 @@
 html {
     scrollbar-width: thin;
     scrollbar-color: var(--accent-color, rgb(159, 159, 159)) var(--bg-color, rgb(241, 241, 241));
-    
+
     margin: 0;
     padding: 0;
 }
 
-html, body, 
-.table-responsive, 
+html,
+body,
+.table-responsive,
 .scrollable-table,
 .dropdown-menu,
 .modal-content,
@@ -72,6 +73,7 @@ body::-webkit-scrollbar,
     width: 8px;
     height: 8px;
 }
+
 /* *::-webkit-scrollbar {
     width: 8px;
     height: 8px;
@@ -106,12 +108,12 @@ body {
 }
 
 #search-results.dropdown-menu {
-    top: 100%;          
+    top: 100%;
     position: absolute;
     left: 0;
     right: auto;
     width: 100%;
-    min-width: 0;       
+    min-width: 0;
     max-height: 300px;
     overflow-y: auto;
 
@@ -144,15 +146,20 @@ body {
 
 
 #groupsContainer .list-group {
-    max-height: 400px;      /* Задайте нужную высоту (можно 60vh) */
-    overflow-y: auto;       /* Включаем вертикальную прокрутку */
-    padding-right: 4px;     /* Небольшой отступ для скроллбара */
+    max-height: 400px;
+    /* Задайте нужную высоту (можно 60vh) */
+    overflow-y: auto;
+    /* Включаем вертикальную прокрутку */
+    padding-right: 4px;
+    /* Небольшой отступ для скроллбара */
 }
 
 /* Уменьшаем отступы у кнопок групп */
 #groupsContainer .list-group-item {
-    padding: 0.5rem 0.75rem; /* Было: 0.75rem 1.25rem */
-    font-size: 0.9rem;       /* Можно чуть уменьшить шрифт */
+    padding: 0.5rem 0.75rem;
+    /* Было: 0.75rem 1.25rem */
+    font-size: 0.9rem;
+    /* Можно чуть уменьшить шрифт */
 }
 
 
@@ -381,7 +388,44 @@ td form {
 
 /* Таблица -- */
 
-/* Настрйоки ++ */
+/* Настройки ++ */
+/* Стили для страницы user */
+.modal-open .main-content {
+    filter: blur(5px);
+    transition: filter 0.3s ease;
+}
+
+.modal-content {
+    background-color: var(--main-bg-color);
+}
+.modal-header {
+    border-color: var(--text-color);
+}
+/* Убираем размытие у самого модального окна (оно не внутри .main-content) */
+.modal-open .modal {
+    filter: none !important;
+}
+
+/* Дополнительно – небольшое затемнение фона (Bootstrap уже добавляет backdrop) */
+.modal-backdrop.show {
+    opacity: 0.6;
+}
+
+
+.tariff-card {
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    border: 2px solid transparent;
+    background-color: transparent; /* чтобы не перекрывать фон */
+}
+.tariff-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.15);
+}
+.tariff-card.border-primary {
+    border-color: var(--text-color) !important; /* используем переменную темы */
+    box-shadow: 0 0 0 2px var(--text-color);
+}
 
 /* Стили для секций */
 .user-section {
@@ -497,7 +541,7 @@ line {
     border-color: var(--text-color);
 }
 
-#footer_bottom .nav-item:hover{
+#footer_bottom .nav-item:hover {
     color: var(--main-bg-color);
     background-color: var(--text-color);
     border-color: var(--text-color);

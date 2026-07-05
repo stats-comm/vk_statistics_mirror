@@ -1,6 +1,12 @@
 @extends('layouts.app')
 
 @section('content')
+    <section class="w-100 p-4 d-flex justify-content-center">
+        <!-- Уведомления -->
+        @include('layouts.notifications.errors')
+        @include('layouts.notifications.messages')
+    </section>
+
     <section class="row d-flex flex-column justify-content-center align-items-center min-vh-100 p-4">
 
         <nav style="width: 22rem;" style="--bs-breadcrumb-divider: '>';" aria-label="breadcrumb">
@@ -37,9 +43,5 @@
     </section>
 
 
-    <section class="w-100 p-4 d-flex justify-content-center">
-        <!-- Уведомления -->
-        @include('layouts.notifications.errors')
-        @include('layouts.notifications.messages')
-    </section>
+
 @endsection
