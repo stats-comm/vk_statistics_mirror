@@ -34,6 +34,7 @@
     <script async src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
+    <script src="{{ asset('js/group-search.js') }}"></script>
 </head>
 
 
