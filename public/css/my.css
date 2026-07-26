@@ -1,71 +1,254 @@
+@font-face {
+    font-family: 'Inter';
+    src: url('/public/fonts/InterVariable.ttf') format('ttf');
+    src: url('../fonts/InterVariable.ttf') format('ttf');
+    font-weight: normal;
+    font-style: normal;
+}
+
 :root {
     --main-bg-color: #333333;
     --second-bg-color: #2A4041;
     --thrid-bg-color-rgb: rgb(255, 255, 255);
-    /* --second-bg-color: #333333; */
-    /* --second-bg-color: #DADADA;   */
+
+    --glow-1: rgba(64, 224, 208, 0.6);
+    --glow-2: rgba(64, 224, 208, 0.3);
+    --glow-3: rgba(64, 224, 208, 0.15);
 
     --text-color: #7FE7EB;
-    /* --text-color: #7fe7eb; */
-    /* --text-color: #13988a; */
+
 
     --great-color: #02b82c;
-    --fail-color: #FF4D00
-        /*#dc3545*/
-    ;
+    --fail-color: #FF4D00;
 }
 
 [data-theme="coffee"] {
-    /* Carob  - #725C3A */
-    /* Almond - #E5E0D8 */
     --main-bg-color: #E5E0D8;
     --second-bg-color: #E5E0D8;
 
     --text-color: #725C3A;
+
+    --glow-1: rgba(114, 92, 58, 0.5);
+    --glow-2: rgba(114, 92, 58, 0.25);
+    --glow-3: rgba(114, 92, 58, 0.1);
 }
 
 [data-theme="neon"] {
     --main-bg-color: #333333;
     --second-bg-color: #2A4041;
-    --text-color: #7FE7EB;
+    --text-color: #e5e5e5;
+
+    --glow-1: rgba(64, 224, 208, 0.6);
+    --glow-2: rgba(64, 224, 208, 0.3);
+    --glow-3: rgba(64, 224, 208, 0.15);
 }
 
 
-html,
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color, rgb(159, 159, 159)) var(--bg-color, rgb(241, 241, 241));
+    
+    margin: 0;
+    padding: 0;
+}
+
+html, body, 
+.table-responsive, 
+.scrollable-table,
+.dropdown-menu,
+.modal-content,
+.list-group {
+    scrollbar-width: thin;
+    scrollbar-color: var(--accent-color, #9f9f9f) var(--bg-color, #f1f1f1);
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.table-responsive::-webkit-scrollbar,
+.scrollable-table::-webkit-scrollbar,
+.dropdown-menu::-webkit-scrollbar,
+.modal-content::-webkit-scrollbar,
+.list-group::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+/* *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+*::-webkit-scrollbar-track {
+    background: var(--bg-color, rgb(241, 241, 241));
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--accent-color, rgb(159, 159, 159));
+    border-radius: 8px;
+} */
+
+
 body {
     min-height: 100%;
+    margin: 0;
+    padding: 0;
+
+    background: linear-gradient(180deg,
+            var(--main-bg-color) 0px,
+            var(--second-bg-color) 500px,
+            var(--main-bg-color) 1200px,
+            var(--second-bg-color) 2000px);
+    font-family: "Jost", sans-serif;
+}
+
+
+
+.form-group {
     position: relative;
+}
+
+#search-results.dropdown-menu {
+    top: 100%;          
+    position: absolute;
+    left: 0;
+    right: auto;
+    width: 100%;
+    min-width: 0;       
+    max-height: 300px;
+    overflow-y: auto;
+
+    background-color: var(--second-bg-color);
+    /* padding: 10px 12px; */
+    padding: 0;
+    margin-top: 5px;
+
+    box-sizing: border-box;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    border-radius: 10px;
+
+
+}
+
+/* Стили элементов списка */
+#search-results .dropdown-item {
+    white-space: normal;
+    word-break: break-word;
+    padding: 8px 12px;
+
+    color: var(--text-color);
+}
+
+#search-results .dropdown-item:hover {
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+}
+
+
+#groupsContainer .list-group {
+    max-height: 400px;      /* Задайте нужную высоту (можно 60vh) */
+    overflow-y: auto;       /* Включаем вертикальную прокрутку */
+    padding-right: 4px;     /* Небольшой отступ для скроллбара */
+}
+
+/* Уменьшаем отступы у кнопок групп */
+#groupsContainer .list-group-item {
+    padding: 0.5rem 0.75rem; /* Было: 0.75rem 1.25rem */
+    font-size: 0.9rem;       /* Можно чуть уменьшить шрифт */
+}
+
+
+body::before {
+    content: "";
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    /* чтобы шум не мешал кликам */
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    background-repeat: repeat;
+}
+
+main {
+    flex: 1;
+}
+
+footer {
+    flex-shrink: 0;
+}
+
+/* Футер как последний экран — не на всю высоту окна */
+.screen.footer-screen,
+.screen:last-of-type {
+    height: auto;
+    min-height: auto;
+    scroll-snap-align: start;
+}
+
+.footer-screen footer {
+    margin-top: 2rem;
+}
+
+.glow-title {
+    font-family: 'Inter', sans-serif;
+    font-weight: 500;
+    letter-spacing: 0.15em;
+    text-shadow:
+        0 0 8px var(--glow-1),
+        0 0 20px var(--glow-2),
+        0 0 35px var(--glow-3);
+}
+
+.scroll-container {
+    height: 100vh;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+    scroll-padding: 0;
+    /* убираем лишние отступы */
+    overscroll-behavior: contain;
+    /* предотвращает «проскальзывание» за пределы */
+}
+
+/* Каждый экран */
+.screen {
+    height: 100vh;
+    width: 100%;
+    scroll-snap-align: start;
+    /* привязываем к началу экрана */
+    overflow-y: visible;
+    /* если внутри длинный текст — скроллится отдельно */
+}
+
+/* DARK MODE */
+body[data-theme="dark"] {
+    background-color: #121212;
+    color: #e5e5e5;
+}
+
+body[data-theme="dark"] .card {
+    background-color: #1e1e1e;
+    color: #e5e5e5;
+}
+
+body[data-theme="dark"] .text-muted {
+    color: #aaa !important;
+}
+
+body[data-theme="dark"] a {
+    color: #9ecbff;
+}
+
+/* TOC hover */
+#toc a:hover {
+    color: #0d6efd;
 }
 
 .row {
     margin: 0;
 }
 
-body {
-    /* background: url(imgs/bg.PNG) right bottom no-repeat; */
-    /* background-size: 50% auto; */
-    background: linear-gradient(180deg,
-            var(--main-bg-color) 100px,
-            var(--second-bg-color) 300px,
-            var(--main-bg-color) 700px,
-            var(--main-bg-color) 1000px,
-            var(--second-bg-color) 1500px,
-            var(--main-bg-color) 2000px);
-
-    font-family: "Jost", sans-serif;
-}
-
-
-footer {
-    margin-top: auto;
-
-    background-color: var(--main-bg-color);
-}
-
-nav {
-    /* background-color: #0DCAF0;   */
-    background-color: var(--main-bg-color);
-}
 
 h1,
 h2,
@@ -255,8 +438,6 @@ td form {
 }
 
 /* Настрйоки -- */
-
-
 p {
     color: var(--text-color);
 }
@@ -271,7 +452,6 @@ label {
 }
 
 span {
-    /* color: var(--second-bg-color); */
     color: var(--text-color);
 }
 
@@ -287,12 +467,8 @@ path {
 
 line {
     color: var(--text-color);
-
 }
 
-/*#great {
-    color: var(--great-color);
-} */
 #fail {
     color: var(--fail-color);
 }
@@ -315,8 +491,20 @@ line {
     border-bottom: 1px solid var(--text-color);
 }
 
-/* кнопки */
+#footer_bottom {
+    border-bottom: 1px solid var(--text-color);
+    color: var(--text-color);
+    border-color: var(--text-color);
+}
 
+#footer_bottom .nav-item:hover{
+    color: var(--main-bg-color);
+    background-color: var(--text-color);
+    border-color: var(--text-color);
+}
+
+
+/* кнопки */
 .btn-outline-info {
     color: var(--text-color);
     border-color: var(--text-color);
@@ -326,27 +514,14 @@ line {
     color: var(--main-bg-color);
     background-color: var(--text-color);
     border-color: var(--text-color);
-    /* border-color: var(--text-color);  */
-
-    /* color: var(--second-bg-color); 
-    background-color: var(--main-bg-color);
-    border-color: var(--main-bg-color); */
 }
 
 .btn-outline-info.active {
-    /* background-color: var(--main-bg-color);
-    color: var(--text-color);
-    border-color: var(--text-color); */
-    /* color: var(--main-bg-color);
-    background-color: var(--text-color);
-    border-color: var(--text-color); */
-
     background-color: rgba(255, 255, 255, 0.2);
     color: var(--text-color);
 
     border-color: var(--text-color);
     border-radius: 10px;
-  
 }
 
 .list-group h5 {
@@ -528,17 +703,19 @@ svg {
 .axis line {
     fill: none;
     stroke: var(--text-color);
-    /* stroke: #7FE7EB; */
     shape-rendering: crispEdges;
 }
 
 .axis text {
-    /* fill: #7FE7EB; */
     fill: var(--text-color);
     font-size: 12px;
 }
 
 .line {
+    stroke-width: 2px;
+
+    fill: none;
+    stroke: var(--main-bg-color);
     stroke-width: 2px;
 }
 
@@ -564,11 +741,6 @@ svg {
     stroke: var(--second-bg-color);
 }
 
-.line {
-    fill: none;
-    stroke: var(--main-bg-color);
-    stroke-width: 2px;
-}
 
 .dot {
     /* fill: steelblue; */
@@ -579,17 +751,12 @@ svg {
 #tooltip {
     position: absolute;
     display: none;
-
-    /* background: #fff; */
-
     border: 1px solid var(--second-bg-color);
     padding: 5px 10px;
     border-radius: 4px;
-    /* box-shadow: 0 2px 5px var(--text-color); */
     font-size: 12px;
     pointer-events: none;
     z-index: 50;
-
     color: var(--text-color);
 }
 
@@ -631,44 +798,25 @@ svg {
     transition-delay: 0.1s;
 }
 
-/* риски на  графике #staked_linear_chart*/
+/* риски на графике #staked_linear_chart*/
 #staked_linear_chart .apexcharts-xaxis text,
 #staked_linear_chart .apexcharts-yaxis text {
-  fill: var(--text-color); /* Цвет текста на осях */
+    fill: var(--text-color);
 }
 
 #staked_linear_chart .apexcharts-xaxis line,
 #staked_linear_chart .apexcharts-yaxis line,
 #staked_linear_chart .apexcharts-grid line {
-  stroke: var(--text-color); /* Цвет линий сетки и осей */
-  opacity: 0.2; /* (по желанию) сделать линии мягче */
+    stroke: var(--text-color);
+    opacity: 0.2;
 }
 
 #staked_linear_chart .apexcharts-legend-text {
-  fill: var(--text-color); /* Цвет подписей в легенде */
-}
-/* риски на  графике #staked_linear_chart*/
-
-
-/* контейнер с прокруткой (scrollbar) */
-.scrollable-table::-webkit-scrollbar {
-    width: 8px;
-}
-
-.scrollable-table::-webkit-scrollbar-thumb {
-    background-color: var(--text-color);
-    /* цвет ползунка */
-    border-radius: 4px;
-}
-
-.scrollable-table::-webkit-scrollbar-track {
-    background: var(--main-bg-color);
-    /* цвет дорожки */
+    fill: var(--text-color);
 }
 
 
 /* иконки смены тем */
-
 .theme-option {
     text-align: center;
 }
@@ -699,4 +847,3 @@ input[type="radio"]:checked+.theme-card {
     display: block;
     margin: 0 auto;
 }
-/*  */

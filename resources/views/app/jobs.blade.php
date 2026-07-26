@@ -1,6 +1,6 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
-@extends('layouts.navbar')
+@extends('layouts.components.navbar')
 
 @section('title') Задачи @endsection
 

@@ -23,7 +23,7 @@ class AdminController extends Controller
         $notifications = $user->unreadNotifications;
         showNotifications();
     
-        return view('admin', [
+        return view('app.admin', [
             "users" => $users,
             'notifications' => $notifications,
         ]);

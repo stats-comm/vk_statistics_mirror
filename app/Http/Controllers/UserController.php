@@ -18,13 +18,17 @@ use Illuminate\Http\Request;
 use App\Notifications\UserNotification;
 use App\Models\User;
 
+use App\Repositories\UserRepository;
+
 class UserController extends Controller
 {   
     private $databaseName; 
     private $user; 
     private $notifications;
 
-    public function __construct()
+    public function __construct(        
+        protected UserRepository $repository,
+    )
     {
         $this->databaseName = env('DB_DATABASE');
         $this->user = Auth::user();
@@ -35,10 +39,13 @@ class UserController extends Controller
         $user = Auth::user();
         $user_id = $user->id;
         
+        $info_role = $this->repository->getAllUserInfo($user_id);
+
         $notifications = $user->unreadNotifications;
         showNotifications();
 
-        return view('user', [
+        return view('app.user', [
+            'user_info' => $info_role,
             'notifications' => $notifications,
             'selected_timezone' => $user->timezone,
         ]);
@@ -98,7 +105,7 @@ class UserController extends Controller
     }
 
     public function processing_info () {
-        return view('layouts.proc_info');
+        return view('auth.redirection.proc_info');
     }
 
     public function user_info_update (Request $request) {

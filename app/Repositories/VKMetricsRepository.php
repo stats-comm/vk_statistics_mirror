@@ -111,8 +111,8 @@ class VKMetricsRepository
                 LEFT JOIN most_popular_posts mpp ON mpp.group_id = ug.group_id
                 LEFT JOIN `groups` g ON g.id = ug.group_id   
             WHERE u.id = ?
-                and DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) <= mpp.date_post
             ", [$userId]);
+            // and DATE_SUB(CURDATE(), INTERVAL ur.allowed_number_days DAY) <= mpp.date_post
     }
 
     // сумма метрик по часам 

@@ -1,6 +1,6 @@
-@extends('layouts.base')
+@extends('layouts.app')
 
-@extends('layouts.navbar')
+@extends('layouts.components.navbar')
 
 @section('title') Админ панель @endsection
 
@@ -12,14 +12,7 @@
     @include('layouts.notifications.messages')
     @include('layouts.notifications.notification')
     
-    <div class="tab-content" id="myTabContent">
-        <h2>Лендинг</h2>
-        <h2>РКН</h2>
-        <h2>Ю касса</h2>
-
-        
-        <h5>График постов</h5>
-        <h5>не соблюдение графика обновлений</h5>
+    <div class="tab-content" id="myTabContent">        
 
     </div>
     

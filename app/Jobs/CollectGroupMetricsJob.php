@@ -21,6 +21,7 @@ use App\Services\Metrics\MonthlyAggregator;
 use App\Services\Metrics\MostPosts;
 
 use App\Services\VK\VkPostsFetcher;
+use App\Services\VK\VkSubscribersFetcher;
 
 use App\Services\Observability\TelegramNotifier;
 use App\Services\Observability\LogLevel;
@@ -46,7 +47,12 @@ class CollectGroupMetricsJob implements ShouldQueue
         TelegramNotifier $notifier,
     )
     {
-        $vkFetcher = app()->make(VkPostsFetcher::class, [
+        $vkPostsFetcher = app()->make(VkPostsFetcher::class, [
+            'screenName' => $this->screen_name,
+            'vk_access_token' => $this->vk_access_token,
+        ]);
+
+        $vkSubscribersFetcher = app()->make(VkSubscribersFetcher::class, [
             'screenName' => $this->screen_name,
             'vk_access_token' => $this->vk_access_token,
         ]);
@@ -55,8 +61,8 @@ class CollectGroupMetricsJob implements ShouldQueue
         $user  = User::find($this->user_id);
 
         try {
-            $posts       = $vkFetcher->fetchPosts($this->intervalDays());
-            $subscribers = $vkFetcher->fetchSubscribersCount($user);
+            $posts       = $vkPostsFetcher->fetchPosts($this->intervalDays());
+            $subscribers = $vkSubscribersFetcher->fetchSubscribersCount($user);
         } catch (Exception $e) {
             $notifier->notify(
                 LogLevel::CRITICAL,

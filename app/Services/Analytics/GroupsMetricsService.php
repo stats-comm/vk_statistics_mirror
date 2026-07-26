@@ -79,6 +79,8 @@ class GroupsMetricsService
             $sortedMetrics[$metrics->name]['audience_engagement'][$metrics->hour_start] = $metrics->total_audience_engagement;
             $sortedMetrics[$metrics->name]['audience_response'][$metrics->hour_start] = $metrics->total_audience_response;
         }
+
+        dd($sortedMetrics);
         return $sortedMetrics;
     }
 

@@ -98,6 +98,9 @@ class VkPostsFetcher
         return false;
     }
 
+
+    // отделить в VkSubscribersFetcher
+    // противоречие SOLID
     public function fetchSubscribersCount($user) {
         $parametrs          = "group_id=$this->screenName&count=0&v=5.199";
         $response_members   = connect_to_vk_api("groups.getMembers", $parametrs, $this->vk_access_token);

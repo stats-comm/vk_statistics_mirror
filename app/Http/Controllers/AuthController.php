@@ -17,8 +17,8 @@ use App\Notifications\UserNotification;
 
 class AuthController extends Controller
 {
-    public function ShowLending () {
-        return view('guest.lending');
+    public function ShowLanding () {
+        return view('landing');
     }
 
     // remove to login controller 
@@ -66,10 +66,7 @@ class AuthController extends Controller
     public function ShowRegisterForm () {
         return view('auth.register');
     }
-
-    public function ShowregisterFormWithCatalog () {
-        return view('guest.register');
-    }
+    
 
     public function register (Request $request) {
         $user = null;
@@ -98,7 +95,7 @@ class AuthController extends Controller
             // $name  = $request->name;
             // $surname  = $request->surname;
             // $FI = "$surname $name";
-            $role = $request->rate;
+            // $role = $request->rate;
             $exist_user = DB::table('users')
                             ->where('login', $login)->get();
 
@@ -110,7 +107,7 @@ class AuthController extends Controller
                 'name'              => $login,
                 'login'             => $login,
                 'email'             => $login,
-                'role_id'           => $role,
+                'role_id'           => 3,
                 'password'          => bcrypt($request['password']),
             ]);
             
@@ -154,8 +151,4 @@ class AuthController extends Controller
                         ->withInput();
         } 
     }
-    
-    
-
-
 }
